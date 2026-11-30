@@ -1,0 +1,4236 @@
+{
+ "overview": {
+  "run_id": "run-1",
+  "source": "ESTATE_GRAPH",
+  "observed_at": "2026-11-16T09:00:00+00:00",
+  "estate": "meridian",
+  "systems": [
+   {
+    "id": "system:3e009e073f4d0e8439f4feea",
+    "name": "SWIFT Gateway",
+    "owner": "Payments Operations",
+    "criticality": "critical",
+    "business_service": "Cross-border payments (SWIFT FIN / ISO 20022)",
+    "hosts": [
+     "swift-gateway",
+     "payments-bastion"
+    ],
+    "applications": [
+     {
+      "name": "Alliance Web Platform",
+      "algorithms": [
+       "ECDHE",
+       "RSA-3072",
+       "sha256WithRSAEncryption"
+      ],
+      "unmapped": false
+     },
+     {
+      "name": "Payments Jump Host",
+      "algorithms": [
+       "DH-2048",
+       "ECDSA-256",
+       "Ed25519",
+       "RSA",
+       "RSA-3072"
+      ],
+      "unmapped": false
+     },
+     {
+      "name": "SWIFT Alliance Access",
+      "algorithms": [
+       "RSA-2048",
+       "RSA-3072",
+       "sha256WithRSAEncryption"
+      ],
+      "unmapped": false
+     },
+     {
+      "name": "Host services on swift-gateway (no application)",
+      "algorithms": [
+       "ECDH-P256",
+       "Ed25519",
+       "X25519"
+      ],
+      "unmapped": true
+     }
+    ],
+    "algorithms": [
+     {
+      "algorithm": "RSA-2048",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "SWIFT Alliance Access"
+      ],
+      "uses": 4,
+      "pqc": false
+     },
+     {
+      "algorithm": "RSA-3072",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Alliance Web Platform",
+       "Payments Jump Host",
+       "SWIFT Alliance Access"
+      ],
+      "uses": 4,
+      "pqc": false
+     },
+     {
+      "algorithm": "sha256WithRSAEncryption",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Alliance Web Platform",
+       "SWIFT Alliance Access"
+      ],
+      "uses": 3,
+      "pqc": false
+     },
+     {
+      "algorithm": "Ed25519",
+      "family": "EdDSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Host services on swift-gateway (no application)",
+       "Payments Jump Host"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "RSA",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Payments Jump Host"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "DH-2048",
+      "family": "DH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Payments Jump Host"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "ECDH-P256",
+      "family": "ECDH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Host services on swift-gateway (no application)"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "ECDHE",
+      "family": "ECDH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Alliance Web Platform"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "ECDSA-256",
+      "family": "ECDSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Payments Jump Host"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "X25519",
+      "family": "ECDH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Host services on swift-gateway (no application)"
+      ],
+      "uses": 1,
+      "pqc": false
+     }
+    ],
+    "suggested_changes": [
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-KEM-768",
+      "label": "RSA \u2192 ML-KEM-768",
+      "why": "replaces RSA key transport; RSA signatures need the ML-DSA companion"
+     },
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-DSA-65",
+      "label": "RSA \u2192 ML-DSA-65",
+      "why": "certificates, token and message signatures"
+     },
+     {
+      "from_algo": "ECDH",
+      "to_algo": "X25519MLKEM768",
+      "label": "ECDHE \u2192 X25519MLKEM768 (hybrid)",
+      "why": "post-quantum key exchange on every TLS/SSH channel \u2014 the harvest-now-decrypt-later fix"
+     },
+     {
+      "from_algo": "ECDSA",
+      "to_algo": "ML-DSA-65",
+      "label": "ECDSA \u2192 ML-DSA-65",
+      "why": "ECDSA certificates and signatures"
+     },
+     {
+      "from_algo": "Ed25519",
+      "to_algo": "ML-DSA-65",
+      "label": "Ed25519 \u2192 ML-DSA-65",
+      "why": "SSH host keys and Ed25519 signatures"
+     }
+    ]
+   },
+   {
+    "id": "system:45f3ae454c63fa1093a59137",
+    "name": "Payment HSM",
+    "owner": "Payments Security",
+    "criticality": "critical",
+    "business_service": "PIN translation, card verification and message signing",
+    "hosts": [
+     "hsm-sim"
+    ],
+    "applications": [
+     {
+      "name": "payShield 10K (simulated)",
+      "algorithms": [
+       "3DES-112",
+       "3DES-168",
+       "AES-256",
+       "RSA-2048",
+       "sha256WithRSAEncryption"
+      ],
+      "unmapped": false
+     }
+    ],
+    "algorithms": [
+     {
+      "algorithm": "RSA-2048",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "payShield 10K (simulated)"
+      ],
+      "uses": 3,
+      "pqc": false
+     },
+     {
+      "algorithm": "AES-256",
+      "family": "AES",
+      "roles": [
+       "symmetric"
+      ],
+      "applications": [
+       "payShield 10K (simulated)"
+      ],
+      "uses": 2,
+      "pqc": true
+     },
+     {
+      "algorithm": "3DES-112",
+      "family": "3DES",
+      "roles": [
+       "symmetric"
+      ],
+      "applications": [
+       "payShield 10K (simulated)"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "3DES-168",
+      "family": "3DES",
+      "roles": [
+       "symmetric"
+      ],
+      "applications": [
+       "payShield 10K (simulated)"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "sha256WithRSAEncryption",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "payShield 10K (simulated)"
+      ],
+      "uses": 1,
+      "pqc": false
+     }
+    ],
+    "suggested_changes": [
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-KEM-768",
+      "label": "RSA \u2192 ML-KEM-768",
+      "why": "replaces RSA key transport; RSA signatures need the ML-DSA companion"
+     },
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-DSA-65",
+      "label": "RSA \u2192 ML-DSA-65",
+      "why": "certificates, token and message signatures"
+     },
+     {
+      "from_algo": "3DES",
+      "to_algo": "AES-256",
+      "label": "3DES \u2192 AES-256",
+      "why": "HSM keys and legacy ciphers (Sweet32, NIST-disallowed)"
+     }
+    ]
+   },
+   {
+    "id": "system:58e45457feea169083fd9e75",
+    "name": "Internet Banking",
+    "owner": "Digital Channels",
+    "criticality": "critical",
+    "business_service": "Retail and corporate internet banking",
+    "hosts": [
+     "internet-banking"
+    ],
+    "applications": [
+     {
+      "name": "Customer Authentication (OIDC)",
+      "algorithms": [
+       "RSA-2048",
+       "RSA-3072",
+       "sha256WithRSAEncryption"
+      ],
+      "unmapped": false
+     },
+     {
+      "name": "Internet Banking Web",
+      "algorithms": [
+       "ECDHE",
+       "RSA-2048",
+       "RSA-3072",
+       "sha256WithRSAEncryption"
+      ],
+      "unmapped": false
+     }
+    ],
+    "algorithms": [
+     {
+      "algorithm": "RSA-2048",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Customer Authentication (OIDC)",
+       "Internet Banking Web"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "RSA-3072",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Customer Authentication (OIDC)",
+       "Internet Banking Web"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "sha256WithRSAEncryption",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Customer Authentication (OIDC)",
+       "Internet Banking Web"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "ECDHE",
+      "family": "ECDH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Internet Banking Web"
+      ],
+      "uses": 1,
+      "pqc": false
+     }
+    ],
+    "suggested_changes": [
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-KEM-768",
+      "label": "RSA \u2192 ML-KEM-768",
+      "why": "replaces RSA key transport; RSA signatures need the ML-DSA companion"
+     },
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-DSA-65",
+      "label": "RSA \u2192 ML-DSA-65",
+      "why": "certificates, token and message signatures"
+     },
+     {
+      "from_algo": "ECDH",
+      "to_algo": "X25519MLKEM768",
+      "label": "ECDHE \u2192 X25519MLKEM768 (hybrid)",
+      "why": "post-quantum key exchange on every TLS/SSH channel \u2014 the harvest-now-decrypt-later fix"
+     }
+    ]
+   },
+   {
+    "id": "system:6a72ea0266a39ff145da87ae",
+    "name": "Core Banking",
+    "owner": "Core Banking Platform",
+    "criticality": "critical",
+    "business_service": "Accounts, ledger and posting",
+    "hosts": [
+     "core-db"
+    ],
+    "applications": [
+     {
+      "name": "Core Ledger",
+      "algorithms": [
+       "3DES-112",
+       "3DES-168",
+       "AES-256",
+       "RSA-2048",
+       "RSA-3072",
+       "sha256WithRSAEncryption"
+      ],
+      "unmapped": false
+     },
+     {
+      "name": "Ledger Database",
+      "algorithms": [
+       "ECDHE",
+       "RSA-2048",
+       "RSA-3072",
+       "RSA-KT-2048",
+       "sha256WithRSAEncryption"
+      ],
+      "unmapped": false
+     }
+    ],
+    "algorithms": [
+     {
+      "algorithm": "AES-256",
+      "family": "AES",
+      "roles": [
+       "symmetric"
+      ],
+      "applications": [
+       "Core Ledger"
+      ],
+      "uses": 2,
+      "pqc": true
+     },
+     {
+      "algorithm": "RSA-2048",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Core Ledger",
+       "Ledger Database"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "RSA-3072",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Core Ledger",
+       "Ledger Database"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "sha256WithRSAEncryption",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Core Ledger",
+       "Ledger Database"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "3DES-112",
+      "family": "3DES",
+      "roles": [
+       "symmetric"
+      ],
+      "applications": [
+       "Core Ledger"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "3DES-168",
+      "family": "3DES",
+      "roles": [
+       "symmetric"
+      ],
+      "applications": [
+       "Core Ledger"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "ECDHE",
+      "family": "ECDH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Ledger Database"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "RSA-KT-2048",
+      "family": "RSA",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Ledger Database"
+      ],
+      "uses": 1,
+      "pqc": false
+     }
+    ],
+    "suggested_changes": [
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-KEM-768",
+      "label": "RSA \u2192 ML-KEM-768",
+      "why": "replaces RSA key transport"
+     },
+     {
+      "from_algo": "ECDH",
+      "to_algo": "X25519MLKEM768",
+      "label": "ECDHE \u2192 X25519MLKEM768 (hybrid)",
+      "why": "post-quantum key exchange on every TLS/SSH channel \u2014 the harvest-now-decrypt-later fix"
+     },
+     {
+      "from_algo": "3DES",
+      "to_algo": "AES-256",
+      "label": "3DES \u2192 AES-256",
+      "why": "HSM keys and legacy ciphers (Sweet32, NIST-disallowed)"
+     }
+    ]
+   },
+   {
+    "id": "system:8356ff84433b46837002765b",
+    "name": "Branch Banking",
+    "owner": "Branch Technology",
+    "criticality": "medium",
+    "business_service": "Branch teller and back office",
+    "hosts": [
+     "legacy-branch"
+    ],
+    "applications": [
+     {
+      "name": "Branch Admin SSH",
+      "algorithms": [
+       "3DES",
+       "DH-2048",
+       "Ed25519",
+       "RSA",
+       "RSA-2048",
+       "X25519"
+      ],
+      "unmapped": false
+     },
+     {
+      "name": "Branch Web Portal",
+      "algorithms": [
+       "3DES",
+       "DHE",
+       "ECDHE",
+       "RSA-1024",
+       "RSA-KT-2048",
+       "sha256WithRSAEncryption"
+      ],
+      "unmapped": false
+     },
+     {
+      "name": "Teller Client Gateway",
+      "algorithms": [],
+      "unmapped": false
+     }
+    ],
+    "algorithms": [
+     {
+      "algorithm": "3DES",
+      "family": "3DES",
+      "roles": [
+       "symmetric"
+      ],
+      "applications": [
+       "Branch Admin SSH",
+       "Branch Web Portal"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "DH-2048",
+      "family": "DH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Branch Admin SSH"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "DHE",
+      "family": "DH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Branch Web Portal"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "ECDHE",
+      "family": "ECDH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Branch Web Portal"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "Ed25519",
+      "family": "EdDSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Branch Admin SSH"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "RSA",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Branch Admin SSH"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "RSA-1024",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Branch Web Portal"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "RSA-2048",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Branch Admin SSH"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "RSA-KT-2048",
+      "family": "RSA",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Branch Web Portal"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "X25519",
+      "family": "ECDH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Branch Admin SSH"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "sha256WithRSAEncryption",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Branch Web Portal"
+      ],
+      "uses": 1,
+      "pqc": false
+     }
+    ],
+    "suggested_changes": [
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-KEM-768",
+      "label": "RSA \u2192 ML-KEM-768",
+      "why": "replaces RSA key transport; RSA signatures need the ML-DSA companion"
+     },
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-DSA-65",
+      "label": "RSA \u2192 ML-DSA-65",
+      "why": "certificates, token and message signatures"
+     },
+     {
+      "from_algo": "ECDH",
+      "to_algo": "X25519MLKEM768",
+      "label": "ECDHE \u2192 X25519MLKEM768 (hybrid)",
+      "why": "post-quantum key exchange on every TLS/SSH channel \u2014 the harvest-now-decrypt-later fix"
+     },
+     {
+      "from_algo": "Ed25519",
+      "to_algo": "ML-DSA-65",
+      "label": "Ed25519 \u2192 ML-DSA-65",
+      "why": "SSH host keys and Ed25519 signatures"
+     },
+     {
+      "from_algo": "3DES",
+      "to_algo": "AES-256",
+      "label": "3DES \u2192 AES-256",
+      "why": "HSM keys and legacy ciphers (Sweet32, NIST-disallowed)"
+     }
+    ]
+   },
+   {
+    "id": "system:e5d7348332f5539c9fe2f523",
+    "name": "Mobile Banking API",
+    "owner": "Digital Channels",
+    "criticality": "high",
+    "business_service": "Mobile banking app back end",
+    "hosts": [
+     "mobile-api"
+    ],
+    "applications": [
+     {
+      "name": "Device Binding Service",
+      "algorithms": [
+       "ECDSA-384",
+       "RSA-3072",
+       "sha256WithRSAEncryption"
+      ],
+      "unmapped": false
+     },
+     {
+      "name": "Mobile API Gateway",
+      "algorithms": [
+       "ECDHE",
+       "ECDSA-256",
+       "RSA-3072",
+       "sha256WithRSAEncryption"
+      ],
+      "unmapped": false
+     }
+    ],
+    "algorithms": [
+     {
+      "algorithm": "RSA-3072",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Device Binding Service",
+       "Mobile API Gateway"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "sha256WithRSAEncryption",
+      "family": "RSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Device Binding Service",
+       "Mobile API Gateway"
+      ],
+      "uses": 2,
+      "pqc": false
+     },
+     {
+      "algorithm": "ECDHE",
+      "family": "ECDH",
+      "roles": [
+       "key_establishment"
+      ],
+      "applications": [
+       "Mobile API Gateway"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "ECDSA-256",
+      "family": "ECDSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Mobile API Gateway"
+      ],
+      "uses": 1,
+      "pqc": false
+     },
+     {
+      "algorithm": "ECDSA-384",
+      "family": "ECDSA",
+      "roles": [
+       "signature"
+      ],
+      "applications": [
+       "Device Binding Service"
+      ],
+      "uses": 1,
+      "pqc": false
+     }
+    ],
+    "suggested_changes": [
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-KEM-768",
+      "label": "RSA \u2192 ML-KEM-768",
+      "why": "replaces RSA key transport; RSA signatures need the ML-DSA companion"
+     },
+     {
+      "from_algo": "RSA",
+      "to_algo": "ML-DSA-65",
+      "label": "RSA \u2192 ML-DSA-65",
+      "why": "certificates, token and message signatures"
+     },
+     {
+      "from_algo": "ECDH",
+      "to_algo": "X25519MLKEM768",
+      "label": "ECDHE \u2192 X25519MLKEM768 (hybrid)",
+      "why": "post-quantum key exchange on every TLS/SSH channel \u2014 the harvest-now-decrypt-later fix"
+     },
+     {
+      "from_algo": "ECDSA",
+      "to_algo": "ML-DSA-65",
+      "label": "ECDSA \u2192 ML-DSA-65",
+      "why": "ECDSA certificates and signatures"
+     }
+    ]
+   }
+  ],
+  "mutates_nothing": true
+ },
+ "ibank_stack": {
+  "run_id": "run-1",
+  "source": "ESTATE_GRAPH",
+  "schema": "cryptoscan.system-migration-simulation/1",
+  "estate": "meridian",
+  "system": {
+   "id": "system:58e45457feea169083fd9e75",
+   "name": "Internet Banking",
+   "owner": "Digital Channels",
+   "criticality": "critical",
+   "business_service": "Retail and corporate internet banking",
+   "environment": "production-sandbox",
+   "hosts": [
+    {
+     "id": "host:09f5e5accf856b4e7841dada",
+     "name": "internet-banking",
+     "fqdn": "internet-banking.bank.sandbox",
+     "os": "Alpine Linux v3.20",
+     "os_id": "alpine",
+     "os_version": "3.20.3",
+     "ip": "10.210.0.2",
+     "platform": "VMware, Inc. VMware7,1 virtual platform",
+     "platform_id": "hardware:846c01abd3af498bb1b9af43",
+     "location": "DC1 / Chennai (Ambattur) / vSphere cluster DC1-CL02",
+     "model": "VMware7,1 virtual platform",
+     "manufacturer": "VMware, Inc.",
+     "logical_cpus": 4,
+     "cpu_model": "Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz",
+     "cpu_crypto": [
+      "AES (AES-NI)",
+      "AES (VAES)",
+      "GHASH/GCM (PCLMULQDQ)",
+      "RDRAND (hardware RNG)",
+      "RDSEED (hardware RNG)",
+      "SHA-1/SHA-256 (SHA-NI)"
+     ],
+     "memory_mb": 64300,
+     "nic_mbps": 10000,
+     "live": {
+      "cpu_pct": 32.75,
+      "ram_pct": 48.1,
+      "load": null,
+      "tls_handshake_ms": null,
+      "net_mbps": null,
+      "state": "SAMPLED",
+      "sampled_at": "2026-11-16T09:00:00+00:00",
+      "basis": "MEASURED"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "system": "Core Banking",
+     "relations": [
+      "connects_to (runtime observation)",
+      "depends_on (approved mapping)"
+     ],
+     "via": [
+      "10.210.0.7:8443"
+     ]
+    }
+   ],
+   "called_by": [],
+   "vendors": [
+    "Alpine Linux",
+    "Java runtime vendor",
+    "Maven Central (community)",
+    "Meridian Bank (Sandbox)",
+    "OpenSSL Software Foundation"
+   ]
+  },
+  "applications": [
+   {
+    "id": "application:6c2ac9abf993c28d144fe920",
+    "name": "Customer Authentication (OIDC)",
+    "host": "internet-banking",
+    "host_id": "host:09f5e5accf856b4e7841dada",
+    "unmapped": false,
+    "services": [
+     "java"
+    ],
+    "libraries": [
+     {
+      "name": "Java runtime (JCA/JCE) 21",
+      "family": "Java runtime (JCA/JCE)",
+      "version": "21",
+      "vendor": "Java runtime vendor",
+      "package": null,
+      "used_by": [
+       "java"
+      ],
+      "asset_ids": [
+       "library:b5ab767da542dfb9c3729d01"
+      ]
+     },
+     {
+      "name": "OpenSSL 3.3.2",
+      "family": "OpenSSL",
+      "version": "3.3.2",
+      "vendor": "OpenSSL Software Foundation",
+      "package": "libcrypto3",
+      "used_by": [
+       "java"
+      ],
+      "asset_ids": [
+       "library:b80c2ee1449355d623715832"
+      ]
+     }
+    ],
+    "packages": [
+     {
+      "name": "bcprov-jdk18on",
+      "version": "1.77",
+      "ecosystem": "maven",
+      "vendor": "Maven Central (community)",
+      "id": "package:8f4683d96f6e509c74aa12b6"
+     },
+     {
+      "name": "ibank-portal",
+      "version": "5.3.0",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:f8622d3016d70b1d1589f948"
+     },
+     {
+      "name": "keycloak-core",
+      "version": "24.0.5",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:558bff35d43e442de9a27d0e"
+     },
+     {
+      "name": "libcrypto3",
+      "version": "3.3.2",
+      "ecosystem": "os",
+      "vendor": "OpenSSL Software Foundation",
+      "id": null
+     },
+     {
+      "name": "nimbus-jose-jwt",
+      "version": "9.37.3",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:439b327ddf4cf834166e43ac"
+     },
+     {
+      "name": "spring-security-core",
+      "version": "6.2.4",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:f176cd4d7da94eefc1877278"
+     },
+     {
+      "name": "tomcat-embed-core",
+      "version": "10.1.24",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:eacf7dcb989ec9abf4e1b89e"
+     }
+    ],
+    "certificates": [
+     {
+      "id": "certificate:3af2ff14dc6a1fdfd568a3cc",
+      "name": "Meridian OIDC token signing",
+      "subject": "CN=Meridian OIDC token signing, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-2048",
+      "key_algorithm": "RSA",
+      "bits": 2048,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "application signing / trust certificate",
+      "served_by": null,
+      "expires_in_days": 735,
+      "location": "/opt/ibank/conf/oidc-token-signing.crt",
+      "chain": false,
+      "self_signed": false
+     },
+     {
+      "id": "certificate:03b87270efce3b357a80209f",
+      "name": "Meridian Issuing CA 1",
+      "subject": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Root CA G2, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-3072",
+      "key_algorithm": "RSA",
+      "bits": 3072,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "certificate chain (issuing CA)",
+      "served_by": null,
+      "expires_in_days": 3256,
+      "location": "/etc/postgresql/ssl/core-db.crt",
+      "chain": true,
+      "self_signed": false
+     }
+    ],
+    "listens": [
+     {
+      "id": "network_endpoint:84972096f01d45de4d767f0f",
+      "name": "internet-banking:8080/tcp",
+      "port": "8080",
+      "service": "java",
+      "bind": [
+       "127.0.0.1"
+      ]
+     }
+    ],
+    "peers": [
+     {
+      "id": "network_endpoint:f5c421293a70314bfddd246c",
+      "name": "10.210.0.7:8443",
+      "host": "10.210.0.7",
+      "port": "8443",
+      "service": "java"
+     }
+    ],
+    "hsms": [],
+    "protocols": [],
+    "uses": [
+     {
+      "component": "Meridian OIDC token signing",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:3af2ff14dc6a1fdfd568a3cc",
+      "algorithm": "RSA-2048",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "application signing / trust certificate",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "application",
+      "evidence": null,
+      "detail": "expires in 735 d",
+      "slot_owner": null
+     },
+     {
+      "component": "Meridian OIDC token signing (issuer signature)",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:3af2ff14dc6a1fdfd568a3cc",
+      "algorithm": "sha256WithRSAEncryption",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate signature by Meridian Issuing CA 1",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null
+     },
+     {
+      "component": "Meridian Issuing CA 1",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:03b87270efce3b357a80209f",
+      "algorithm": "RSA-3072",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate chain (issuing CA)",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": "expires in 3256 d",
+      "slot_owner": null
+     }
+    ],
+    "algorithms": [
+     "RSA-2048",
+     "RSA-3072",
+     "sha256WithRSAEncryption"
+    ],
+    "workload": {
+     "clients": "datacenter",
+     "daily_requests": 38000000,
+     "declared_by": "bank capacity plan",
+     "signature_retention_years": 0,
+     "signatures_per_day": 1600000,
+     "signed_artifact": "OIDC ID / access token (JWT)",
+     "token_transport": "cookie",
+     "verifications_per_day": 38000000
+    }
+   },
+   {
+    "id": "application:532e93aaa6b8c8f6dcdec762",
+    "name": "Internet Banking Web",
+    "host": "internet-banking",
+    "host_id": "host:09f5e5accf856b4e7841dada",
+    "unmapped": false,
+    "services": [
+     "nginx"
+    ],
+    "libraries": [
+     {
+      "name": "OpenSSL 3.3.2",
+      "family": "OpenSSL",
+      "version": "3.3.2",
+      "vendor": "OpenSSL Software Foundation",
+      "package": "libcrypto3",
+      "used_by": [
+       "nginx"
+      ],
+      "asset_ids": [
+       "library:b80c2ee1449355d623715832",
+       "library:9f8866ff4a5f194120539160"
+      ]
+     }
+    ],
+    "packages": [
+     {
+      "name": "libcrypto3",
+      "version": "3.3.2",
+      "ecosystem": "os",
+      "vendor": "OpenSSL Software Foundation",
+      "id": null
+     }
+    ],
+    "certificates": [
+     {
+      "id": "certificate:3a41b3bb9e818d44bf836ef1",
+      "name": "internet-banking.bank.sandbox",
+      "subject": "CN=internet-banking.bank.sandbox, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-2048",
+      "key_algorithm": "RSA",
+      "bits": 2048,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "TLS server certificate",
+      "served_by": "nginx",
+      "expires_in_days": 403,
+      "location": "/etc/nginx/tls/internet-banking.crt",
+      "chain": false,
+      "self_signed": false
+     },
+     {
+      "id": "certificate:03b87270efce3b357a80209f",
+      "name": "Meridian Issuing CA 1",
+      "subject": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Root CA G2, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-3072",
+      "key_algorithm": "RSA",
+      "bits": 3072,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "certificate chain (issuing CA)",
+      "served_by": null,
+      "expires_in_days": 3256,
+      "location": "/etc/postgresql/ssl/core-db.crt",
+      "chain": true,
+      "self_signed": false
+     }
+    ],
+    "listens": [
+     {
+      "id": "network_endpoint:ef68fb28ba9760873b3e0f24",
+      "name": "internet-banking:443/tcp",
+      "port": "443",
+      "service": "nginx",
+      "bind": [
+       "0.0.0.0"
+      ]
+     }
+    ],
+    "peers": [],
+    "hsms": [],
+    "protocols": [
+     "TLSv1.2",
+     "TLSv1.3"
+    ],
+    "uses": [
+     {
+      "component": "nginx",
+      "component_type": "SERVICE",
+      "asset_id": "service:2958116b5ce810599735de06",
+      "algorithm": "ECDHE",
+      "reference": "X25519",
+      "family": "ECDH",
+      "role": "key_establishment",
+      "purpose": "TLS key exchange",
+      "protocol": "TLS",
+      "basis": "CONFIGURED",
+      "owner": "application",
+      "evidence": "ev-70d803b0a4fb01a6",
+      "detail": "suite ECDHE-ECDSA-AES256-GCM-SHA384",
+      "slot_owner": null
+     },
+     {
+      "component": "internet-banking.bank.sandbox",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:3a41b3bb9e818d44bf836ef1",
+      "algorithm": "RSA-2048",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "TLS server certificate",
+      "protocol": "X.509 / TLS",
+      "basis": "OBSERVED",
+      "owner": "application",
+      "evidence": null,
+      "detail": "expires in 403 d",
+      "slot_owner": null
+     },
+     {
+      "component": "internet-banking.bank.sandbox (issuer signature)",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:3a41b3bb9e818d44bf836ef1",
+      "algorithm": "sha256WithRSAEncryption",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate signature by Meridian Issuing CA 1",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null
+     },
+     {
+      "component": "Meridian Issuing CA 1",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:03b87270efce3b357a80209f",
+      "algorithm": "RSA-3072",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate chain (issuing CA)",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": "expires in 3256 d",
+      "slot_owner": null
+     }
+    ],
+    "algorithms": [
+     "ECDHE",
+     "RSA-2048",
+     "RSA-3072",
+     "sha256WithRSAEncryption"
+    ],
+    "workload": {
+     "clients": "internet",
+     "daily_new_tls_sessions": 4200000,
+     "declared_by": "bank capacity plan",
+     "peak_new_tls_sessions_per_second": 180
+    }
+   }
+  ],
+  "algorithms": [
+   {
+    "algorithm": "RSA-2048",
+    "family": "RSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Customer Authentication (OIDC)",
+     "Internet Banking Web"
+    ],
+    "uses": 2,
+    "pqc": false
+   },
+   {
+    "algorithm": "RSA-3072",
+    "family": "RSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Customer Authentication (OIDC)",
+     "Internet Banking Web"
+    ],
+    "uses": 2,
+    "pqc": false
+   },
+   {
+    "algorithm": "sha256WithRSAEncryption",
+    "family": "RSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Customer Authentication (OIDC)",
+     "Internet Banking Web"
+    ],
+    "uses": 2,
+    "pqc": false
+   },
+   {
+    "algorithm": "ECDHE",
+    "family": "ECDH",
+    "roles": [
+     "key_establishment"
+    ],
+    "applications": [
+     "Internet Banking Web"
+    ],
+    "uses": 1,
+    "pqc": false
+   }
+  ],
+  "suggested_changes": [
+   {
+    "from_algo": "RSA",
+    "to_algo": "ML-KEM-768",
+    "label": "RSA \u2192 ML-KEM-768",
+    "why": "replaces RSA key transport; RSA signatures need the ML-DSA companion"
+   },
+   {
+    "from_algo": "RSA",
+    "to_algo": "ML-DSA-65",
+    "label": "RSA \u2192 ML-DSA-65",
+    "why": "certificates, token and message signatures"
+   },
+   {
+    "from_algo": "ECDH",
+    "to_algo": "X25519MLKEM768",
+    "label": "ECDHE \u2192 X25519MLKEM768 (hybrid)",
+    "why": "post-quantum key exchange on every TLS/SSH channel \u2014 the harvest-now-decrypt-later fix"
+   }
+  ],
+  "change": null,
+  "mutates_nothing": true,
+  "limits": [
+   "the stack is what the agents observed and the approved mapping declares; an application whose services were not seen running shows no runtime crypto"
+  ]
+ },
+ "ibank_rsa_to_mldsa": {
+  "run_id": "run-1",
+  "source": "ESTATE_GRAPH",
+  "schema": "cryptoscan.system-migration-simulation/1",
+  "estate": "meridian",
+  "system": {
+   "id": "system:58e45457feea169083fd9e75",
+   "name": "Internet Banking",
+   "owner": "Digital Channels",
+   "criticality": "critical",
+   "business_service": "Retail and corporate internet banking",
+   "environment": "production-sandbox",
+   "hosts": [
+    {
+     "id": "host:09f5e5accf856b4e7841dada",
+     "name": "internet-banking",
+     "fqdn": "internet-banking.bank.sandbox",
+     "os": "Alpine Linux v3.20",
+     "os_id": "alpine",
+     "os_version": "3.20.3",
+     "ip": "10.210.0.2",
+     "platform": "VMware, Inc. VMware7,1 virtual platform",
+     "platform_id": "hardware:846c01abd3af498bb1b9af43",
+     "location": "DC1 / Chennai (Ambattur) / vSphere cluster DC1-CL02",
+     "model": "VMware7,1 virtual platform",
+     "manufacturer": "VMware, Inc.",
+     "logical_cpus": 4,
+     "cpu_model": "Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz",
+     "cpu_crypto": [
+      "AES (AES-NI)",
+      "AES (VAES)",
+      "GHASH/GCM (PCLMULQDQ)",
+      "RDRAND (hardware RNG)",
+      "RDSEED (hardware RNG)",
+      "SHA-1/SHA-256 (SHA-NI)"
+     ],
+     "memory_mb": 64300,
+     "nic_mbps": 10000,
+     "live": {
+      "cpu_pct": 32.75,
+      "ram_pct": 48.1,
+      "load": null,
+      "tls_handshake_ms": null,
+      "net_mbps": null,
+      "state": "SAMPLED",
+      "sampled_at": "2026-11-16T09:00:00+00:00",
+      "basis": "MEASURED"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "system": "Core Banking",
+     "relations": [
+      "connects_to (runtime observation)",
+      "depends_on (approved mapping)"
+     ],
+     "via": [
+      "10.210.0.7:8443"
+     ]
+    }
+   ],
+   "called_by": [],
+   "vendors": [
+    "Alpine Linux",
+    "Java runtime vendor",
+    "Maven Central (community)",
+    "Meridian Bank (Sandbox)",
+    "OpenSSL Software Foundation"
+   ]
+  },
+  "applications": [
+   {
+    "id": "application:6c2ac9abf993c28d144fe920",
+    "name": "Customer Authentication (OIDC)",
+    "host": "internet-banking",
+    "host_id": "host:09f5e5accf856b4e7841dada",
+    "unmapped": false,
+    "services": [
+     "java"
+    ],
+    "libraries": [
+     {
+      "name": "Java runtime (JCA/JCE) 21",
+      "family": "Java runtime (JCA/JCE)",
+      "version": "21",
+      "vendor": "Java runtime vendor",
+      "package": null,
+      "used_by": [
+       "java"
+      ],
+      "asset_ids": [
+       "library:b5ab767da542dfb9c3729d01"
+      ]
+     },
+     {
+      "name": "OpenSSL 3.3.2",
+      "family": "OpenSSL",
+      "version": "3.3.2",
+      "vendor": "OpenSSL Software Foundation",
+      "package": "libcrypto3",
+      "used_by": [
+       "java"
+      ],
+      "asset_ids": [
+       "library:b80c2ee1449355d623715832"
+      ]
+     }
+    ],
+    "packages": [
+     {
+      "name": "bcprov-jdk18on",
+      "version": "1.77",
+      "ecosystem": "maven",
+      "vendor": "Maven Central (community)",
+      "id": "package:8f4683d96f6e509c74aa12b6"
+     },
+     {
+      "name": "ibank-portal",
+      "version": "5.3.0",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:f8622d3016d70b1d1589f948"
+     },
+     {
+      "name": "keycloak-core",
+      "version": "24.0.5",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:558bff35d43e442de9a27d0e"
+     },
+     {
+      "name": "libcrypto3",
+      "version": "3.3.2",
+      "ecosystem": "os",
+      "vendor": "OpenSSL Software Foundation",
+      "id": null
+     },
+     {
+      "name": "nimbus-jose-jwt",
+      "version": "9.37.3",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:439b327ddf4cf834166e43ac"
+     },
+     {
+      "name": "spring-security-core",
+      "version": "6.2.4",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:f176cd4d7da94eefc1877278"
+     },
+     {
+      "name": "tomcat-embed-core",
+      "version": "10.1.24",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:eacf7dcb989ec9abf4e1b89e"
+     }
+    ],
+    "certificates": [
+     {
+      "id": "certificate:3af2ff14dc6a1fdfd568a3cc",
+      "name": "Meridian OIDC token signing",
+      "subject": "CN=Meridian OIDC token signing, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-2048",
+      "key_algorithm": "RSA",
+      "bits": 2048,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "application signing / trust certificate",
+      "served_by": null,
+      "expires_in_days": 735,
+      "location": "/opt/ibank/conf/oidc-token-signing.crt",
+      "chain": false,
+      "self_signed": false
+     },
+     {
+      "id": "certificate:03b87270efce3b357a80209f",
+      "name": "Meridian Issuing CA 1",
+      "subject": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Root CA G2, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-3072",
+      "key_algorithm": "RSA",
+      "bits": 3072,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "certificate chain (issuing CA)",
+      "served_by": null,
+      "expires_in_days": 3256,
+      "location": "/etc/postgresql/ssl/core-db.crt",
+      "chain": true,
+      "self_signed": false
+     }
+    ],
+    "listens": [
+     {
+      "id": "network_endpoint:84972096f01d45de4d767f0f",
+      "name": "internet-banking:8080/tcp",
+      "port": "8080",
+      "service": "java",
+      "bind": [
+       "127.0.0.1"
+      ]
+     }
+    ],
+    "peers": [
+     {
+      "id": "network_endpoint:f5c421293a70314bfddd246c",
+      "name": "10.210.0.7:8443",
+      "host": "10.210.0.7",
+      "port": "8443",
+      "service": "java"
+     }
+    ],
+    "hsms": [],
+    "protocols": [],
+    "uses": [
+     {
+      "component": "Meridian OIDC token signing",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:3af2ff14dc6a1fdfd568a3cc",
+      "algorithm": "RSA-2048",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "application signing / trust certificate",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "application",
+      "evidence": null,
+      "detail": "expires in 735 d",
+      "slot_owner": null,
+      "change": "MOVES",
+      "new_algorithm": "ML-DSA-65",
+      "change_reason": "ML-DSA-65 does signatures and authentication"
+     },
+     {
+      "component": "Meridian OIDC token signing (issuer signature)",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:3af2ff14dc6a1fdfd568a3cc",
+      "algorithm": "sha256WithRSAEncryption",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate signature by Meridian Issuing CA 1",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null,
+      "change": "MOVES",
+      "new_algorithm": "ML-DSA-65",
+      "change_reason": "ML-DSA-65 does signatures and authentication"
+     },
+     {
+      "component": "Meridian Issuing CA 1",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:03b87270efce3b357a80209f",
+      "algorithm": "RSA-3072",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate chain (issuing CA)",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": "expires in 3256 d",
+      "slot_owner": null,
+      "change": "MOVES",
+      "new_algorithm": "ML-DSA-65",
+      "change_reason": "ML-DSA-65 does signatures and authentication"
+     }
+    ],
+    "algorithms": [
+     "RSA-2048",
+     "RSA-3072",
+     "sha256WithRSAEncryption"
+    ],
+    "workload": {
+     "clients": "datacenter",
+     "daily_requests": 38000000,
+     "declared_by": "bank capacity plan",
+     "signature_retention_years": 0,
+     "signatures_per_day": 1600000,
+     "signed_artifact": "OIDC ID / access token (JWT)",
+     "token_transport": "cookie",
+     "verifications_per_day": 38000000
+    }
+   },
+   {
+    "id": "application:532e93aaa6b8c8f6dcdec762",
+    "name": "Internet Banking Web",
+    "host": "internet-banking",
+    "host_id": "host:09f5e5accf856b4e7841dada",
+    "unmapped": false,
+    "services": [
+     "nginx"
+    ],
+    "libraries": [
+     {
+      "name": "OpenSSL 3.3.2",
+      "family": "OpenSSL",
+      "version": "3.3.2",
+      "vendor": "OpenSSL Software Foundation",
+      "package": "libcrypto3",
+      "used_by": [
+       "nginx"
+      ],
+      "asset_ids": [
+       "library:b80c2ee1449355d623715832",
+       "library:9f8866ff4a5f194120539160"
+      ]
+     }
+    ],
+    "packages": [
+     {
+      "name": "libcrypto3",
+      "version": "3.3.2",
+      "ecosystem": "os",
+      "vendor": "OpenSSL Software Foundation",
+      "id": null
+     }
+    ],
+    "certificates": [
+     {
+      "id": "certificate:3a41b3bb9e818d44bf836ef1",
+      "name": "internet-banking.bank.sandbox",
+      "subject": "CN=internet-banking.bank.sandbox, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-2048",
+      "key_algorithm": "RSA",
+      "bits": 2048,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "TLS server certificate",
+      "served_by": "nginx",
+      "expires_in_days": 403,
+      "location": "/etc/nginx/tls/internet-banking.crt",
+      "chain": false,
+      "self_signed": false
+     },
+     {
+      "id": "certificate:03b87270efce3b357a80209f",
+      "name": "Meridian Issuing CA 1",
+      "subject": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Root CA G2, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-3072",
+      "key_algorithm": "RSA",
+      "bits": 3072,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "certificate chain (issuing CA)",
+      "served_by": null,
+      "expires_in_days": 3256,
+      "location": "/etc/postgresql/ssl/core-db.crt",
+      "chain": true,
+      "self_signed": false
+     }
+    ],
+    "listens": [
+     {
+      "id": "network_endpoint:ef68fb28ba9760873b3e0f24",
+      "name": "internet-banking:443/tcp",
+      "port": "443",
+      "service": "nginx",
+      "bind": [
+       "0.0.0.0"
+      ]
+     }
+    ],
+    "peers": [],
+    "hsms": [],
+    "protocols": [
+     "TLSv1.2",
+     "TLSv1.3"
+    ],
+    "uses": [
+     {
+      "component": "nginx",
+      "component_type": "SERVICE",
+      "asset_id": "service:2958116b5ce810599735de06",
+      "algorithm": "ECDHE",
+      "reference": "X25519",
+      "family": "ECDH",
+      "role": "key_establishment",
+      "purpose": "TLS key exchange",
+      "protocol": "TLS",
+      "basis": "CONFIGURED",
+      "owner": "application",
+      "evidence": "ev-70d803b0a4fb01a6",
+      "detail": "suite ECDHE-ECDSA-AES256-GCM-SHA384",
+      "slot_owner": null,
+      "change": "UNCHANGED",
+      "new_algorithm": null,
+      "change_reason": "ECDHE is not part of this change"
+     },
+     {
+      "component": "internet-banking.bank.sandbox",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:3a41b3bb9e818d44bf836ef1",
+      "algorithm": "RSA-2048",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "TLS server certificate",
+      "protocol": "X.509 / TLS",
+      "basis": "OBSERVED",
+      "owner": "application",
+      "evidence": null,
+      "detail": "expires in 403 d",
+      "slot_owner": null,
+      "change": "MOVES",
+      "new_algorithm": "ML-DSA-65",
+      "change_reason": "ML-DSA-65 does signatures and authentication"
+     },
+     {
+      "component": "internet-banking.bank.sandbox (issuer signature)",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:3a41b3bb9e818d44bf836ef1",
+      "algorithm": "sha256WithRSAEncryption",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate signature by Meridian Issuing CA 1",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null,
+      "change": "MOVES",
+      "new_algorithm": "ML-DSA-65",
+      "change_reason": "ML-DSA-65 does signatures and authentication"
+     },
+     {
+      "component": "Meridian Issuing CA 1",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:03b87270efce3b357a80209f",
+      "algorithm": "RSA-3072",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate chain (issuing CA)",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": "expires in 3256 d",
+      "slot_owner": null,
+      "change": "MOVES",
+      "new_algorithm": "ML-DSA-65",
+      "change_reason": "ML-DSA-65 does signatures and authentication"
+     }
+    ],
+    "algorithms": [
+     "ECDHE",
+     "RSA-2048",
+     "RSA-3072",
+     "sha256WithRSAEncryption"
+    ],
+    "workload": {
+     "clients": "internet",
+     "daily_new_tls_sessions": 4200000,
+     "declared_by": "bank capacity plan",
+     "peak_new_tls_sessions_per_second": 180
+    }
+   }
+  ],
+  "algorithms": [
+   {
+    "algorithm": "RSA-2048",
+    "family": "RSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Customer Authentication (OIDC)",
+     "Internet Banking Web"
+    ],
+    "uses": 2,
+    "pqc": false
+   },
+   {
+    "algorithm": "RSA-3072",
+    "family": "RSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Customer Authentication (OIDC)",
+     "Internet Banking Web"
+    ],
+    "uses": 2,
+    "pqc": false
+   },
+   {
+    "algorithm": "sha256WithRSAEncryption",
+    "family": "RSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Customer Authentication (OIDC)",
+     "Internet Banking Web"
+    ],
+    "uses": 2,
+    "pqc": false
+   },
+   {
+    "algorithm": "ECDHE",
+    "family": "ECDH",
+    "roles": [
+     "key_establishment"
+    ],
+    "applications": [
+     "Internet Banking Web"
+    ],
+    "uses": 1,
+    "pqc": false
+   }
+  ],
+  "suggested_changes": [
+   {
+    "from_algo": "RSA",
+    "to_algo": "ML-KEM-768",
+    "label": "RSA \u2192 ML-KEM-768",
+    "why": "replaces RSA key transport; RSA signatures need the ML-DSA companion"
+   },
+   {
+    "from_algo": "RSA",
+    "to_algo": "ML-DSA-65",
+    "label": "RSA \u2192 ML-DSA-65",
+    "why": "certificates, token and message signatures"
+   },
+   {
+    "from_algo": "ECDH",
+    "to_algo": "X25519MLKEM768",
+    "label": "ECDHE \u2192 X25519MLKEM768 (hybrid)",
+    "why": "post-quantum key exchange on every TLS/SSH channel \u2014 the harvest-now-decrypt-later fix"
+   }
+  ],
+  "change": {
+   "from_algo": "RSA",
+   "to_algo": "ML-DSA-65",
+   "source_family": "RSA",
+   "target": {
+    "name": "ML-DSA-65",
+    "family": "ML-DSA",
+    "roles": [
+     "signature"
+    ],
+    "public_key": 1952,
+    "signature": 3309,
+    "private_key": 4032,
+    "sign": 6000,
+    "verify": 19000,
+    "pqc": true,
+    "security_bits": 192
+   },
+   "target_roles": [
+    "signature"
+   ],
+   "companions": true,
+   "companion_for": {
+    "key_establishment": "X25519MLKEM768",
+    "symmetric": "AES-256"
+   }
+  },
+  "mutates_nothing": true,
+  "verdict": "BLOCKED",
+  "headline": "Internet Banking: 6 use(s) move to ML-DSA-65 across 2 application(s); 17 required update(s), 5 blocker(s)",
+  "use_counts": {
+   "MOVES": 6,
+   "COMPANION": 0,
+   "NOT_COVERED": 0,
+   "ALREADY_TARGET": 0,
+   "UNCHANGED": 1
+  },
+  "uses": [
+   {
+    "application": "Customer Authentication (OIDC)",
+    "component": "Meridian OIDC token signing",
+    "component_type": "CERTIFICATE",
+    "asset_id": "certificate:3af2ff14dc6a1fdfd568a3cc",
+    "algorithm": "RSA-2048",
+    "reference": "RSA-2048",
+    "family": "RSA",
+    "role": "signature",
+    "purpose": "application signing / trust certificate",
+    "protocol": "X.509",
+    "basis": "OBSERVED",
+    "owner": "application",
+    "evidence": null,
+    "detail": "expires in 735 d",
+    "slot_owner": null,
+    "change": "MOVES",
+    "new_algorithm": "ML-DSA-65",
+    "change_reason": "ML-DSA-65 does signatures and authentication"
+   },
+   {
+    "application": "Customer Authentication (OIDC)",
+    "component": "Meridian OIDC token signing (issuer signature)",
+    "component_type": "CERTIFICATE",
+    "asset_id": "certificate:3af2ff14dc6a1fdfd568a3cc",
+    "algorithm": "sha256WithRSAEncryption",
+    "reference": "RSA-3072",
+    "family": "RSA",
+    "role": "signature",
+    "purpose": "certificate signature by Meridian Issuing CA 1",
+    "protocol": "X.509",
+    "basis": "OBSERVED",
+    "owner": "PKI (certificate authority)",
+    "evidence": null,
+    "detail": null,
+    "slot_owner": null,
+    "change": "MOVES",
+    "new_algorithm": "ML-DSA-65",
+    "change_reason": "ML-DSA-65 does signatures and authentication"
+   },
+   {
+    "application": "Customer Authentication (OIDC)",
+    "component": "Meridian Issuing CA 1",
+    "component_type": "CERTIFICATE",
+    "asset_id": "certificate:03b87270efce3b357a80209f",
+    "algorithm": "RSA-3072",
+    "reference": "RSA-3072",
+    "family": "RSA",
+    "role": "signature",
+    "purpose": "certificate chain (issuing CA)",
+    "protocol": "X.509",
+    "basis": "OBSERVED",
+    "owner": "PKI (certificate authority)",
+    "evidence": null,
+    "detail": "expires in 3256 d",
+    "slot_owner": null,
+    "change": "MOVES",
+    "new_algorithm": "ML-DSA-65",
+    "change_reason": "ML-DSA-65 does signatures and authentication"
+   },
+   {
+    "application": "Internet Banking Web",
+    "component": "internet-banking.bank.sandbox",
+    "component_type": "CERTIFICATE",
+    "asset_id": "certificate:3a41b3bb9e818d44bf836ef1",
+    "algorithm": "RSA-2048",
+    "reference": "RSA-2048",
+    "family": "RSA",
+    "role": "signature",
+    "purpose": "TLS server certificate",
+    "protocol": "X.509 / TLS",
+    "basis": "OBSERVED",
+    "owner": "application",
+    "evidence": null,
+    "detail": "expires in 403 d",
+    "slot_owner": null,
+    "change": "MOVES",
+    "new_algorithm": "ML-DSA-65",
+    "change_reason": "ML-DSA-65 does signatures and authentication"
+   },
+   {
+    "application": "Internet Banking Web",
+    "component": "internet-banking.bank.sandbox (issuer signature)",
+    "component_type": "CERTIFICATE",
+    "asset_id": "certificate:3a41b3bb9e818d44bf836ef1",
+    "algorithm": "sha256WithRSAEncryption",
+    "reference": "RSA-3072",
+    "family": "RSA",
+    "role": "signature",
+    "purpose": "certificate signature by Meridian Issuing CA 1",
+    "protocol": "X.509",
+    "basis": "OBSERVED",
+    "owner": "PKI (certificate authority)",
+    "evidence": null,
+    "detail": null,
+    "slot_owner": null,
+    "change": "MOVES",
+    "new_algorithm": "ML-DSA-65",
+    "change_reason": "ML-DSA-65 does signatures and authentication"
+   },
+   {
+    "application": "Internet Banking Web",
+    "component": "Meridian Issuing CA 1",
+    "component_type": "CERTIFICATE",
+    "asset_id": "certificate:03b87270efce3b357a80209f",
+    "algorithm": "RSA-3072",
+    "reference": "RSA-3072",
+    "family": "RSA",
+    "role": "signature",
+    "purpose": "certificate chain (issuing CA)",
+    "protocol": "X.509",
+    "basis": "OBSERVED",
+    "owner": "PKI (certificate authority)",
+    "evidence": null,
+    "detail": "expires in 3256 d",
+    "slot_owner": null,
+    "change": "MOVES",
+    "new_algorithm": "ML-DSA-65",
+    "change_reason": "ML-DSA-65 does signatures and authentication"
+   }
+  ],
+  "required_updates": {
+   "dependencies": [
+    {
+     "category": "dependencies",
+     "subject": "Internet Banking calls Core Banking",
+     "kind": null,
+     "current": "caller changes",
+     "required": "keep RSA enabled on Internet Banking's connection to Core Banking until Core Banking confirms ML-DSA-65",
+     "why": "Core Banking is not part of this change and has no evidence of ML-DSA-65 support \u2014 it keeps expecting RSA",
+     "severity": "HIGH",
+     "status": "REQUIRED",
+     "owner": "Internet Banking + Core Banking owners",
+     "phase": "parallel run",
+     "applications": [],
+     "basis": "RUNTIME_OBSERVATION",
+     "vendor": null
+    },
+    {
+     "category": "dependencies",
+     "subject": "certificate authority Meridian Issuing CA 1",
+     "kind": null,
+     "current": "issues classical certificates",
+     "required": "a ML-DSA-65-capable issuing chain (new or hybrid CA) before any certificate is reissued",
+     "why": "certificates of this system are signed by it; it also issues for Core Banking, Mobile Banking API, SWIFT Gateway, which must trust the new chain first",
+     "severity": "HIGH",
+     "status": "REQUIRED",
+     "owner": "PKI team",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)",
+      "Internet Banking Web"
+     ],
+     "basis": "OBSERVED",
+     "vendor": null
+    },
+    {
+     "category": "dependencies",
+     "subject": "internet clients of Internet Banking Web",
+     "kind": null,
+     "current": null,
+     "required": "confirm the clients' TLS stacks support the new algorithm",
+     "why": "public browsers negotiate X25519MLKEM768 today, but no browser accepts an ML-DSA server certificate on the public web yet",
+     "severity": "HIGH",
+     "status": "CHECK",
+     "owner": "channel owner",
+     "phase": "parallel run",
+     "applications": [
+      "Internet Banking Web"
+     ],
+     "basis": "DECLARED",
+     "vendor": null
+    }
+   ],
+   "software": [
+    {
+     "category": "software",
+     "subject": "keycloak-core 24.0.5",
+     "kind": "application library",
+     "current": "24.0.5",
+     "required": "a release that supports it (none yet)",
+     "why": "the identity server signs tokens with JOSE algorithms; ML-DSA token signing waits on the JOSE standard and a Keycloak release",
+     "severity": "BLOCKER",
+     "status": "UNKNOWN",
+     "owner": "vendor",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)"
+     ],
+     "basis": "REFERENCE",
+     "vendor": null
+    },
+    {
+     "category": "software",
+     "subject": "nimbus-jose-jwt 9.37.3",
+     "kind": "application library",
+     "current": "9.37.3",
+     "required": "a release that supports it (none yet)",
+     "why": "no JOSE algorithm identifier for ML-DSA is standardised yet (IETF draft); tokens stay RS256/ES256 until it is",
+     "severity": "BLOCKER",
+     "status": "UNKNOWN",
+     "owner": "vendor",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)"
+     ],
+     "basis": "REFERENCE",
+     "vendor": null
+    },
+    {
+     "category": "software",
+     "subject": "Java runtime (JCA/JCE) 21",
+     "kind": "crypto library",
+     "current": "21",
+     "required": "Java runtime (JCA/JCE) 24 or later",
+     "why": "ML-DSA is in the JDK from 24 (JEP 497)",
+     "severity": "HIGH",
+     "status": "REQUIRED",
+     "owner": "platform engineering",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)"
+     ],
+     "basis": "REFERENCE",
+     "vendor": "Java runtime vendor"
+    },
+    {
+     "category": "software",
+     "subject": "OpenSSL 3.3.2",
+     "kind": "crypto library",
+     "current": "3.3.2",
+     "required": "OpenSSL 3.5 or later",
+     "why": "ML-DSA and SLH-DSA (including in TLS 1.3) are native from OpenSSL 3.5",
+     "severity": "HIGH",
+     "status": "REQUIRED",
+     "owner": "platform engineering",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)",
+      "Internet Banking Web"
+     ],
+     "basis": "REFERENCE",
+     "vendor": "OpenSSL Software Foundation"
+    },
+    {
+     "category": "software",
+     "subject": "bcprov-jdk18on 1.77",
+     "kind": "application library",
+     "current": "1.77",
+     "required": "bcprov-jdk18on 1.79+",
+     "why": "ML-DSA / SLH-DSA under final FIPS 204/205 names from 1.79",
+     "severity": "HIGH",
+     "status": "REQUIRED",
+     "owner": "application owner",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)"
+     ],
+     "basis": "REFERENCE",
+     "vendor": "Maven Central (community)"
+    },
+    {
+     "category": "software",
+     "subject": "operating system on internet-banking",
+     "kind": "operating system",
+     "current": "Alpine Linux v3.20",
+     "required": "Alpine 3.22",
+     "why": "Alpine 3.22 ships OpenSSL 3.5",
+     "severity": "HIGH",
+     "status": "REQUIRED",
+     "owner": "platform engineering",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)",
+      "Internet Banking Web"
+     ],
+     "basis": "OBSERVED",
+     "vendor": null
+    },
+    {
+     "category": "software",
+     "subject": "ibank-portal",
+     "kind": "in-house application",
+     "current": null,
+     "required": "code change + regression test",
+     "why": "in-house code names algorithms in keystores, signing calls and TLS settings; every one must take the new name",
+     "severity": "MEDIUM",
+     "status": "REQUIRED",
+     "owner": "application owner",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)"
+     ],
+     "basis": "OBSERVED",
+     "vendor": null
+    },
+    {
+     "category": "software",
+     "subject": "java configuration on internet-banking",
+     "kind": "service",
+     "current": null,
+     "required": "keystores and signing code take the new algorithm name",
+     "why": "java must be told to offer the new algorithm",
+     "severity": "MEDIUM",
+     "status": "REQUIRED",
+     "owner": "platform engineering",
+     "phase": "parallel run",
+     "applications": [
+      "Customer Authentication (OIDC)"
+     ],
+     "basis": "REFERENCE",
+     "vendor": null
+    },
+    {
+     "category": "software",
+     "subject": "nginx configuration on internet-banking",
+     "kind": "service",
+     "current": null,
+     "required": "a second ssl_certificate / ssl_certificate_key pair carrying the new key, so old clients keep the old chain",
+     "why": "nginx must be told to offer the new algorithm",
+     "severity": "MEDIUM",
+     "status": "REQUIRED",
+     "owner": "platform engineering",
+     "phase": "parallel run",
+     "applications": [
+      "Internet Banking Web"
+     ],
+     "basis": "REFERENCE",
+     "vendor": null
+    }
+   ],
+   "hardware": [],
+   "network": [
+    {
+     "category": "network",
+     "subject": "internet-banking.bank.sandbox served by Internet Banking Web",
+     "kind": null,
+     "current": "RSA-2048",
+     "required": "dual certificates: RSA-2048 for old clients, ML-DSA-65 for capable ones",
+     "why": "public browsers negotiate X25519MLKEM768 today, but no browser accepts an ML-DSA server certificate on the public web yet",
+     "severity": "BLOCKER",
+     "status": "UNKNOWN",
+     "owner": "PKI + platform engineering",
+     "phase": "parallel run",
+     "applications": [
+      "Internet Banking Web"
+     ],
+     "basis": "OBSERVED",
+     "vendor": null
+    }
+   ],
+   "vendors": [
+    {
+     "category": "vendors",
+     "subject": "Java runtime vendor",
+     "kind": "vendor",
+     "current": "contract none on record",
+     "required": "Java runtime (JCA/JCE) 21: Java runtime (JCA/JCE) 24 or later",
+     "why": "supplies 1 component(s) this change needs updated; no support contract on record \u2014 the bank carries the upgrade itself",
+     "severity": "HIGH",
+     "status": "REQUIRED",
+     "owner": "vendor management",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)"
+     ],
+     "basis": "DECLARED",
+     "vendor": "Java runtime vendor"
+    },
+    {
+     "category": "vendors",
+     "subject": "Maven Central (community)",
+     "kind": "vendor",
+     "current": "contract none on record",
+     "required": "bcprov-jdk18on 1.77: bcprov-jdk18on 1.79+",
+     "why": "supplies 1 component(s) this change needs updated; no support contract on record \u2014 the bank carries the upgrade itself",
+     "severity": "HIGH",
+     "status": "REQUIRED",
+     "owner": "vendor management",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)"
+     ],
+     "basis": "DECLARED",
+     "vendor": "Maven Central (community)"
+    },
+    {
+     "category": "vendors",
+     "subject": "OpenSSL Software Foundation",
+     "kind": "vendor",
+     "current": "contract active until 2027-03-31",
+     "required": "OpenSSL 3.3.2: OpenSSL 3.5 or later",
+     "why": "supplies 1 component(s) this change needs updated",
+     "severity": "HIGH",
+     "status": "REQUIRED",
+     "owner": "vendor management",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)",
+      "Internet Banking Web"
+     ],
+     "basis": "DECLARED",
+     "vendor": "OpenSSL Software Foundation"
+    },
+    {
+     "category": "vendors",
+     "subject": "OpenSSL Software Foundation contract",
+     "kind": "contract",
+     "current": "ends 2027-03-31",
+     "required": "renew to cover the migration window",
+     "why": "the contract ends before a typical migration completes",
+     "severity": "MEDIUM",
+     "status": "REQUIRED",
+     "owner": "vendor management",
+     "phase": "prepare",
+     "applications": [
+      "Customer Authentication (OIDC)",
+      "Internet Banking Web"
+     ],
+     "basis": "IMPORTED",
+     "vendor": "OpenSSL Software Foundation"
+    }
+   ]
+  },
+  "update_counts": {
+   "dependencies": 3,
+   "software": 9,
+   "hardware": 0,
+   "network": 1,
+   "vendors": 4
+  },
+  "severity_counts": {
+   "BLOCKER": 3,
+   "HIGH": 10,
+   "MEDIUM": 4,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "problem_counts": {
+   "BLOCKER": 4,
+   "HIGH": 1,
+   "MEDIUM": 1,
+   "LOW": 0,
+   "INFO": 0
+  },
+  "blockers": 5,
+  "impact": {
+   "applications": [
+    {
+     "application": "Customer Authentication (OIDC)",
+     "clients": "datacenter",
+     "rtt_ms": 0.5,
+     "metrics": [
+      {
+       "area": "storage",
+       "metric": "signature size (OIDC ID / access token (JWT))",
+       "today": 256,
+       "during": 3565,
+       "after": 3309,
+       "unit": "bytes",
+       "basis": "REFERENCE",
+       "note": "dual-signed during the parallel run",
+       "format": null
+      },
+      {
+       "area": "storage",
+       "metric": "new signature bytes per day",
+       "today": 409600000.0,
+       "during": 5704000000.0,
+       "after": 5294400000.0,
+       "unit": "bytes/day",
+       "basis": "MODELLED",
+       "note": "1,600,000 signatures a day (capacity plan)",
+       "format": "bytes"
+      },
+      {
+       "area": "performance",
+       "metric": "signing CPU at peak",
+       "today": 0.0327,
+       "during": 0.0419,
+       "after": 0.0093,
+       "unit": "cores",
+       "basis": "MODELLED",
+       "note": "55.6 signatures/s at peak; HSM-held keys sign on the HSM instead",
+       "format": null
+      },
+      {
+       "area": "performance",
+       "metric": "verification CPU at peak",
+       "today": 0.024,
+       "during": 0.0934,
+       "after": 0.0694,
+       "unit": "cores",
+       "basis": "MODELLED",
+       "note": "1319 verifications/s at peak",
+       "format": null
+      },
+      {
+       "area": "network",
+       "metric": "token size on every request",
+       "today": 962,
+       "during": 5032,
+       "after": 5032,
+       "unit": "bytes",
+       "basis": "REFERENCE",
+       "note": "JWT body 620 bytes + base64url signature",
+       "format": null
+      },
+      {
+       "area": "network",
+       "metric": "token bytes per day",
+       "today": 36556000000.0,
+       "during": 191216000000.0,
+       "after": 191216000000.0,
+       "unit": "bytes/day",
+       "basis": "MODELLED",
+       "note": "38,000,000 requests a day carry the token",
+       "format": "bytes"
+      }
+     ],
+     "problems": [
+      {
+       "phase": "running 24/7",
+       "area": "compatibility",
+       "severity": "BLOCKER",
+       "title": "the token no longer fits in a cookie (5,032 bytes > 4096)",
+       "detail": "browsers drop cookies over 4 KB, so customers are logged out on every request",
+       "action": "move the token out of the cookie (server-side session / reference token) before switching the signing algorithm",
+       "application": "Customer Authentication (OIDC)"
+      }
+     ]
+    },
+    {
+     "application": "Internet Banking Web",
+     "clients": "internet",
+     "rtt_ms": 45.0,
+     "metrics": [
+      {
+       "area": "network",
+       "metric": "bytes per full TLS handshake",
+       "today": 3178,
+       "during": 15345,
+       "after": 15345,
+       "unit": "bytes",
+       "basis": "REFERENCE",
+       "note": "X25519 + RSA-2048 chain today \u2192 X25519 + ML-DSA-65 chain",
+       "format": null
+      },
+      {
+       "area": "network",
+       "metric": "ClientHello size",
+       "today": 352,
+       "during": 352,
+       "after": 352,
+       "unit": "bytes",
+       "basis": "REFERENCE",
+       "note": "1 packet(s) during the parallel run",
+       "format": null
+      },
+      {
+       "area": "network",
+       "metric": "server first flight",
+       "today": 2826,
+       "during": 14993,
+       "after": 14993,
+       "unit": "bytes",
+       "basis": "REFERENCE",
+       "note": "TCP initial window 14600 bytes",
+       "format": null
+      },
+      {
+       "area": "network",
+       "metric": "handshake traffic per day",
+       "today": 13347600000.0,
+       "during": 64449000000.0,
+       "after": 64449000000.0,
+       "unit": "bytes/day",
+       "basis": "MODELLED",
+       "note": "4,200,000 new sessions a day (capacity plan)",
+       "format": "bytes"
+      },
+      {
+       "area": "network",
+       "metric": "handshake bandwidth at peak",
+       "today": 4.58,
+       "during": 22.1,
+       "after": 22.1,
+       "unit": "Mbit/s",
+       "basis": "MODELLED",
+       "note": "180 new sessions/s at peak (capacity plan)",
+       "format": null
+      },
+      {
+       "area": "latency",
+       "metric": "time added per new connection (vs a zero-cost handshake)",
+       "today": 0.84,
+       "during": 45.48,
+       "after": 45.48,
+       "unit": "ms",
+       "basis": "MODELLED",
+       "note": "internet clients, RTT 45 ms; CPU on both ends included",
+       "format": null
+      },
+      {
+       "area": "performance",
+       "metric": "server CPU for handshakes at peak",
+       "today": 0.12,
+       "during": 0.044,
+       "after": 0.044,
+       "unit": "cores",
+       "basis": "MODELLED",
+       "note": "180.0 handshakes/s \u00d7 CPU per handshake",
+       "format": null
+      },
+      {
+       "area": "performance",
+       "metric": "host CPU \u2014 live sample + the change (4 vCPU)",
+       "today": 32.8,
+       "during": 30.9,
+       "after": 30.9,
+       "unit": "%",
+       "basis": "MEASURED+MODELLED",
+       "note": "live sample 32.75% plus the modelled handshake change",
+       "format": null
+      }
+     ],
+     "problems": [
+      {
+       "phase": "running 24/7",
+       "area": "latency",
+       "severity": "HIGH",
+       "title": "server flight 14,993 bytes exceeds the TCP initial window",
+       "detail": "every new connection waits one more round trip (45 ms for internet clients)",
+       "action": "shorten the chain (no intermediates the client already has), enable session resumption, or raise initcwnd on the TLS terminator",
+       "application": "Internet Banking Web"
+      },
+      {
+       "phase": "running 24/7",
+       "area": "network",
+       "severity": "MEDIUM",
+       "title": "handshake traffic grows 51.1 GB a day",
+       "detail": "3,178 \u2192 15,345 bytes per full handshake at 4,200,000 sessions a day",
+       "action": "raise session-resumption rates; size WAN links and the terminator's NIC for the new peak",
+       "application": "Internet Banking Web"
+      },
+      {
+       "phase": "running 24/7",
+       "area": "compatibility",
+       "severity": "BLOCKER",
+       "title": "public browsers cannot validate a post-quantum server certificate yet",
+       "detail": "public browsers negotiate X25519MLKEM768 today, but no browser accepts an ML-DSA server certificate on the public web yet",
+       "action": "keep the RSA/ECDSA chain for public clients (dual certificates); move key exchange to X25519MLKEM768 now \u2014 that is what browsers support",
+       "application": "Internet Banking Web"
+      }
+     ]
+    }
+   ],
+   "hsm": [],
+   "assumptions": [
+    "round-trip times: datacenter 0.5 ms, internet 45 ms, mobile 70 ms, branch-wan 30 ms, partner 60 ms",
+    "TCP initial window 14600 bytes (10 segments, RFC 6928); one packet carries 1460 bytes",
+    "each certificate adds 450 bytes besides its key and signature; a chain is leaf + issuing CA",
+    "algorithm sizes are the standard encodings; speeds are single-core reference figures (AVX2 x86-64), not measurements of these servers \u2014 run `openssl speed` on the target to replace them",
+    "where the capacity plan gives no peak, peak = 3 x the daily average",
+    "old and new algorithms run side by side for 6 months (dual chains, dual signatures)",
+    "during the parallel run key exchange is hybrid (X25519MLKEM768); after cut-over it is the chosen target",
+    "traffic and CPU figures count full handshakes only \u2014 resumed sessions and requests on an open connection carry no extra key-exchange or certificate bytes"
+   ]
+  },
+  "problems": [
+   {
+    "phase": "before migration",
+    "area": "software",
+    "severity": "BLOCKER",
+    "title": "keycloak-core 24.0.5: a release that supports it (none yet)",
+    "detail": "the identity server signs tokens with JOSE algorithms; ML-DSA token signing waits on the JOSE standard and a Keycloak release",
+    "action": "a release that supports it (none yet)",
+    "application": "Customer Authentication (OIDC)"
+   },
+   {
+    "phase": "before migration",
+    "area": "software",
+    "severity": "BLOCKER",
+    "title": "nimbus-jose-jwt 9.37.3: a release that supports it (none yet)",
+    "detail": "no JOSE algorithm identifier for ML-DSA is standardised yet (IETF draft); tokens stay RS256/ES256 until it is",
+    "action": "a release that supports it (none yet)",
+    "application": "Customer Authentication (OIDC)"
+   },
+   {
+    "phase": "running 24/7",
+    "area": "compatibility",
+    "severity": "BLOCKER",
+    "title": "public browsers cannot validate a post-quantum server certificate yet",
+    "detail": "public browsers negotiate X25519MLKEM768 today, but no browser accepts an ML-DSA server certificate on the public web yet",
+    "action": "keep the RSA/ECDSA chain for public clients (dual certificates); move key exchange to X25519MLKEM768 now \u2014 that is what browsers support",
+    "application": "Internet Banking Web"
+   },
+   {
+    "phase": "running 24/7",
+    "area": "compatibility",
+    "severity": "BLOCKER",
+    "title": "the token no longer fits in a cookie (5,032 bytes > 4096)",
+    "detail": "browsers drop cookies over 4 KB, so customers are logged out on every request",
+    "action": "move the token out of the cookie (server-side session / reference token) before switching the signing algorithm",
+    "application": "Customer Authentication (OIDC)"
+   },
+   {
+    "phase": "running 24/7",
+    "area": "latency",
+    "severity": "HIGH",
+    "title": "server flight 14,993 bytes exceeds the TCP initial window",
+    "detail": "every new connection waits one more round trip (45 ms for internet clients)",
+    "action": "shorten the chain (no intermediates the client already has), enable session resumption, or raise initcwnd on the TLS terminator",
+    "application": "Internet Banking Web"
+   },
+   {
+    "phase": "running 24/7",
+    "area": "network",
+    "severity": "MEDIUM",
+    "title": "handshake traffic grows 51.1 GB a day",
+    "detail": "3,178 \u2192 15,345 bytes per full handshake at 4,200,000 sessions a day",
+    "action": "raise session-resumption rates; size WAN links and the terminator's NIC for the new peak",
+    "application": "Internet Banking Web"
+   }
+  ],
+  "phases": [
+   {
+    "phase": "prepare",
+    "count": 12,
+    "blockers": 2,
+    "steps": [
+     "certificate authority Meridian Issuing CA 1: a ML-DSA-65-capable issuing chain (new or hybrid CA) before any certificate is reissued",
+     "keycloak-core 24.0.5: a release that supports it (none yet)",
+     "nimbus-jose-jwt 9.37.3: a release that supports it (none yet)",
+     "Java runtime (JCA/JCE) 21: Java runtime (JCA/JCE) 24 or later",
+     "OpenSSL 3.3.2: OpenSSL 3.5 or later",
+     "bcprov-jdk18on 1.77: bcprov-jdk18on 1.79+",
+     "operating system on internet-banking: Alpine 3.22",
+     "ibank-portal: code change + regression test",
+     "Java runtime vendor: Java runtime (JCA/JCE) 21: Java runtime (JCA/JCE) 24 or later",
+     "Maven Central (community): bcprov-jdk18on 1.77: bcprov-jdk18on 1.79+",
+     "OpenSSL Software Foundation: OpenSSL 3.3.2: OpenSSL 3.5 or later",
+     "OpenSSL Software Foundation contract: renew to cover the migration window"
+    ]
+   },
+   {
+    "phase": "parallel run",
+    "count": 5,
+    "blockers": 1,
+    "steps": [
+     "Internet Banking calls Core Banking: keep RSA enabled on Internet Banking's connection to Core Banking until Core Banking confirms ML-DSA-65",
+     "internet clients of Internet Banking Web: confirm the clients' TLS stacks support the new algorithm",
+     "java configuration on internet-banking: keystores and signing code take the new algorithm name",
+     "nginx configuration on internet-banking: a second ssl_certificate / ssl_certificate_key pair carrying the new key, so old clients keep the old chain",
+     "internet-banking.bank.sandbox served by Internet Banking Web: dual certificates: RSA-2048 for old clients, ML-DSA-65 for capable ones"
+    ]
+   },
+   {
+    "phase": "cut-over",
+    "count": 0,
+    "blockers": 0,
+    "steps": [
+     "switch every peer to prefer ML-DSA-65; watch handshake failures and latency against the parallel-run baseline"
+    ]
+   },
+   {
+    "phase": "retire",
+    "count": 0,
+    "blockers": 0,
+    "steps": [
+     "remove the old algorithm from configurations, retire old certificates and HSM slots, archive the evidence"
+    ]
+   }
+  ],
+  "application_summary": [
+   {
+    "application": "Customer Authentication (OIDC)",
+    "counts": {
+     "MOVES": 3,
+     "COMPANION": 0,
+     "NOT_COVERED": 0,
+     "ALREADY_TARGET": 0,
+     "UNCHANGED": 0
+    },
+    "in_change": true
+   },
+   {
+    "application": "Internet Banking Web",
+    "counts": {
+     "MOVES": 3,
+     "COMPANION": 0,
+     "NOT_COVERED": 0,
+     "ALREADY_TARGET": 0,
+     "UNCHANGED": 1
+    },
+    "in_change": true
+   }
+  ],
+  "connections": [
+   {
+    "caller_id": "system:58e45457feea169083fd9e75",
+    "caller": "Internet Banking",
+    "provider_id": "system:6a72ea0266a39ff145da87ae",
+    "provider": "Core Banking",
+    "relation": "connects_to",
+    "provenance": "RUNTIME_OBSERVATION",
+    "via": "10.210.0.7:8443",
+    "provider_endpoints": [
+     "10.210.0.7:5432",
+     "10.210.0.7:8443"
+    ],
+    "shared": [
+     {
+      "asset_id": "ca:4a1c0f0d8f731c494e1d17bb",
+      "name": "Meridian Issuing CA 1",
+      "type": "CA",
+      "kind": "certificate authority",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "ca:ddff6934b762525c803bbf2f",
+      "name": "Meridian Root CA G2",
+      "type": "CA",
+      "kind": "certificate authority",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "certificate:03b87270efce3b357a80209f",
+      "name": "Meridian Issuing CA 1",
+      "type": "CERTIFICATE",
+      "kind": "certificate",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "library:9f8866ff4a5f194120539160",
+      "name": "OpenSSL 3.3.2",
+      "type": "LIBRARY",
+      "kind": "crypto library",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "library:b80c2ee1449355d623715832",
+      "name": "OpenSSL 3.3.2",
+      "type": "LIBRARY",
+      "kind": "crypto library",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "vendor:ee9733069ade0b2f698d5373",
+      "name": "OpenSSL Software Foundation \u00b7 OpenSSL",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "vendor:f943f2f88b4d42904ffe06f0",
+      "name": "Alpine Linux \u00b7 Alpine Linux (operating system)",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     },
+     {
+      "asset_id": "vendor:07f13c81b09b2b2c216ec3f9",
+      "name": "Alpine Linux \u00b7 ca-certificates",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     },
+     {
+      "asset_id": "vendor:5ff49ca136a483077821d315",
+      "name": "Alpine Linux \u00b7 libcrypto3",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     },
+     {
+      "asset_id": "vendor:0e9d14bf41520d385d2eae93",
+      "name": "Alpine Linux \u00b7 libssl3",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     },
+     {
+      "asset_id": "vendor:3db971ca552d457442dca524",
+      "name": "Java runtime vendor \u00b7 Java runtime (JCA/JCE)",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     },
+     {
+      "asset_id": "vendor:fd5102e5e10aea96d3c420cb",
+      "name": "Meridian Bank (Sandbox) \u00b7 certificate authority",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     }
+    ],
+    "caller_in_change": true,
+    "provider_in_change": false,
+    "status": "CALLER_CHANGES",
+    "severity": "HIGH",
+    "effect_on_caller": "Internet Banking will offer ML-DSA-65; if it stops offering RSA, its calls to Core Banking fail unless Core Banking accepts ML-DSA-65; they also share certificate authority Meridian Issuing CA 1, certificate authority Meridian Root CA G2, certificate Meridian Issuing CA 1, which changes for both",
+    "effect_on_provider": "Core Banking is not part of this change and has no evidence of ML-DSA-65 support \u2014 it keeps expecting RSA",
+    "action": "keep RSA enabled on Internet Banking's connection to Core Banking until Core Banking confirms ML-DSA-65",
+    "issues": [
+     {
+      "code": "PEER_OUTSIDE_CHANGE",
+      "severity": "HIGH",
+      "title": "Core Banking is connected to Internet Banking but is not part of this change",
+      "cause": "Internet Banking calls Core Banking; the twin holds no evidence that Core Banking supports ML-DSA-65",
+      "effect": "the connection between Internet Banking and Core Banking fails its handshake or signature check at cut-over",
+      "action": "keep RSA available on this connection until Core Banking confirms ML-DSA-65, then retire it",
+      "who_acts": "the owner of Core Banking",
+      "system": "Internet Banking",
+      "subject": "Core Banking",
+      "basis": "SYSTEM_DEPENDENCY",
+      "systems": [
+       "Internet Banking"
+      ]
+     },
+     {
+      "code": "PEER_OUTSIDE_CHANGE",
+      "severity": "HIGH",
+      "title": "Core Banking is connected to Internet Banking but is not part of this change",
+      "cause": "Internet Banking calls Core Banking; the twin holds no evidence that Core Banking supports ML-DSA-65",
+      "effect": "the connection between Internet Banking and Core Banking fails its handshake or signature check at cut-over",
+      "action": "keep RSA available on this connection until Core Banking confirms ML-DSA-65, then retire it",
+      "who_acts": "the owner of Core Banking",
+      "system": "Internet Banking",
+      "subject": "Core Banking",
+      "basis": "SYSTEM_DEPENDENCY",
+      "systems": [
+       "Internet Banking"
+      ]
+     }
+    ]
+   },
+   {
+    "caller_id": "system:58e45457feea169083fd9e75",
+    "caller": "Internet Banking",
+    "provider_id": "system:6a72ea0266a39ff145da87ae",
+    "provider": "Core Banking",
+    "relation": "depends_on",
+    "provenance": "APPROVED_MAPPING",
+    "via": null,
+    "provider_endpoints": [
+     "10.210.0.7:5432",
+     "10.210.0.7:8443"
+    ],
+    "shared": [
+     {
+      "asset_id": "ca:4a1c0f0d8f731c494e1d17bb",
+      "name": "Meridian Issuing CA 1",
+      "type": "CA",
+      "kind": "certificate authority",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "ca:ddff6934b762525c803bbf2f",
+      "name": "Meridian Root CA G2",
+      "type": "CA",
+      "kind": "certificate authority",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "certificate:03b87270efce3b357a80209f",
+      "name": "Meridian Issuing CA 1",
+      "type": "CERTIFICATE",
+      "kind": "certificate",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "library:9f8866ff4a5f194120539160",
+      "name": "OpenSSL 3.3.2",
+      "type": "LIBRARY",
+      "kind": "crypto library",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "library:b80c2ee1449355d623715832",
+      "name": "OpenSSL 3.3.2",
+      "type": "LIBRARY",
+      "kind": "crypto library",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "vendor:ee9733069ade0b2f698d5373",
+      "name": "OpenSSL Software Foundation \u00b7 OpenSSL",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "AFFECTED"
+     },
+     {
+      "asset_id": "vendor:f943f2f88b4d42904ffe06f0",
+      "name": "Alpine Linux \u00b7 Alpine Linux (operating system)",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     },
+     {
+      "asset_id": "vendor:07f13c81b09b2b2c216ec3f9",
+      "name": "Alpine Linux \u00b7 ca-certificates",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     },
+     {
+      "asset_id": "vendor:5ff49ca136a483077821d315",
+      "name": "Alpine Linux \u00b7 libcrypto3",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     },
+     {
+      "asset_id": "vendor:0e9d14bf41520d385d2eae93",
+      "name": "Alpine Linux \u00b7 libssl3",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     },
+     {
+      "asset_id": "vendor:3db971ca552d457442dca524",
+      "name": "Java runtime vendor \u00b7 Java runtime (JCA/JCE)",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     },
+     {
+      "asset_id": "vendor:fd5102e5e10aea96d3c420cb",
+      "name": "Meridian Bank (Sandbox) \u00b7 certificate authority",
+      "type": "VENDOR",
+      "kind": "vendor",
+      "status": "UNKNOWN"
+     }
+    ],
+    "caller_in_change": true,
+    "provider_in_change": false,
+    "status": "CALLER_CHANGES",
+    "severity": "HIGH",
+    "effect_on_caller": "Internet Banking will offer ML-DSA-65; if it stops offering RSA, its calls to Core Banking fail unless Core Banking accepts ML-DSA-65; they also share certificate authority Meridian Issuing CA 1, certificate authority Meridian Root CA G2, certificate Meridian Issuing CA 1, which changes for both",
+    "effect_on_provider": "Core Banking is not part of this change and has no evidence of ML-DSA-65 support \u2014 it keeps expecting RSA",
+    "action": "keep RSA enabled on Internet Banking's connection to Core Banking until Core Banking confirms ML-DSA-65",
+    "issues": [
+     {
+      "code": "PEER_OUTSIDE_CHANGE",
+      "severity": "HIGH",
+      "title": "Core Banking is connected to Internet Banking but is not part of this change",
+      "cause": "Internet Banking calls Core Banking; the twin holds no evidence that Core Banking supports ML-DSA-65",
+      "effect": "the connection between Internet Banking and Core Banking fails its handshake or signature check at cut-over",
+      "action": "keep RSA available on this connection until Core Banking confirms ML-DSA-65, then retire it",
+      "who_acts": "the owner of Core Banking",
+      "system": "Internet Banking",
+      "subject": "Core Banking",
+      "basis": "SYSTEM_DEPENDENCY",
+      "systems": [
+       "Internet Banking"
+      ]
+     },
+     {
+      "code": "PEER_OUTSIDE_CHANGE",
+      "severity": "HIGH",
+      "title": "Core Banking is connected to Internet Banking but is not part of this change",
+      "cause": "Internet Banking calls Core Banking; the twin holds no evidence that Core Banking supports ML-DSA-65",
+      "effect": "the connection between Internet Banking and Core Banking fails its handshake or signature check at cut-over",
+      "action": "keep RSA available on this connection until Core Banking confirms ML-DSA-65, then retire it",
+      "who_acts": "the owner of Core Banking",
+      "system": "Internet Banking",
+      "subject": "Core Banking",
+      "basis": "SYSTEM_DEPENDENCY",
+      "systems": [
+       "Internet Banking"
+      ]
+     }
+    ]
+   }
+  ],
+  "ripple": [
+   {
+    "system_id": "system:6a72ea0266a39ff145da87ae",
+    "name": "Core Banking",
+    "hops": 1,
+    "path": [
+     "Internet Banking",
+     "Core Banking"
+    ],
+    "effect": "directly connected to a system that changes \u2014 its connection must accept ML-DSA-65 or keep RSA"
+   },
+   {
+    "system_id": "system:8356ff84433b46837002765b",
+    "name": "Branch Banking",
+    "hops": 2,
+    "path": [
+     "Internet Banking",
+     "Core Banking",
+     "Branch Banking"
+    ],
+    "effect": "2 hops away: not changed itself, but it depends on a chain that does \u2014 an outage on the way reaches it"
+   },
+   {
+    "system_id": "system:e5d7348332f5539c9fe2f523",
+    "name": "Mobile Banking API",
+    "hops": 2,
+    "path": [
+     "Internet Banking",
+     "Core Banking",
+     "Mobile Banking API"
+    ],
+    "effect": "2 hops away: not changed itself, but it depends on a chain that does \u2014 an outage on the way reaches it"
+   },
+   {
+    "system_id": "system:45f3ae454c63fa1093a59137",
+    "name": "Payment HSM",
+    "hops": 2,
+    "path": [
+     "Internet Banking",
+     "Core Banking",
+     "Payment HSM"
+    ],
+    "effect": "2 hops away: not changed itself, but it depends on a chain that does \u2014 an outage on the way reaches it"
+   },
+   {
+    "system_id": "system:3e009e073f4d0e8439f4feea",
+    "name": "SWIFT Gateway",
+    "hops": 2,
+    "path": [
+     "Internet Banking",
+     "Core Banking",
+     "SWIFT Gateway"
+    ],
+    "effect": "2 hops away: not changed itself, but it depends on a chain that does \u2014 an outage on the way reaches it"
+   }
+  ],
+  "limits": [
+   "Internet Banking: endpoint 10.210.0.2:443 is registered but never observed, so its TLS version is unknown",
+   "Internet Banking: no crypto\u2194hardware link is recorded, so whether its keys live in an HSM (and whether that HSM can run the target) is unknown",
+   "VBOM capabilities and contracts are what vendors and the register declare \u2014 not observed on the estate",
+   "algorithm speeds are reference figures, not measured on these servers",
+   "clients of a network endpoint are not assets in the twin, so they cannot be checked",
+   "hardware and vendor capability is as recorded or declared \u2014 not independently tested",
+   "performance of the new algorithm on this estate is not measured here",
+   "release facts (which version first supports an algorithm) are reference knowledge as of 2026 \u2014 confirm with each vendor",
+   "uses come from the agents' evidence and the approved mapping; crypto inside an application's own code that no configuration, certificate or key file shows is not visible",
+   "workload figures are the bank's declared capacity plan, not measured traffic"
+  ]
+ },
+ "swift_stack": {
+  "run_id": "run-1",
+  "source": "ESTATE_GRAPH",
+  "schema": "cryptoscan.system-migration-simulation/1",
+  "estate": "meridian",
+  "system": {
+   "id": "system:3e009e073f4d0e8439f4feea",
+   "name": "SWIFT Gateway",
+   "owner": "Payments Operations",
+   "criticality": "critical",
+   "business_service": "Cross-border payments (SWIFT FIN / ISO 20022)",
+   "environment": "production-sandbox",
+   "hosts": [
+    {
+     "id": "host:03ab4ab60edb22426c168f3b",
+     "name": "swift-gateway",
+     "fqdn": "swift-gateway.bank.sandbox",
+     "os": "Debian GNU/Linux 12 (bookworm)",
+     "os_id": "debian",
+     "os_version": "12",
+     "ip": "10.210.0.4",
+     "platform": "Hewlett Packard Enterprise ProLiant DL380 Gen10 Plus",
+     "platform_id": "hardware:403ec561baf6dff58d5961e5",
+     "end_of_life": "2029-09-30",
+     "warranty_end": "2027-09-30",
+     "warranty_state": "IN_WARRANTY",
+     "location": "DC1 / Chennai (Ambattur) / Hall A / Rack 11 / U20 (SWIFT secure zone)",
+     "model": "ProLiant DL380 Gen10 Plus",
+     "manufacturer": "Hewlett Packard Enterprise",
+     "logical_cpus": 8,
+     "cpu_model": "Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz",
+     "cpu_crypto": [
+      "AES (AES-NI)",
+      "AES (VAES)",
+      "GHASH/GCM (PCLMULQDQ)",
+      "RDRAND (hardware RNG)",
+      "RDSEED (hardware RNG)",
+      "SHA-1/SHA-256 (SHA-NI)"
+     ],
+     "memory_mb": 64300,
+     "nic_mbps": 25000,
+     "tpm": "2.0"
+    },
+    {
+     "id": "host:c0688c93b765331ed97e03b8",
+     "name": "payments-bastion",
+     "fqdn": "payments-bastion.bank.sandbox",
+     "os": "Alpine Linux v3.20",
+     "os_id": "alpine",
+     "os_version": "3.20.3",
+     "ip": "10.210.0.8",
+     "platform": "VMware, Inc. VMware7,1 virtual platform",
+     "platform_id": "hardware:92ee8755f1551fff5d8cb983",
+     "model": "VMware7,1 virtual platform",
+     "location": "DC1 / Chennai (Ambattur) / vSphere cluster DC1-CL02",
+     "manufacturer": "VMware, Inc.",
+     "logical_cpus": 2,
+     "cpu_model": "Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz",
+     "cpu_crypto": [
+      "AES (AES-NI)",
+      "AES (VAES)",
+      "GHASH/GCM (PCLMULQDQ)",
+      "RDRAND (hardware RNG)",
+      "RDSEED (hardware RNG)",
+      "SHA-1/SHA-256 (SHA-NI)"
+     ],
+     "memory_mb": 64300,
+     "nic_mbps": 10000
+    }
+   ],
+   "calls": [
+    {
+     "system": "Payment HSM",
+     "relations": [
+      "connects_to (runtime observation)",
+      "depends_on (approved mapping)"
+     ],
+     "via": [
+      "10.210.0.6:1500"
+     ]
+    },
+    {
+     "system": "Core Banking",
+     "relations": [
+      "connects_to (runtime observation)",
+      "depends_on (approved mapping)"
+     ],
+     "via": [
+      "10.210.0.7:8443"
+     ]
+    }
+   ],
+   "called_by": [],
+   "vendors": [
+    "Alpine Linux",
+    "Debian Project",
+    "Java runtime vendor",
+    "Maven Central (community)",
+    "Meridian Bank (Sandbox)",
+    "OpenSSL Software Foundation",
+    "Thales"
+   ]
+  },
+  "applications": [
+   {
+    "id": "application:dc32d7568af3afee470465c9",
+    "name": "Alliance Web Platform",
+    "host": "swift-gateway",
+    "host_id": "host:03ab4ab60edb22426c168f3b",
+    "unmapped": false,
+    "services": [
+     "nginx"
+    ],
+    "libraries": [
+     {
+      "name": "OpenSSL 3.0.15",
+      "family": "OpenSSL",
+      "version": "3.0.15",
+      "vendor": "OpenSSL Software Foundation",
+      "package": "libssl3",
+      "used_by": [
+       "nginx"
+      ],
+      "asset_ids": [
+       "library:6479d3004c0f6fb61a6f1fa4",
+       "library:64ba43ae0e7335820a42532a"
+      ]
+     }
+    ],
+    "packages": [
+     {
+      "name": "libssl3",
+      "version": "3.0.15",
+      "ecosystem": "os",
+      "vendor": "OpenSSL Software Foundation",
+      "id": null
+     }
+    ],
+    "certificates": [
+     {
+      "id": "certificate:c031fbdb91cc0b1935be434e",
+      "name": "swift-gateway.bank.sandbox",
+      "subject": "CN=swift-gateway.bank.sandbox, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-3072",
+      "key_algorithm": "RSA",
+      "bits": 3072,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "TLS server certificate",
+      "served_by": "nginx",
+      "expires_in_days": 370,
+      "location": "/etc/nginx/tls/swift-gateway.crt",
+      "chain": false,
+      "self_signed": false
+     },
+     {
+      "id": "certificate:03b87270efce3b357a80209f",
+      "name": "Meridian Issuing CA 1",
+      "subject": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Root CA G2, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-3072",
+      "key_algorithm": "RSA",
+      "bits": 3072,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "certificate chain (issuing CA)",
+      "served_by": null,
+      "expires_in_days": 3256,
+      "location": "/etc/postgresql/ssl/core-db.crt",
+      "chain": true,
+      "self_signed": false
+     }
+    ],
+    "listens": [
+     {
+      "id": "network_endpoint:3ae7a46bb6ea6bbfc3007da6",
+      "name": "swift-gateway:443/tcp",
+      "port": "443",
+      "service": "nginx",
+      "bind": [
+       "0.0.0.0"
+      ]
+     }
+    ],
+    "peers": [],
+    "hsms": [],
+    "protocols": [
+     "TLSv1.2",
+     "TLSv1.3"
+    ],
+    "uses": [
+     {
+      "component": "nginx",
+      "component_type": "SERVICE",
+      "asset_id": "service:411e473470f99022b1187476",
+      "algorithm": "ECDHE",
+      "reference": "X25519",
+      "family": "ECDH",
+      "role": "key_establishment",
+      "purpose": "TLS key exchange",
+      "protocol": "TLS",
+      "basis": "CONFIGURED",
+      "owner": "application",
+      "evidence": "ev-d89a99310135f44f",
+      "detail": "suite ECDHE-RSA-AES256-GCM-SHA384",
+      "slot_owner": null
+     },
+     {
+      "component": "swift-gateway.bank.sandbox",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:c031fbdb91cc0b1935be434e",
+      "algorithm": "RSA-3072",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "TLS server certificate",
+      "protocol": "X.509 / TLS",
+      "basis": "OBSERVED",
+      "owner": "application",
+      "evidence": null,
+      "detail": "expires in 370 d",
+      "slot_owner": null
+     },
+     {
+      "component": "swift-gateway.bank.sandbox (issuer signature)",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:c031fbdb91cc0b1935be434e",
+      "algorithm": "sha256WithRSAEncryption",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate signature by Meridian Issuing CA 1",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null
+     },
+     {
+      "component": "Meridian Issuing CA 1",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:03b87270efce3b357a80209f",
+      "algorithm": "RSA-3072",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate chain (issuing CA)",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": "expires in 3256 d",
+      "slot_owner": null
+     }
+    ],
+    "algorithms": [
+     "ECDHE",
+     "RSA-3072",
+     "sha256WithRSAEncryption"
+    ],
+    "workload": {
+     "clients": "datacenter",
+     "daily_new_tls_sessions": 9000,
+     "declared_by": "bank capacity plan",
+     "peak_new_tls_sessions_per_second": 3
+    }
+   },
+   {
+    "id": "application:5cbabf7db28f4ace5300f3ae",
+    "name": "Payments Jump Host",
+    "host": "payments-bastion",
+    "host_id": "host:c0688c93b765331ed97e03b8",
+    "unmapped": false,
+    "services": [
+     "sshd"
+    ],
+    "libraries": [
+     {
+      "name": "OpenSSL 3.3.2",
+      "family": "OpenSSL",
+      "version": "3.3.2",
+      "vendor": "OpenSSL Software Foundation",
+      "package": "libcrypto3",
+      "used_by": [
+       "sshd"
+      ],
+      "asset_ids": [
+       "library:b80c2ee1449355d623715832"
+      ]
+     }
+    ],
+    "packages": [
+     {
+      "name": "libcrypto3",
+      "version": "3.3.2",
+      "ecosystem": "os",
+      "vendor": "OpenSSL Software Foundation",
+      "id": null
+     }
+    ],
+    "certificates": [],
+    "listens": [
+     {
+      "id": "network_endpoint:8fe283dccf13c7c6012c336d",
+      "name": "payments-bastion:22/tcp",
+      "port": "22",
+      "service": "sshd",
+      "bind": [
+       "0.0.0.0"
+      ]
+     }
+    ],
+    "peers": [
+     {
+      "id": "network_endpoint:f265ee917df4ef0bcd585029",
+      "name": "10.210.0.4:22",
+      "host": "10.210.0.4",
+      "port": "22",
+      "service": "sshd"
+     }
+    ],
+    "hsms": [],
+    "protocols": [],
+    "uses": [
+     {
+      "component": "sshd",
+      "component_type": "SERVICE",
+      "asset_id": "service:7fd37031783dd87fad964bd5",
+      "algorithm": "RSA",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "SSH host authentication",
+      "protocol": "SSH",
+      "basis": "CONFIGURED",
+      "owner": "application",
+      "evidence": "ev-daf858a0dbb06b90",
+      "detail": "ssh-rsa (RSA with SHA-1)",
+      "slot_owner": null
+     },
+     {
+      "component": "sshd",
+      "component_type": "SERVICE",
+      "asset_id": "service:7fd37031783dd87fad964bd5",
+      "algorithm": "RSA",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "SSH user authentication",
+      "protocol": "SSH",
+      "basis": "CONFIGURED",
+      "owner": "application",
+      "evidence": "ev-55a3111554146635",
+      "detail": "ssh-rsa (RSA with SHA-1)",
+      "slot_owner": null
+     },
+     {
+      "component": "sshd",
+      "component_type": "SERVICE",
+      "asset_id": "service:7fd37031783dd87fad964bd5",
+      "algorithm": "DH-2048",
+      "reference": "DH-2048",
+      "family": "DH",
+      "role": "key_establishment",
+      "purpose": "SSH key exchange",
+      "protocol": "SSH",
+      "basis": "CONFIGURED",
+      "owner": "application",
+      "evidence": "ev-70f71316eba4fbbb",
+      "detail": "diffie-hellman-group14-sha1",
+      "slot_owner": null
+     },
+     {
+      "component": "SSH host key Ed25519 (payments-bastion)",
+      "component_type": "KEY_METADATA",
+      "asset_id": "key_metadata:9bb7e9c3ec5d3a0337ed92ca",
+      "algorithm": "Ed25519",
+      "reference": "Ed25519",
+      "family": "EdDSA",
+      "role": "signature",
+      "purpose": "SSH host key",
+      "protocol": "SSH",
+      "basis": "OBSERVED",
+      "owner": "system administrators",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null
+     },
+     {
+      "component": "SSH host key RSA (payments-bastion)",
+      "component_type": "KEY_METADATA",
+      "asset_id": "key_metadata:23d1c876d5789c0f6b0dd1a5",
+      "algorithm": "RSA-3072",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "SSH host key",
+      "protocol": "SSH",
+      "basis": "OBSERVED",
+      "owner": "system administrators",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null
+     },
+     {
+      "component": "SSH host key ECDSA (payments-bastion)",
+      "component_type": "KEY_METADATA",
+      "asset_id": "key_metadata:845744fae65fb8e78df22912",
+      "algorithm": "ECDSA-256",
+      "reference": "ECDSA-P256",
+      "family": "ECDSA",
+      "role": "signature",
+      "purpose": "SSH host key",
+      "protocol": "SSH",
+      "basis": "OBSERVED",
+      "owner": "system administrators",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null
+     }
+    ],
+    "algorithms": [
+     "DH-2048",
+     "ECDSA-256",
+     "Ed25519",
+     "RSA",
+     "RSA-3072"
+    ],
+    "workload": {
+     "clients": "datacenter",
+     "daily_new_ssh_sessions": 420,
+     "declared_by": "bank capacity plan",
+     "peak_new_ssh_sessions_per_second": 1
+    }
+   },
+   {
+    "id": "application:f0695e379447d90ecbc913f0",
+    "name": "SWIFT Alliance Access",
+    "host": "swift-gateway",
+    "host_id": "host:03ab4ab60edb22426c168f3b",
+    "unmapped": false,
+    "services": [
+     "java"
+    ],
+    "libraries": [
+     {
+      "name": "Java runtime (JCA/JCE) 17",
+      "family": "Java runtime (JCA/JCE)",
+      "version": "17",
+      "vendor": "Java runtime vendor",
+      "package": null,
+      "used_by": [
+       "java"
+      ],
+      "asset_ids": [
+       "library:9a6440e29d09d08bbcda0353"
+      ]
+     },
+     {
+      "name": "OpenSSL 3.0.15",
+      "family": "OpenSSL",
+      "version": "3.0.15",
+      "vendor": "OpenSSL Software Foundation",
+      "package": "libssl3",
+      "used_by": [
+       "java"
+      ],
+      "asset_ids": [
+       "library:6479d3004c0f6fb61a6f1fa4"
+      ]
+     }
+    ],
+    "packages": [
+     {
+      "name": "alliance-access",
+      "version": "7.7.50",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:ad2a14f298d1566414e0a7a4"
+     },
+     {
+      "name": "bcpkix-jdk18on",
+      "version": "1.78.1",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:43d610dcd6e0e7beb6177c0a"
+     },
+     {
+      "name": "bcprov-jdk18on",
+      "version": "1.78.1",
+      "ecosystem": "maven",
+      "vendor": "Maven Central (community)",
+      "id": "package:7786ebcecefdb36bf8181479"
+     },
+     {
+      "name": "com.ibm.mq.allclient",
+      "version": "9.3.4.1",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:3b271d98efe6d26672beb505"
+     },
+     {
+      "name": "jackson-databind",
+      "version": "2.15.3",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:32b4f971e6f1dadcf76b7881"
+     },
+     {
+      "name": "libssl3",
+      "version": "3.0.15",
+      "ecosystem": "os",
+      "vendor": "OpenSSL Software Foundation",
+      "id": null
+     },
+     {
+      "name": "xmlsec",
+      "version": "2.3.4",
+      "ecosystem": "maven",
+      "vendor": null,
+      "id": "package:9a0b8c21aed483be82d65994"
+     }
+    ],
+    "certificates": [
+     {
+      "id": "certificate:d984005eb7b323068b3875b0",
+      "name": "ISO 20022 message signing (Meridian)",
+      "subject": "CN=ISO 20022 message signing (Meridian), O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-2048",
+      "key_algorithm": "RSA",
+      "bits": 2048,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "application signing / trust certificate",
+      "served_by": null,
+      "expires_in_days": 735,
+      "location": "/opt/swift/alliance/pki/iso20022-signing.crt",
+      "chain": false,
+      "self_signed": false
+     },
+     {
+      "id": "certificate:895fe90b9fceba488a0c0f9b",
+      "name": "o=mrdnbank,o=swift",
+      "subject": "CN=o=mrdnbank,o=swift, O=S.W.I.F.T. SCRL (sandbox)",
+      "issuer": "CN=SWIFTNet PKI CA (sandbox), O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-2048",
+      "key_algorithm": "RSA",
+      "bits": 2048,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "application signing / trust certificate",
+      "served_by": null,
+      "expires_in_days": 735,
+      "location": "/opt/swift/alliance/pki/swiftnet-lau.crt",
+      "chain": false,
+      "self_signed": false
+     },
+     {
+      "id": "certificate:03b87270efce3b357a80209f",
+      "name": "Meridian Issuing CA 1",
+      "subject": "CN=Meridian Issuing CA 1, O=Meridian Bank (Sandbox), C=IN",
+      "issuer": "CN=Meridian Root CA G2, O=Meridian Bank (Sandbox), C=IN",
+      "key": "RSA-3072",
+      "key_algorithm": "RSA",
+      "bits": 3072,
+      "signature_algorithm": "sha256WithRSAEncryption",
+      "purpose": "certificate chain (issuing CA)",
+      "served_by": null,
+      "expires_in_days": 3256,
+      "location": "/etc/postgresql/ssl/core-db.crt",
+      "chain": true,
+      "self_signed": false
+     }
+    ],
+    "listens": [
+     {
+      "id": "network_endpoint:a16726f5356314b2f15bff37",
+      "name": "swift-gateway:48002/tcp",
+      "port": "48002",
+      "service": "java",
+      "bind": [
+       "0.0.0.0"
+      ]
+     }
+    ],
+    "peers": [
+     {
+      "id": "network_endpoint:c99781501c5b1ba3ae0492b2",
+      "name": "10.210.0.6:1500",
+      "host": "10.210.0.6",
+      "port": "1500",
+      "service": "java"
+     },
+     {
+      "id": "network_endpoint:f5c421293a70314bfddd246c",
+      "name": "10.210.0.7:8443",
+      "host": "10.210.0.7",
+      "port": "8443",
+      "service": "java"
+     }
+    ],
+    "hsms": [
+     {
+      "id": "hsm:7b11def8d115422163aec3a6",
+      "name": "payShield 10K (simulated) (PS10K-SBX-000142)",
+      "model": "payShield 10K (simulated)",
+      "firmware": "v3.4.1-sandbox",
+      "vendor": "Thales",
+      "slots": [
+       {
+        "algorithm": "AES-256",
+        "application": "Core Ledger",
+        "label": "ZPK-PROD-A",
+        "slot": 0,
+        "usage": "PIN block translation"
+       },
+       {
+        "algorithm": "3DES-112",
+        "application": "Core Ledger",
+        "label": "CVK-LEGACY",
+        "slot": 1,
+        "usage": "card verification (RETIRE)"
+       },
+       {
+        "algorithm": "AES-256",
+        "application": "Core Ledger",
+        "label": "MK-ACQ-1",
+        "slot": 2,
+        "usage": "acquirer master key"
+       },
+       {
+        "algorithm": "3DES-168",
+        "application": "Core Ledger",
+        "label": "TPK-TERM-42",
+        "slot": 3,
+        "usage": "terminal PIN key (migrate)"
+       },
+       {
+        "algorithm": "RSA-2048",
+        "application": "SWIFT Alliance Access",
+        "label": "SWIFT-LAU-SIGN",
+        "slot": 4,
+        "usage": "SWIFTNet LAU / PKI message signing"
+       },
+       {
+        "algorithm": "RSA-2048",
+        "application": "SWIFT Alliance Access",
+        "label": "ISO20022-SIGN-1",
+        "slot": 5,
+        "usage": "ISO 20022 business message signing"
+       }
+      ],
+      "supported_algorithms": [
+       "AES-128",
+       "AES-256",
+       "3DES-112",
+       "3DES-168",
+       "RSA-2048",
+       "RSA-3072",
+       "RSA-4096",
+       "ECDSA-P256",
+       "ECDSA-P384",
+       "HMAC-SHA256",
+       "SHA-256"
+      ],
+      "licensed_ops": 250.0,
+      "fips_mode": false,
+      "address": "10.210.0.6:1500",
+      "service": "java"
+     }
+    ],
+    "protocols": [],
+    "uses": [
+     {
+      "component": "HSM slot 4 SWIFT-LAU-SIGN",
+      "component_type": "HSM",
+      "asset_id": "hsm:7b11def8d115422163aec3a6",
+      "algorithm": "RSA-2048",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "HSM key \u2014 SWIFTNet LAU / PKI message signing",
+      "protocol": "HSM host command",
+      "basis": "OBSERVED",
+      "owner": "key custodians (HSM)",
+      "evidence": null,
+      "detail": "payShield 10K (simulated) (PS10K-SBX-000142) \u00b7 owned by SWIFT Alliance Access",
+      "slot_owner": "SWIFT Alliance Access"
+     },
+     {
+      "component": "HSM slot 5 ISO20022-SIGN-1",
+      "component_type": "HSM",
+      "asset_id": "hsm:7b11def8d115422163aec3a6",
+      "algorithm": "RSA-2048",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "HSM key \u2014 ISO 20022 business message signing",
+      "protocol": "HSM host command",
+      "basis": "OBSERVED",
+      "owner": "key custodians (HSM)",
+      "evidence": null,
+      "detail": "payShield 10K (simulated) (PS10K-SBX-000142) \u00b7 owned by SWIFT Alliance Access",
+      "slot_owner": "SWIFT Alliance Access"
+     },
+     {
+      "component": "ISO 20022 message signing (Meridian)",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:d984005eb7b323068b3875b0",
+      "algorithm": "RSA-2048",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "application signing / trust certificate",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "application",
+      "evidence": null,
+      "detail": "expires in 735 d",
+      "slot_owner": null
+     },
+     {
+      "component": "ISO 20022 message signing (Meridian) (issuer signature)",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:d984005eb7b323068b3875b0",
+      "algorithm": "sha256WithRSAEncryption",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate signature by Meridian Issuing CA 1",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null
+     },
+     {
+      "component": "Meridian Issuing CA 1",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:03b87270efce3b357a80209f",
+      "algorithm": "RSA-3072",
+      "reference": "RSA-3072",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate chain (issuing CA)",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": "expires in 3256 d",
+      "slot_owner": null
+     },
+     {
+      "component": "o=mrdnbank,o=swift",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:895fe90b9fceba488a0c0f9b",
+      "algorithm": "RSA-2048",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "application signing / trust certificate",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "application",
+      "evidence": null,
+      "detail": "expires in 735 d",
+      "slot_owner": null
+     },
+     {
+      "component": "o=mrdnbank,o=swift (issuer signature)",
+      "component_type": "CERTIFICATE",
+      "asset_id": "certificate:895fe90b9fceba488a0c0f9b",
+      "algorithm": "sha256WithRSAEncryption",
+      "reference": "RSA-2048",
+      "family": "RSA",
+      "role": "signature",
+      "purpose": "certificate signature by SWIFTNet PKI CA (sandbox)",
+      "protocol": "X.509",
+      "basis": "OBSERVED",
+      "owner": "PKI (certificate authority)",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null
+     }
+    ],
+    "algorithms": [
+     "RSA-2048",
+     "RSA-3072",
+     "sha256WithRSAEncryption"
+    ],
+    "workload": {
+     "clients": "partner",
+     "daily_new_tls_sessions": 52000,
+     "declared_by": "bank capacity plan",
+     "hsm_operations_per_second_peak": 48,
+     "peak_new_tls_sessions_per_second": 6,
+     "signature_retention_years": 10,
+     "signatures_per_day": 185000,
+     "signed_artifact": "ISO 20022 / FIN message (LAU + PKI signature)",
+     "verifications_per_day": 210000
+    }
+   },
+   {
+    "id": "host:03ab4ab60edb22426c168f3b#unmapped",
+    "name": "Host services on swift-gateway (no application)",
+    "host": "swift-gateway",
+    "host_id": "host:03ab4ab60edb22426c168f3b",
+    "unmapped": true,
+    "services": [
+     "sshd"
+    ],
+    "libraries": [
+     {
+      "name": "OpenSSL 3.0.15",
+      "family": "OpenSSL",
+      "version": "3.0.15",
+      "vendor": "OpenSSL Software Foundation",
+      "package": "libssl3",
+      "used_by": [
+       "sshd"
+      ],
+      "asset_ids": [
+       "library:6479d3004c0f6fb61a6f1fa4"
+      ]
+     }
+    ],
+    "packages": [
+     {
+      "name": "libssl3",
+      "version": "3.0.15",
+      "ecosystem": "os",
+      "vendor": "OpenSSL Software Foundation",
+      "id": null
+     }
+    ],
+    "certificates": [],
+    "listens": [
+     {
+      "id": "network_endpoint:f265ee917df4ef0bcd585029",
+      "name": "10.210.0.4:22",
+      "port": "22",
+      "service": "sshd",
+      "bind": [
+       "0.0.0.0"
+      ]
+     }
+    ],
+    "peers": [],
+    "hsms": [],
+    "protocols": [],
+    "uses": [
+     {
+      "component": "sshd",
+      "component_type": "SERVICE",
+      "asset_id": "service:600eb4fe9f93c61e1b8bbe27",
+      "algorithm": "X25519",
+      "reference": "X25519",
+      "family": "ECDH",
+      "role": "key_establishment",
+      "purpose": "SSH key exchange",
+      "protocol": "SSH",
+      "basis": "CONFIGURED",
+      "owner": "application",
+      "evidence": "ev-7e0aeeb1640aac3d",
+      "detail": "curve25519-sha256",
+      "slot_owner": null
+     },
+     {
+      "component": "sshd",
+      "component_type": "SERVICE",
+      "asset_id": "service:600eb4fe9f93c61e1b8bbe27",
+      "algorithm": "ECDH-P256",
+      "reference": "ECDH-P256",
+      "family": "ECDH",
+      "role": "key_establishment",
+      "purpose": "SSH key exchange",
+      "protocol": "SSH",
+      "basis": "CONFIGURED",
+      "owner": "application",
+      "evidence": "ev-7e0aeeb1640aac3d",
+      "detail": "ecdh-sha2-nistp256",
+      "slot_owner": null
+     },
+     {
+      "component": "SSH host key Ed25519 (swift-gateway)",
+      "component_type": "KEY_METADATA",
+      "asset_id": "key_metadata:70b4e9960624c5e4b5e9f3f9",
+      "algorithm": "Ed25519",
+      "reference": "Ed25519",
+      "family": "EdDSA",
+      "role": "signature",
+      "purpose": "SSH host key",
+      "protocol": "SSH",
+      "basis": "OBSERVED",
+      "owner": "system administrators",
+      "evidence": null,
+      "detail": null,
+      "slot_owner": null
+     }
+    ],
+    "algorithms": [
+     "ECDH-P256",
+     "Ed25519",
+     "X25519"
+    ],
+    "workload": null
+   }
+  ],
+  "algorithms": [
+   {
+    "algorithm": "RSA-2048",
+    "family": "RSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "SWIFT Alliance Access"
+    ],
+    "uses": 4,
+    "pqc": false
+   },
+   {
+    "algorithm": "RSA-3072",
+    "family": "RSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Alliance Web Platform",
+     "Payments Jump Host",
+     "SWIFT Alliance Access"
+    ],
+    "uses": 4,
+    "pqc": false
+   },
+   {
+    "algorithm": "sha256WithRSAEncryption",
+    "family": "RSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Alliance Web Platform",
+     "SWIFT Alliance Access"
+    ],
+    "uses": 3,
+    "pqc": false
+   },
+   {
+    "algorithm": "Ed25519",
+    "family": "EdDSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Host services on swift-gateway (no application)",
+     "Payments Jump Host"
+    ],
+    "uses": 2,
+    "pqc": false
+   },
+   {
+    "algorithm": "RSA",
+    "family": "RSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Payments Jump Host"
+    ],
+    "uses": 2,
+    "pqc": false
+   },
+   {
+    "algorithm": "DH-2048",
+    "family": "DH",
+    "roles": [
+     "key_establishment"
+    ],
+    "applications": [
+     "Payments Jump Host"
+    ],
+    "uses": 1,
+    "pqc": false
+   },
+   {
+    "algorithm": "ECDH-P256",
+    "family": "ECDH",
+    "roles": [
+     "key_establishment"
+    ],
+    "applications": [
+     "Host services on swift-gateway (no application)"
+    ],
+    "uses": 1,
+    "pqc": false
+   },
+   {
+    "algorithm": "ECDHE",
+    "family": "ECDH",
+    "roles": [
+     "key_establishment"
+    ],
+    "applications": [
+     "Alliance Web Platform"
+    ],
+    "uses": 1,
+    "pqc": false
+   },
+   {
+    "algorithm": "ECDSA-256",
+    "family": "ECDSA",
+    "roles": [
+     "signature"
+    ],
+    "applications": [
+     "Payments Jump Host"
+    ],
+    "uses": 1,
+    "pqc": false
+   },
+   {
+    "algorithm": "X25519",
+    "family": "ECDH",
+    "roles": [
+     "key_establishment"
+    ],
+    "applications": [
+     "Host services on swift-gateway (no application)"
+    ],
+    "uses": 1,
+    "pqc": false
+   }
+  ],
+  "suggested_changes": [
+   {
+    "from_algo": "RSA",
+    "to_algo": "ML-KEM-768",
+    "label": "RSA \u2192 ML-KEM-768",
+    "why": "replaces RSA key transport; RSA signatures need the ML-DSA companion"
+   },
+   {
+    "from_algo": "RSA",
+    "to_algo": "ML-DSA-65",
+    "label": "RSA \u2192 ML-DSA-65",
+    "why": "certificates, token and message signatures"
+   },
+   {
+    "from_algo": "ECDH",
+    "to_algo": "X25519MLKEM768",
+    "label": "ECDHE \u2192 X25519MLKEM768 (hybrid)",
+    "why": "post-quantum key exchange on every TLS/SSH channel \u2014 the harvest-now-decrypt-later fix"
+   },
+   {
+    "from_algo": "ECDSA",
+    "to_algo": "ML-DSA-65",
+    "label": "ECDSA \u2192 ML-DSA-65",
+    "why": "ECDSA certificates and signatures"
+   },
+   {
+    "from_algo": "Ed25519",
+    "to_algo": "ML-DSA-65",
+    "label": "Ed25519 \u2192 ML-DSA-65",
+    "why": "SSH host keys and Ed25519 signatures"
+   }
+  ],
+  "change": null,
+  "mutates_nothing": true,
+  "limits": [
+   "the stack is what the agents observed and the approved mapping declares; an application whose services were not seen running shows no runtime crypto"
+  ]
+ }
+}

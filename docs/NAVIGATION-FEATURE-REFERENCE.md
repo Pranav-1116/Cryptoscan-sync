@@ -163,7 +163,7 @@ row for row. Rows with a group render as a disclosure; the `—` rows are links.
 | Graph explorer | Twin & dependencies | `/graph` | `Graph` | Relationships, dependencies and blast-radius exploration. |
 | Twin chain | Twin & dependencies | `/estate-twin` | `EstateTwin` | estate → assets → relationships → crypto graph → evidence graph → history → impact → simulation, link by link. |
 | Thirteen-step walkthrough | Twin & dependencies | `/twin-walkthrough` | `TwinWalkthrough` | One asset, thirteen investigations on one canvas. |
-| BOM migration simulation | Twin & dependencies | `/simulation` | `Simulation` | The Digital Twin's six BOMs (CBOM, NBOM, SBOM, HBOM, VBOM, Tech BOM) with each component's systems. For one algorithm change, it shows the status, cause and action per component, the issues per BOM layer, and the effect on every system-to-system connection. The scenario and cascade workspace is folded under Advanced. |
+| BOM migration simulation | Twin & dependencies | `/simulation` | `Simulation` | Opens on *By system*: one business system's stack (applications, software, servers with live load, certificates, HSM keys, network, vendors and every crypto use), then for one change every required update by dependencies / software / hardware / network / vendors and the traffic, latency, CPU, storage and HSM impact during migration and 24/7. The *Estate-wide BOMs* tab: the Digital Twin's six BOMs (CBOM, NBOM, SBOM, HBOM, VBOM, Tech BOM) with each component's systems. For one algorithm change, it shows the status, cause and action per component, the issues per BOM layer, and the effect on every system-to-system connection. The scenario and cascade workspace is folded under Advanced. |
 | Migration what-if | Twin & dependencies | `/what-if` | `WhatIf` | A one-screen go / no-go answer for any from → to change. It reads the live estate graph with the same engine as `/simulation` and shows the verdict, seven feasibility checks and the plan. |
 | Performance intelligence | — | `/performance` | `Performance` | ZELNX Performance Intelligence: infrastructure, network, application, database, TLS and HSM/KMS performance — measured samples with unknown counts kept visible. |
 
@@ -550,7 +550,13 @@ asset, thirteen investigations on one canvas: the thirteen steps with per-step
 panels reusing the same asset reads as `/assets`, with `HBars`/`StackedBar`
 summaries. The steps are navigation, not a new evidence class.
 
-**`/simulation` — BOM migration simulation (`Simulation`).** The page has three parts:
+**`/simulation` — BOM migration simulation (`Simulation`).** Two tabs. **By system**
+(default, `components/SystemMigrationSimulation.tsx`, `/estate/evidence/simulation/system-change`):
+pick a business system, see its whole stack application by application with the crypto each
+uses, and simulate one change — required updates in five categories, problems before / during
+migration / running 24/7, and per-application figures (today / during / after) each tagged
+REFERENCE, MODELLED or MEASURED. `?system=…&from=…&to=…` opens a system with a change run.
+**Estate-wide BOMs** (`?view=boms`) has three parts:
 
 - **Inventory.** The Digital Twin's six BOMs as tabs, each with its components and the business systems they belong to, next to the business-system cards.
 - **Migration.** A *Migrate from → to* form; choosing systems is optional. Each component gets AFFECTED / AT RISK / UNKNOWN / READY / NOT AFFECTED with a cause and an action, and every BOM shows its issues (cause, what happens if ignored, what to do).

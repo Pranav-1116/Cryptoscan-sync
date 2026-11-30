@@ -27,7 +27,7 @@ const posts = (spy: ReturnType<typeof mockFetch>) =>
 describe("Simulation — Digital Twin BOMs and migration impact", () => {
   it("shows every BOM and every system of the twin before anything is simulated", async () => {
     const spy = backend();
-    renderWithProviders(<Simulation />);
+    renderWithProviders(<Simulation />, { route: "/simulation?view=boms" });
     expect(await screen.findByRole("heading", { name: "Migration simulation" })).toBeInTheDocument();
     const tabs = await screen.findByRole("tablist", { name: "Bills of materials" });
     const names = within(tabs).getAllByRole("tab").map((t) => t.textContent ?? "");
@@ -47,7 +47,7 @@ describe("Simulation — Digital Twin BOMs and migration impact", () => {
 
   it("runs a migration and files issues, causes and actions under each BOM", async () => {
     const spy = backend();
-    renderWithProviders(<Simulation />);
+    renderWithProviders(<Simulation />, { route: "/simulation?view=boms" });
     await screen.findByRole("tablist", { name: "Bills of materials" });
     fireEvent.click(screen.getByRole("button", { name: "Run simulation" }));
     const summary = await screen.findByLabelText("Migration result");
@@ -80,7 +80,7 @@ describe("Simulation — Digital Twin BOMs and migration impact", () => {
 
   it("shows which side of each connection changes and what happens to the other", async () => {
     backend();
-    renderWithProviders(<Simulation />);
+    renderWithProviders(<Simulation />, { route: "/simulation?view=boms" });
     await screen.findByRole("tablist", { name: "Bills of materials" });
     fireEvent.click(screen.getByRole("button", { name: "Run simulation" }));
     await screen.findByLabelText("Migration result");
@@ -94,7 +94,7 @@ describe("Simulation — Digital Twin BOMs and migration impact", () => {
 
   it("scopes the change to chosen systems and filters the BOMs by system", async () => {
     const spy = backend();
-    renderWithProviders(<Simulation />);
+    renderWithProviders(<Simulation />, { route: "/simulation?view=boms" });
     await screen.findByRole("tablist", { name: "Bills of materials" });
     fireEvent.click(screen.getByRole("button", { name: "From 3DES-112" }));
     fireEvent.change(screen.getByLabelText("Migrate to"), { target: { value: "AES-256" } });
@@ -118,7 +118,7 @@ describe("Simulation — Digital Twin BOMs and migration impact", () => {
 
   it("says when there is no estate to read instead of drawing empty BOMs", async () => {
     mockFetch({});
-    renderWithProviders(<Simulation />);
+    renderWithProviders(<Simulation />, { route: "/simulation?view=boms" });
     expect(await screen.findByText("No twin to simulate against")).toBeInTheDocument();
     expect(screen.queryByRole("tablist", { name: "Bills of materials" })).toBeNull();
   });

@@ -2247,7 +2247,7 @@ def _estate_twin_boms(run: Any) -> dict[str, Any]:
         return cached
     graph = _graph_from_run(run)
     bundle = {"twin": _estate_migration_twin(run), "boms": graph.project_all(),
-              "relationships": graph.relationships()}
+              "relationships": graph.relationships(), "assets": graph.assets(), "evidence": graph.evidence()}
     if len(_ESTATE_BOM_CACHE) >= _ESTATE_TWIN_CACHE_MAX:
         _ESTATE_BOM_CACHE.pop(next(iter(_ESTATE_BOM_CACHE)))
     _ESTATE_BOM_CACHE[key] = bundle
@@ -2299,6 +2299,112 @@ def estate_twin_bom_impact(
     both share; the ripple lists systems reached through the dependency chain.
     """
     return _twin_bom_answer(_latest_run(db), body)
+
+
+class SystemChangeRequest(BaseModel):
+    """One business system, optionally one algorithm change laid over its whole stack."""
+
+    #: system id or exact system name
+    system: str = Field(min_length=1, max_length=200)
+    #: both or neither: without them the answer is the system's stack only
+    from_algo: str | None = Field(default=None, max_length=120)
+    to_algo: str | None = Field(default=None, max_length=120)
+    #: when the target cannot do a role (ML-KEM cannot sign) move that role to its post-quantum companion
+    companions: bool = True
+
+
+def _system_performance(db: Session, twin: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """The agents' latest signed host samples, by host name — the baseline the CPU projection adds to."""
+    from datetime import timezone
+
+    from api import operations_monitor as ops
+    from api.routers import operations
+
+    hosts = {str(h) for s in twin.get("systems") or [] for h in s.get("hosts") or []}
+    if not hosts:
+        return {}
+    try:
+        now = datetime.now(timezone.utc)
+        agents = operations._agents(db)
+        # samples are filed under the agent's name; the twin names the host — the agent's slice joins them
+        host_of = {name: ops.host_identity(slice_).get("name")
+                   for name, slice_ in operations._slices(operations._latest_run(db)).items()}
+        perf = operations._performance(db, agents, {a["name"] for a in agents}, now)
+    except Exception:  # noqa: BLE001 — no samples means "base load unknown", never a failed simulation
+        logger.debug("performance read for the system simulation failed", exc_info=True)
+        return {}
+    out: dict[str, dict[str, Any]] = {}
+    for agent, row in perf.items():
+        if row.get("state") not in ("SAMPLED", "SAMPLE_STALE"):
+            continue
+        sample = {**(row.get("latest") or {}), "state": row.get("state"), "sampled_at": row.get("sampled_at"),
+                  "agent": agent}
+        for key in (host_of.get(agent), agent):
+            if key:
+                out[str(key)] = sample
+    return out
+
+
+def _system_change_answer(db: Session, body: SystemChangeRequest) -> dict[str, Any]:
+    from agility.system_migration_simulation import simulate_system_change
+
+    run = _latest_run(db)
+    bundle = _estate_twin_boms(run)
+    try:
+        result = simulate_system_change(
+            assets=bundle["assets"], relationships=bundle["relationships"], evidence=bundle["evidence"],
+            twin=bundle["twin"], bom_set=bundle["boms"], system=body.system,
+            from_algo=(body.from_algo or "").strip() or None, to_algo=(body.to_algo or "").strip() or None,
+            companions=body.companions, performance=_system_performance(db, bundle["twin"]))
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail={"error": "unknown_system", "reason": str(exc)}) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail={"error": "invalid_migration", "reason": str(exc)}) from exc
+    return {"run_id": run.id, "source": "ESTATE_GRAPH", "projection_id": bundle["twin"].get("projection_id"),
+            "observed_at": str(getattr(run, "created_at", "") or "") or None, **result}
+
+
+@router.get("/simulation/system-change")
+def system_change_overview(
+    user: str = Depends(get_current_user),
+    db: Session = Depends(get_db_session),
+):
+    """Every business system on the TechBOM with its applications, the algorithms each runs and
+    the changes worth simulating for it — the starting point of the system-wise simulation."""
+    from agility.system_migration_simulation import simulate_system_change
+
+    run = _latest_run(db)
+    bundle = _estate_twin_boms(run)
+    assets, evidence = bundle["assets"], bundle["evidence"]
+    systems = []
+    for meta in bundle["twin"].get("systems") or []:
+        stack = simulate_system_change(assets=assets, relationships=bundle["relationships"], evidence=evidence,
+                                       twin=bundle["twin"], bom_set=None, system=str(meta["id"]))
+        systems.append({
+            "id": meta["id"], "name": meta.get("name"), "owner": meta.get("owner"),
+            "criticality": meta.get("criticality"), "business_service": meta.get("business_service"),
+            "hosts": [h.get("name") for h in stack["system"]["hosts"]],
+            "applications": [{"name": a["name"], "algorithms": a["algorithms"], "unmapped": a["unmapped"]}
+                             for a in stack["applications"]],
+            "algorithms": stack["algorithms"], "suggested_changes": stack["suggested_changes"],
+        })
+    return {"run_id": run.id, "source": "ESTATE_GRAPH", "projection_id": bundle["twin"].get("projection_id"),
+            "observed_at": str(getattr(run, "created_at", "") or "") or None, "estate": bundle["twin"].get("estate"),
+            "systems": systems, "mutates_nothing": True}
+
+
+@router.post("/simulation/system-change")
+def system_change_simulation(
+    body: SystemChangeRequest,
+    user: str = Depends(get_current_user),
+    db: Session = Depends(get_db_session),
+):
+    """One system's full stack from the TechBOM and the twin — applications, software, hardware,
+    network, HSM keys, certificates and vendors, with the algorithms each uses — and, given a
+    change (e.g. RSA → ML-KEM-768), every required update by dependencies / software / hardware /
+    network / vendors plus the migration-time and 24/7 impact on traffic, latency, CPU, storage
+    and HSM load. Mutates nothing; every figure carries its basis."""
+    return _system_change_answer(db, body)
 
 
 @router.post("/simulation/run")

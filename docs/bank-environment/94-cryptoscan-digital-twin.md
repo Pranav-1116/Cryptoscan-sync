@@ -1218,6 +1218,147 @@ estate and answered protocol compatibility with a constant. It now reads the age
 so it can no longer disagree with the Simulation page.
 
 
+### System-wise simulation: one system's stack, one change, every update and its 24/7 impact
+
+The Simulation page now opens on **By system**. The estate-wide BOM view above is the
+second tab, *Estate-wide BOMs* (`/simulation?view=boms`). A bank migrates a *system* (SWIFT
+Gateway, Internet Banking), not "RSA" in the abstract. Each system is a stack of
+applications, and its applications run several algorithms at once: an RSA server
+certificate, ECDHE key exchange, Ed25519 SSH host keys, a 3DES key in the HSM.
+
+**1. The stack.** Pick a system. For each of its applications the page shows:
+
+- the services it runs and the crypto libraries those load (with version and vendor);
+- its crypto-relevant packages (Bouncy Castle, Keycloak, xmlsec, the payShield client);
+- its certificates (served, signing, issuing chain) and SSH host keys;
+- the HSM key slots it owns;
+- the endpoints it listens on and the peers it calls, and the TLS versions it enables;
+- its declared workload;
+- every **crypto use**: algorithm, role, purpose, component and basis.
+
+Above the applications are the servers: OS, hardware model, vCPU and memory, end of life
+and warranty, and each host's **live CPU and RAM from the agents' signed samples**.
+
+Uses come from evidence:
+
+- nginx/postgres cipher strings (for example `AES256-SHA` is RSA key transport, and
+  `ALL:@SECLEVEL=0` enables RSA key transport, DHE and 3DES);
+- sshd `KexAlgorithms` / `HostKeyAlgorithms` / `Ciphers`;
+- certificate keys and issuer signatures;
+- SSH host keys;
+- HSM key slots.
+
+HSM slots are attributed through the **key-custodian register** (`application` on each slot
+of the HSM's key table). The device itself does not know which application owns a key, so
+the register is what places Core Ledger's PIN keys and SWIFT's LAU and ISO 20022 signing
+keys correctly on the shared payShield.
+
+**2. The change.** Choose *Change from* and *Change to*, or one of the changes the system's
+own algorithms call for. Each use gets one of these:
+
+| Use | Meaning |
+|---|---|
+| `MOVES` | the target can do this use's role, so it moves (RSA key transport → ML-KEM-768) |
+| `COMPANION` | the target cannot do the role (ML-KEM cannot sign), so the role's post-quantum companion takes it (signatures → ML-DSA-65, key exchange → X25519MLKEM768) |
+| `NOT_COVERED` | companions are switched off, so this use stays quantum-vulnerable until a second change moves it |
+| `ALREADY_TARGET` / `UNCHANGED` | already the target, or not part of this change |
+
+**3. Every required update**, by category. Each update has the current state, what is
+required, why, a severity (BLOCKER…INFO), who acts and in which phase (prepare / parallel
+run / cut-over / retire).
+
+- **Software.**
+  - Crypto libraries against their first supporting release: OpenSSL 3.5 for
+    ML-KEM/ML-DSA, JDK 24 (JEP 496/497), Libgcrypt 1.11 for ML-KEM. Libgcrypt and
+    libsodium have no ML-DSA.
+  - The OS release that ships OpenSSL 3.5.
+  - Application libraries:
+    - `bcprov-jdk18on` 1.79+.
+    - The `jdk15on` line ended without PQC.
+    - No JOSE / XML-DSig ML-DSA identifier is standardised yet. A library with no PQC
+      release is a BLOCKER only where the application demonstrably signs: HSM keys or a
+      declared signing workload.
+  - Service configuration: nginx `ssl_ecdh_curve` and dual certificates; postgres
+    `ssl_groups` from 18; OpenSSH 9.9 `mlkem768x25519-sha256`, with no PQ host key.
+  - In-house code.
+- **Hardware.**
+  - HSM firmware, only when keys held in the HSM move.
+  - New key slots for the parallel run.
+  - HSM throughput when dual signing pushes it past 80% of the licence.
+  - Servers past or near end of life.
+- **Network.**
+  - TLS 1.3, which post-quantum key exchange requires, on every endpoint.
+  - Middleboxes that must pass a two-packet ClientHello.
+  - SSH clients.
+  - Dual certificate chains (public browsers do not accept ML-DSA server certificates).
+  - Each outbound peer, which must accept the new algorithm first.
+- **Dependencies.**
+  - The system-to-system connections from `simulate_bom_impact`, scoped to this system.
+  - Shared CAs and the other systems that must trust the new chain first.
+  - The shared HSM.
+  - Client populations outside the twin (internet, mobile, partner, branch WAN).
+- **Vendors.** Every vendor that supplies an updated component, with its contract state. No
+  contract on record, or an expired contract, raises the severity. A contract ending inside
+  the migration window is listed separately.
+
+**4. Impact during the migration and running 24/7.** For each application with a declared
+workload (`sandbox/hosts/meridian_hosts.py::APPLICATION_PLAN`, read from the agent's
+topology evidence), the figures are given *today*, *during migration* and *after cut-over*:
+
+- **Network.** Bytes per full TLS handshake, ClientHello size (packets), server first flight
+  against the TCP initial window, handshake traffic per day and bandwidth at peak, token
+  size on every request, and SSH key-exchange bytes.
+- **Latency.** Time added per new connection (an extra round trip at the client population's
+  RTT, plus CPU on both ends), the HelloRetryRequest cost during the parallel run, and the
+  agent's measured TLS handshake time plus the modelled difference.
+- **Performance.** Server CPU for handshakes at peak, host CPU as the live sample plus the
+  change, and signing and verification CPU.
+- **Storage.** Signature size (dual-signed during the run) and the signature archive over
+  the retention period (for example SWIFT's 10 years).
+- **HSM.** Peak host commands from every application on the device, plus dual signing by the
+  keys that move.
+
+Each figure carries its basis:
+
+| Basis | Source |
+|---|---|
+| `REFERENCE` | standard sizes and reference speeds, `agility/crypto_reference.py` |
+| `MODELLED` | reference × the declared workload |
+| `MEASURED+MODELLED` | the agent's sample plus the modelled change |
+| `DECLARED` | the capacity plan |
+
+The model's assumptions (RTTs, initcwnd, certificate overhead, peak factor, parallel-run
+length) are printed with every answer. Problems are grouped as *before migration*, *during
+migration* and *running 24/7*. Examples:
+
+- the OIDC token no longer fits in a 4 KB cookie;
+- browsers cannot validate an ML-DSA server certificate;
+- the server flight exceeds the initial window, adding one internet round trip per new
+  connection;
+- a 2.2 TB signature archive;
+- the payShield at 78% of its licensed throughput during dual signing.
+
+Endpoints (read-only, from the newest stored observation):
+
+- `GET /api/v1/estate/evidence/simulation/system-change`: every system with its
+  applications, algorithms and suggested changes.
+- `POST /api/v1/estate/evidence/simulation/system-change` (`system`, optional `from_algo`
+  and `to_algo`, `companions`): the stack, or the stack plus the change. The answer is
+  `cryptoscan.system-migration-simulation/1` from
+  `services/agility/agility/system_migration_simulation.py::simulate_system_change`. An
+  unknown system returns 404; a half-given change returns 422.
+
+**What it does not claim.**
+
+- Crypto inside an application's own code that no configuration, certificate or key file
+  shows is not visible.
+- Release facts are reference knowledge as of 2026 and must be confirmed with each vendor.
+- Workloads are the bank's declared capacity plan, not measured traffic.
+- Algorithm speeds are reference figures, not measurements of these servers.
+- A host with no live sample shows its handshake share only. Its base load is unknown, not
+  low.
+
+
 ### Remediation from the twin: weaknesses, waves and tasks
 
 The Remediation pages (Tasks, Priorities, Migration) read the same estate graph as the

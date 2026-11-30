@@ -18,12 +18,26 @@ PORT = int(os.environ.get("PORT", "8443"))
 
 INVENTORY = {
     "device": "payShield-10K-sim",
+    "vendor": "Thales",
+    "model": "payShield 10K (simulated)",
+    "serial_number": "PS10K-SBX-000142",
+    "partition": "LMK-1",
     "firmware": "v3.4.1-sandbox",
+    # host commands per second the device is licensed for; signing and PIN traffic share it
+    "licensed_operations_per_second": 250,
+    # mechanisms this firmware line offers (a vendor declaration, not a key in use)
+    "supported_algorithms": ["AES-128", "AES-256", "3DES-112", "3DES-168", "RSA-2048", "RSA-3072", "RSA-4096",
+                             "ECDSA-P256", "ECDSA-P384", "HMAC-SHA256", "SHA-256"],
+    # the local process that answers host commands (ports 1500 and 8443)
+    "served_by": ["hsm-sim"],
+    # key-custodian register: which application owns each key (the device itself does not know)
     "slots": [
-        {"slot": 0, "label": "ZPK-PROD-A", "algorithm": "AES-256", "usage": "PIN block translation"},
-        {"slot": 1, "label": "CVK-LEGACY", "algorithm": "3DES-112", "usage": "card verification (RETIRE)"},
-        {"slot": 2, "label": "MK-ACQ-1", "algorithm": "AES-256", "usage": "acquirer master key"},
-        {"slot": 3, "label": "TPK-TERM-42", "algorithm": "3DES-168", "usage": "terminal PIN key (migrate)"},
+        {"slot": 0, "label": "ZPK-PROD-A", "algorithm": "AES-256", "usage": "PIN block translation", "application": "Core Ledger"},
+        {"slot": 1, "label": "CVK-LEGACY", "algorithm": "3DES-112", "usage": "card verification (RETIRE)", "application": "Core Ledger"},
+        {"slot": 2, "label": "MK-ACQ-1", "algorithm": "AES-256", "usage": "acquirer master key", "application": "Core Ledger"},
+        {"slot": 3, "label": "TPK-TERM-42", "algorithm": "3DES-168", "usage": "terminal PIN key (migrate)", "application": "Core Ledger"},
+        {"slot": 4, "label": "SWIFT-LAU-SIGN", "algorithm": "RSA-2048", "usage": "SWIFTNet LAU / PKI message signing", "application": "SWIFT Alliance Access"},
+        {"slot": 5, "label": "ISO20022-SIGN-1", "algorithm": "RSA-2048", "usage": "ISO 20022 business message signing", "application": "SWIFT Alliance Access"},
     ],
     "compliance": {"fips_mode": False, "pci_pts": "3.x"},
 }

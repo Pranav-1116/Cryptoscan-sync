@@ -27,6 +27,7 @@ import type {
 } from "../lib/api.js";
 
 const WhatIfWorkspace = lazy(() => import("../components/WhatIfWorkspace"));
+import SystemMigrationSimulation from "../components/SystemMigrationSimulation";
 
 const BOM_NAME: Record<TwinBomKind, string> = {
   CBOM: "CBOM", NBOM: "NBOM", SBOM: "SBOM", HBOM: "HBOM", VBOM: "VBOM", TECHBOM: "Tech BOM",
@@ -113,6 +114,10 @@ export default function Simulation() {
   const [activeBom, setActiveBom] = useState<TwinBomKind>("CBOM");
   const [systemFilter, setSystemFilter] = useState<string | null>(null);
   const [advanced, setAdvanced] = useState(false);
+  /* by system (default): one system's whole stack and one change; estate: every BOM across all systems */
+  const [mode, setMode] = useState<"system" | "estate">(params.get("view") === "boms" || (linked.current.from && !params.get("system")) ? "estate" : "system");
+  const systemLink = useRef({ system: params.get("system") || undefined, from: params.get("system") ? params.get("from") || undefined : undefined,
+    to: params.get("system") ? params.get("to") || undefined : undefined });
 
   const load = useCallback(async () => {
     setLoadState("loading");
@@ -129,7 +134,11 @@ export default function Simulation() {
       setLoadState("error");
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  const [modeReady, setModeReady] = useState(false);
+  /* the six-BOM inventory is read only when the estate view is opened */
+  useEffect(() => {
+    if (mode === "estate" && !modeReady) { setModeReady(true); void load(); }
+  }, [mode, modeReady, load]);
 
   const run = async (change?: { from: string; to: string }) => {
     const fromAlgo = (change?.from ?? from).trim();
@@ -174,15 +183,16 @@ export default function Simulation() {
           DIGITAL TWIN · TECH BOM · MIGRATION SIMULATION
         </div>
         <h1 style={{ fontSize: 26, fontWeight: 800, margin: "8px 0 6px", letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "#fff" }}>
+          <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "var(--on-accent)" }}>
             <IconTarget size={18} />
           </span>
           Migration simulation
         </h1>
         <p style={{ margin: 0, fontSize: 13.5, color: "var(--dim)", lineHeight: 1.5, maxWidth: 820 }}>
-          Everything the Digital Twin holds — CBOM, NBOM, SBOM, HBOM, VBOM and the technology BOM — and,
-          for one algorithm change, what breaks in each layer, why, and what it does to the systems
-          connected to each other.
+          System by system, from the TechBOM and the Digital Twin: each business system's applications with
+          their software, hardware, certificates, HSM keys, network and vendors, the algorithms each one uses —
+          and, for one algorithm change, every required update and what it does to traffic, latency, CPU,
+          storage and HSM load during the migration and running 24/7.
         </p>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 11.5, color: "var(--dim)" }}>
           <IconSecurity size={13} />
@@ -190,6 +200,19 @@ export default function Simulation() {
         </div>
       </div>
 
+      <div role="tablist" aria-label="Simulation views" style={{ display: "flex", gap: 2, borderBottom: "1px solid var(--line)", marginBottom: 14 }}>
+        {([["system", "By system"], ["estate", "Estate-wide BOMs"]] as const).map(([key, label]) => (
+          <button key={key} role="tab" type="button" aria-selected={mode === key} onClick={() => setMode(key)}
+            style={{ padding: "9px 14px", fontSize: 13, fontWeight: mode === key ? 700 : 500, cursor: "pointer", background: "transparent",
+              border: "none", borderBottom: `2px solid ${mode === key ? "var(--violet)" : "transparent"}`, color: mode === key ? "var(--text)" : "var(--dim)" }}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === "system" && <SystemMigrationSimulation initial={systemLink.current} />}
+
+      {mode === "estate" && <>
       {loadState === "loading" && <Panel title="Reading the Digital Twin"><div style={{ fontSize: 12, color: "var(--dim)" }}>Loading the six BOMs…</div></Panel>}
       {loadState === "none" && (
         <Panel title="No twin to simulate against" sub="the simulation reads the estate's own evidence">
@@ -282,6 +305,8 @@ export default function Simulation() {
           )}
         </>
       )}
+
+      </>}
 
       <details style={{ ...cardStyle, marginTop: 14 }} onToggle={(e) => setAdvanced((e.target as HTMLDetailsElement).open)}>
         <summary style={{ cursor: "pointer", fontSize: 12.5, fontWeight: 700 }}>

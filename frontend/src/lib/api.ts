@@ -692,6 +692,99 @@ export const apiTwinBomImpact = (params: { from_algo: string; to_algo: string; s
     body: JSON.stringify(params.systems?.length ? params : { from_algo: params.from_algo, to_algo: params.to_algo }),
   });
 
+/* ── System-wise migration simulation (agility/system_migration_simulation.py). One business
+   system's whole stack from the TechBOM and the twin, and for one algorithm change every
+   required update (dependencies / software / hardware / network / vendors) plus the
+   migration-time and 24/7 impact. Every figure carries its basis. ── */
+
+export type SystemUpdateCategory = "dependencies" | "software" | "hardware" | "network" | "vendors";
+export type SystemSeverity = "BLOCKER" | "HIGH" | "MEDIUM" | "LOW" | "INFO";
+export type SystemUseState = "MOVES" | "COMPANION" | "NOT_COVERED" | "ALREADY_TARGET" | "UNCHANGED";
+export type SystemChangeVerdict = "BLOCKED" | "READY_WITH_UPDATES" | "READY" | "NOTHING_TO_CHANGE";
+export interface SystemCryptoUse {
+  component: string; component_type: string; asset_id?: string | null; algorithm: string; reference: string;
+  family?: string | null; role: string; purpose: string; protocol?: string | null; basis: string; owner: string;
+  detail?: string | null; slot_owner?: string | null;
+  change?: SystemUseState; new_algorithm?: string | null; change_reason?: string; application?: string;
+}
+export interface SystemHost {
+  id: string; name: string; fqdn?: string | null; os?: string | null; os_id?: string | null; os_version?: string | null;
+  ip?: string | null; platform?: string | null; end_of_life?: string | null; warranty_state?: string | null;
+  logical_cpus?: number; cpu_model?: string | null; memory_mb?: number; tpm?: string | null; location?: string | null;
+  live?: { cpu_pct: number | null; ram_pct: number | null; load: number | null; tls_handshake_ms: number | null;
+    net_mbps: number | null; state: string; sampled_at: string | null; basis: "MEASURED" } | null;
+}
+export interface SystemApplication {
+  id: string; name: string; host?: string | null; host_id?: string | null; unmapped: boolean; services: string[];
+  libraries: { name: string; family: string; version?: string | null; vendor?: string | null; package?: string | null; used_by: string[] }[];
+  packages: { name: string; version?: string | null; ecosystem?: string | null; vendor?: string | null }[];
+  certificates: { id: string; name: string; subject: string; issuer?: string | null; key?: string | null; bits?: number | null;
+    signature_algorithm?: string | null; purpose: string; served_by?: string | null; expires_in_days?: number | null;
+    location?: string | null; chain: boolean; self_signed: boolean }[];
+  listens: { id: string; name: string; port?: string | number | null; service: string; bind?: string[] | null }[];
+  peers: { id: string; name: string; host?: string | null; port?: string | number | null; service: string }[];
+  hsms: { id: string; name: string; model?: string | null; firmware?: string | null; vendor?: string | null;
+    licensed_ops?: number | null; supported_algorithms?: string[] | null;
+    slots: { slot: number; label: string; algorithm: string; usage: string; application?: string | null }[] }[];
+  protocols: string[]; uses: SystemCryptoUse[]; algorithms: string[];
+  workload?: Record<string, string | number> | null;
+}
+export interface SystemSuggestedChange { from_algo: string; to_algo: string; label: string; why: string }
+export interface SystemAlgorithmRow { algorithm: string; family?: string | null; roles: string[]; applications: string[]; uses: number; pqc: boolean }
+export interface SystemRequiredUpdate {
+  category: SystemUpdateCategory; subject: string; kind?: string | null; current?: string | null; required: string;
+  why: string; severity: SystemSeverity; status: string; owner: string; phase: string; applications: string[];
+  basis: string; vendor?: string | null;
+}
+export interface SystemImpactMetric {
+  area: string; metric: string; today: number | null; during: number | null; after: number | null; unit: string;
+  basis: string; note?: string | null; format?: "bytes" | null;
+}
+export interface SystemProblem {
+  phase: string; area: string; severity: SystemSeverity; title: string; detail: string; action: string; application?: string | null;
+}
+export interface SystemHsmCapacity {
+  hsm: string; hsm_id: string; vendor?: string | null; licensed: number | null; today_ops: number; during_ops: number;
+  after_ops: number; today_share: number | null; during_share: number | null; applications: string[];
+  touched: boolean; moving_key_owners: string[]; basis: string; note: string;
+}
+export interface SystemChangeResult {
+  schema: string; run_id?: string; source?: "ESTATE_GRAPH"; observed_at?: string | null; estate?: string | null;
+  system: { id: string; name: string; owner?: string | null; criticality?: string | null; business_service?: string | null;
+    environment?: string | null; hosts: SystemHost[];
+    calls: { system: string; relations: string[]; via: string[] }[];
+    called_by: { system: string; relations: string[]; via: string[] }[]; vendors: string[] };
+  applications: SystemApplication[]; algorithms: SystemAlgorithmRow[]; suggested_changes: SystemSuggestedChange[];
+  change: null | { from_algo: string; to_algo: string; source_family: string; target_roles: string[]; companions: boolean;
+    companion_for: Record<string, string>; target?: Record<string, unknown> | null };
+  verdict?: SystemChangeVerdict; headline?: string; blockers?: number;
+  use_counts?: Record<SystemUseState, number>; uses?: SystemCryptoUse[];
+  required_updates?: Record<SystemUpdateCategory, SystemRequiredUpdate[]>;
+  update_counts?: Record<SystemUpdateCategory, number>; severity_counts?: Record<SystemSeverity, number>;
+  problem_counts?: Record<SystemSeverity, number>;
+  impact?: { applications: { application: string; clients: string; rtt_ms: number; metrics: SystemImpactMetric[]; problems: SystemProblem[] }[];
+    hsm: SystemHsmCapacity[]; assumptions: string[] };
+  problems?: SystemProblem[];
+  phases?: { phase: string; count: number; blockers: number; steps: string[] }[];
+  application_summary?: { application: string; counts: Record<SystemUseState, number>; in_change: boolean }[];
+  limits?: string[]; mutates_nothing: boolean;
+}
+export interface SystemChangeOverview {
+  run_id: string; source: "ESTATE_GRAPH"; observed_at?: string | null; estate?: string | null; mutates_nothing: boolean;
+  systems: { id: string; name: string; owner?: string | null; criticality?: string | null; business_service?: string | null;
+    hosts: string[]; applications: { name: string; algorithms: string[]; unmapped: boolean }[];
+    algorithms: SystemAlgorithmRow[]; suggested_changes: SystemSuggestedChange[] }[];
+}
+export const apiSystemChangeOverview = (): Promise<ApiResult<SystemChangeOverview>> =>
+  call("/api/v1/estate/evidence/simulation/system-change", { signal: AbortSignal.timeout(30000) });
+
+export const apiSystemChange = (params: { system: string; from_algo?: string; to_algo?: string; companions?: boolean }): Promise<ApiResult<SystemChangeResult>> =>
+  call("/api/v1/estate/evidence/simulation/system-change", {
+    method: "POST",
+    signal: AbortSignal.timeout(30000),
+    body: JSON.stringify(params),
+  });
+
 /* ── Remediation from the agents' estate (api/estate_remediation_work.py,
    agility/estate_remediation_plan.py). Findings, waves and migration work are read from
    the same estate graph as the Simulation page; tasks land in the ordinary

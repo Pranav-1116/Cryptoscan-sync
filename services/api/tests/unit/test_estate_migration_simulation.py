@@ -60,6 +60,10 @@ def client(monkeypatch, tmp_path):
     estate_router._ESTATE_BOM_CACHE.clear()
     with TestClient(create_app()) as c:
         yield c
+    # leaving the TestClient ran the app's shutdown, which marks the process as draining
+    from api import drain
+
+    drain.reset()
 
 
 @pytest.fixture()
@@ -298,3 +302,55 @@ def test_remediation_without_an_estate_is_a_404(client):
     h = {"Authorization": f"Bearer {token}"}
     assert client.get("/api/v1/estate/evidence/remediation/findings", headers=h).status_code == 404
     assert client.get("/api/v1/estate/evidence/remediation/waves", headers=h).status_code == 404
+
+
+def test_system_change_overview_lists_systems_applications_and_suggestions(bank):
+    c, h = bank
+    r = c.get("/api/v1/estate/evidence/simulation/system-change", headers=h)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["source"] == "ESTATE_GRAPH" and body["mutates_nothing"] is True
+    systems = {s["name"]: s for s in body["systems"]}
+    assert {"SWIFT Gateway", "Core Banking"} <= set(systems)
+    swift = systems["SWIFT Gateway"]
+    assert swift["hosts"] == ["swiftgw01"]
+    assert swift["applications"] and swift["algorithms"]
+    assert any(s["from_algo"] == "ECDSA" for s in swift["suggested_changes"])
+
+
+def test_system_change_stack_then_change(bank):
+    c, h = bank
+    before = c.get("/api/v1/estate/evidence/graph", headers=h).json()
+    stack = c.post("/api/v1/estate/evidence/simulation/system-change", headers=h, json={"system": "SWIFT Gateway"})
+    assert stack.status_code == 200, stack.text
+    assert stack.json()["change"] is None and stack.json()["applications"]
+    r = c.post("/api/v1/estate/evidence/simulation/system-change", headers=h,
+               json={"system": "SWIFT Gateway", "from_algo": "ECDSA", "to_algo": "ML-DSA-65"})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["schema"] == "cryptoscan.system-migration-simulation/1"
+    assert body["use_counts"]["MOVES"] >= 1
+    assert set(body["required_updates"]) == {"dependencies", "software", "hardware", "network", "vendors"}
+    software = [u["subject"] for u in body["required_updates"]["software"]]
+    assert any(s.startswith("OpenSSL 3.0") for s in software), software   # OpenSSL 3.0 has no ML-DSA
+    # SWIFT calls Core Banking: the connection is a dependency of the change
+    deps = [u["subject"] for u in body["required_updates"]["dependencies"]]
+    assert any("Core Banking" in s for s in deps), deps
+    assert body["impact"]["assumptions"] and body["limits"]
+    after = c.get("/api/v1/estate/evidence/graph", headers=h).json()
+    assert before.get("projection_id") == after.get("projection_id")
+
+
+def test_system_change_rejects_unknown_system_and_half_a_change(bank):
+    c, h = bank
+    r = c.post("/api/v1/estate/evidence/simulation/system-change", headers=h, json={"system": "Treasury"})
+    assert r.status_code == 404 and r.json()["detail"]["error"] == "unknown_system"
+    r = c.post("/api/v1/estate/evidence/simulation/system-change", headers=h,
+               json={"system": "SWIFT Gateway", "from_algo": "RSA"})
+    assert r.status_code == 422
+
+
+def test_system_change_without_an_estate_is_a_404(client):
+    token = client.post("/api/v1/auth/login", json={"username": "admin", "password": "cryptoscan"}).json()["token"]
+    r = client.get("/api/v1/estate/evidence/simulation/system-change", headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code == 404

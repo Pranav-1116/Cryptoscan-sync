@@ -68,13 +68,14 @@ class Context:
 
 
 def collect_all(ctx: Context) -> Context:
-    from cryptava.collectors import crypto, hardware, network, software, topology, vendor
+    from cryptava.collectors import crypto, hardware, hsm, network, software, topology, vendor
 
     steps: list[tuple[str, Callable[[Context], None]]] = [
         ("HBOM · hardware", hardware.collect),
         ("SBOM · software", software.collect),
         ("NBOM · network", network.collect),
         ("CBOM · cryptography", crypto.collect),
+        (hsm.PLANE, hsm.collect),
         ("VBOM · vendors", vendor.collect),
         ("TechBOM · topology", topology.collect),
     ]

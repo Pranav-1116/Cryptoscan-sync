@@ -75,6 +75,11 @@ async def test_readyz_reports_database_state(monkeypatch, tmp_path):
     from api.config.settings import get_settings
 
     get_settings.cache_clear()
+    # a fresh process is not draining: an earlier test's TestClient shutdown flips the
+    # process-wide drain flag (api.main lifespan -> begin_drain), which would leak in here
+    from api import drain
+
+    drain.reset()
     engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False},
                            poolclass=StaticPool)
     Base.metadata.create_all(engine)
@@ -90,7 +95,7 @@ async def test_readyz_reports_database_state(monkeypatch, tmp_path):
     monkeypatch.setattr(engine_module, "get_engine", lambda: engine, raising=False)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         ready = await client.get("/api/v1/readyz")
-        assert ready.status_code == 200
+        assert ready.status_code == 200, ready.text
         assert ready.json()["status"] == "ready"
 
         # database down -> 503 (LB drains this replica until failover completes)

@@ -25,6 +25,31 @@ from cryptava.util import slug
 TECH_TYPES = {"SYSTEM", "APPLICATION", "SERVICE", "CONTAINER", "HOST", "DATABASE", "HSM", "VENDOR", "HARDWARE"}
 
 
+#: assets an application's install paths can claim, and where each records its location
+_PATH_MEMBERS = {"PACKAGE", "CERTIFICATE", "KEY_METADATA"}
+_PATH_FACTS = ("observed_at_location", "path", "location")
+
+
+def _under(obs, paths: list[str]) -> list[str]:
+    """Packages, certificates and keys found under an application's declared install paths."""
+    if not paths:
+        return []
+    def inside(location: str) -> bool:
+        return any(location == p or location.startswith(p + "/") for p in paths)
+    found: set[str] = set()
+    for ref, asset in obs.assets.items():
+        if asset["type"] == "PACKAGE" and any(inside(str(x)) for x in (asset["attributes"].get("paths") or [])):
+            found.add(ref)
+    for ev in obs.evidence.values():
+        target = ev["target"]
+        if obs.assets[target]["type"] not in _PATH_MEMBERS or target in found:
+            continue
+        facts = ev.get("facts") or {}
+        if any(inside(str(facts[k])) for k in _PATH_FACTS if facts.get(k)):
+            found.add(target)
+    return sorted(found)
+
+
 def collect(ctx: Context) -> None:
     obs = ctx.obs
     system = ctx.config.get("system") or {}
@@ -50,9 +75,14 @@ def collect(ctx: Context) -> None:
                                 identity={"name": app_name, "system": name},
                                 attributes={"owner": app.get("owner") or system.get("owner")},
                                 source="cryptava-config", environment=ctx.environment)
+            paths = [str(p).rstrip("/") for p in app.get("paths") or [] if str(p).startswith("/")]
+            workload = app.get("workload") if isinstance(app.get("workload"), dict) else None
             app_ev = obs.observe(app_ref, "CONFIGURED", {
                 "mapping": f"application of {name}", "services": app.get("services"), "host": ctx.fqdn,
                 "declared_by": "cryptava agent configuration (bank-approved mapping)",
+                "paths": paths or None,
+                # the bank's capacity plan for this application: declared, never measured here
+                "workload": dict(workload, declared_by="bank capacity plan") if workload else None,
             }, layer="APPLICATION", source="cryptava-config")
             obs.relate(app_ref, "part_of", ref, basis="APPROVED_MAPPING", evidence=[app_ev])
             obs.relate(app_ref, "runs_on", ctx.host_ref, basis="APPROVED_MAPPING", evidence=[app_ev])
@@ -61,6 +91,8 @@ def collect(ctx: Context) -> None:
                 if svc:
                     obs.relate(svc, "part_of", app_ref, basis="APPROVED_MAPPING", evidence=[app_ev])
                     mapped += 1
+            for member in _under(obs, paths):
+                obs.relate(member, "part_of", app_ref, basis="APPROVED_MAPPING", evidence=[app_ev])
         # the bank's architecture: which other business systems this one calls. A host cannot
         # see that SWIFT Gateway needs Core Banking; the CMDB can. Sent as CONFIGURED evidence on
         # an APPROVED_MAPPING edge, so the migration simulation can warn about a peer that is
