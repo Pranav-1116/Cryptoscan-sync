@@ -93,7 +93,7 @@ export default function SecurityPolicy() {
             <span style={{ width: 6, height: 6, borderRadius: 99, background: "var(--violet)" }} /> GOVERNANCE · SCANNING POLICY · PRIVACY ENGINE
           </div>
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: "8px 0 6px", letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "#fff" }}><IconSecurity size={18} /></span>
+            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "var(--on-accent)" }}><IconSecurity size={18} /></span>
             Security & Scanning Policy
           </h1>
           <p style={{ margin: 0, fontSize: 13.5, color: "var(--dim)", lineHeight: 1.5, maxWidth: 660 }}>

@@ -40,8 +40,8 @@
   --cyan: #4a9eff;      /* primary action                   */
   --blue: #4a9eff;      /* kept as an alias: one accent only */
   --accent: #4a9eff;
-  --violet: #9d8df1;    /* graph: application nodes         */
-  --magenta: #9d8df1;
+  --violet: #67e8f9;    /* graph: application nodes         */
+  --magenta: #67e8f9;
   /* Foreground for text sitting ON the accent (selected chips, primary
      buttons). It has to flip with the theme: the dark theme's accent is a
      light blue, where white text measures 2.75:1 and fails AA, while the
@@ -93,8 +93,8 @@
   --cyan: #0b62d6;
   --blue: #0b62d6;
   --accent: #0b62d6;
-  --violet: #5b46c4;
-  --magenta: #5b46c4;
+  --violet: #006b7a;
+  --magenta: #006b7a;
   --on-accent: #ffffff;   /* light theme's accent is dark: white wins here */
   /* §5 (round 66) AA fix: was #9a6700 — 4.46:1 on --bg, just under the
      4.5:1 threshold. #8a5c00 measures 5.33:1 on --bg and 5.00:1 on --bg-2. */
@@ -317,12 +317,12 @@ button { font-family: inherit; }
   align-self: flex-start;
   font-family: var(--sans); font-size: 11px; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--accent); font-weight: 700;
-  background: rgba(157, 146, 216, 0.12);
+  background: rgba(34, 211, 238, 0.12);
   border-radius: 5px;
   padding: 3px 8px;
   margin-bottom: 8px;
 }
-:root[data-theme="light"] .stat .label { background: rgba(92, 112, 0, 0.1); }
+:root[data-theme="light"] .stat .label { background: rgba(0, 107, 122, 0.1); }
 .stat .value {
   font-family: var(--display); font-variant-numeric: tabular-nums;
   font-size: 32px; font-weight: 700; margin: 2px 0 4px; letter-spacing: -0.02em;
@@ -1235,65 +1235,62 @@ html[dir="rtl"] .lang-switch button { font-family: var(--sans); }
 .fd-sec.verify { border-color: var(--line-strong); }
 
 /* ─────────────────────────────────────────────────────────────────────
-   Quantum Indigo & Electric Violet theme — Palette 5 (PQC & Enterprise)
-   Midnight indigo surfaces · electric amethyst accents · WCAG AA verified
+   Obsidian & Cyan theme
+   black canvas · obsidian surfaces · grey type · one cyan accent
+   WCAG AA verified (pinned by the contrast test in Accessibility.test.tsx)
    ───────────────────────────────────────────────────────────────────── */
 :root {
-  --bg: #0b0d17;
-  --bg-2: #101322;
-  --panel: #14182b;
-  --panel-2: #1a1f36;
-  --line: #252b48;
-  --line-strong: #3b446e;
-  --text: #f0f3fa;
-  --dim: #a4b0cb;
-  --faint: #8896ba;
-  /* Muted, desaturated hues tuned to the indigo surfaces — they sit in the
-     background instead of shouting over it. All hold >= 5.8:1 on --panel-2. */
-  --accent: #9d92d8;
-  --cyan: #9d92d8;
-  --blue: #9d92d8;
-  --violet: #b2a9df;
-  --magenta: #b2a9df;
-  --on-accent: #0b0d17;
-  --green: #72b896;
-  --amber: #cfae6a;
-  --orange: #d49a72;
-  --red: #d98880;
-  --slate: #8896ba;
+  --bg: #05070a;        /* black canvas                     */
+  --bg-2: #0a0d11;      /* table header / sunken surface    */
+  --panel: #0e1116;     /* obsidian card                    */
+  --panel-2: #151a21;   /* raised obsidian / input          */
+  --line: #232a33;      /* hairline                         */
+  --line-strong: #36404c;
+  --text: #e6ebf0;
+  --dim: #a3adb9;       /* grey secondary                   */
+  --faint: #8a94a1;     /* grey tertiary — 5.6:1 on panel-2 */
+  /* one accent: cyan marks the active element, the focus ring and the
+     primary action; a lighter ice-cyan stands in for the old violet */
+  --accent: #22d3ee;
+  --cyan: #22d3ee;
+  --blue: #22d3ee;
+  --violet: #67e8f9;
+  --magenta: #67e8f9;
+  --on-accent: #05070a;
+  --green: #3fb950;
+  --amber: #d29922;
+  --orange: #db6d28;
+  --red: #f85149;
+  --slate: #8a94a1;
+  --glow-cyan: 0 0 0 1px rgba(34, 211, 238, 0.45);
   --display: "Space Grotesk", "Avenir Next", "Trebuchet MS", sans-serif;
   --sans: "Inter", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --r: 6px;
 }
 
+/* Light mode — neutral greys with a deep cyan accent, for reports and office use. */
 :root[data-theme="light"] {
-  --bg: #f5f5ef;
-  --bg-2: #edeee5;
+  --bg: #f4f5f7;
+  --bg-2: #eceef1;
   --panel: #ffffff;
-  --panel-2: #f1f2e9;
-  --line: #d9dbcd;
-  --line-strong: #afb49f;
-  --text: #1a1b16;
-  --dim: #5c6053;
-  /* §5 (round 66) AA fixes — these blocks are the EFFECTIVE tokens (a later
-     :root wins the cascade), measured against this theme's surfaces:
-     --faint #818579 was 3.23:1 on --bg-2 → #646858 holds 4.90:1;
-     --slate #74786d was 3.86:1 on --bg-2 → #646858 (same fix);
-     --amber #996d0a was 3.95:1 on --bg-2 → #7d5a08 holds 5.38:1;
-     --accent/--cyan #748f00 was 3.17:1 on --bg-2 AND left white button
-     text at 3.70:1 → #5c7000 holds 4.77:1 on --bg-2 and 5.57:1 with
-     white text on top. Pinned by the computed contrast test in
-     Accessibility.test.tsx. */
-  --faint: #646858;
-  --accent: #5c7000;
-  --cyan: #5c7000;
-  --blue: #5c7000;
+  --panel-2: #f0f2f5;
+  --line: #d6dae0;
+  --line-strong: #aab1bb;
+  --text: #0e1116;
+  --dim: #4a525d;
+  --faint: #5f6772;     /* 4.86:1 on --bg-2 */
+  --accent: #006b7a;    /* 5.2:1 on --bg-2, 6.2:1 under white text */
+  --cyan: #006b7a;
+  --blue: #006b7a;
+  --violet: #00788a;
+  --magenta: #00788a;
+  --on-accent: #ffffff;
   --green: #217647;
   --amber: #7d5a08;
   --orange: #a84f2f;
   --red: #b33f2f;
-  --slate: #646858;
+  --slate: #5f6772;
 }
 
 body {
@@ -1316,11 +1313,11 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
 .sidebar {
   /* wealth-terminal rail: a shade deeper and more violet than the canvas,
      so the navigation reads as one continuous instrument panel */
-  background: #181430;
+  background: #080a0e;
   border-right: 1px solid var(--line);
   padding: 22px 14px 40px;
 }
-:root[data-theme="light"] .sidebar { background: #ebe9f6; }
+:root[data-theme="light"] .sidebar { background: #e8ebef; }
 .shell.collapsed .sidebar .logo-text,
 .shell.collapsed .sidebar .nav-label,
 .shell.collapsed .sidebar .footer-text,
@@ -1385,10 +1382,10 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   transition: all .15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 :root[data-theme="light"] .sidebar button.nav-group { border-bottom-color: rgba(26, 27, 22, 0.07); }
-.sidebar button.nav-group:hover { color: var(--text); background: rgba(157,146,216,.08); }
+.sidebar button.nav-group:hover { color: var(--text); background: rgba(34,211,238,.07); }
 .sidebar button.nav-group.active {
-  color: #ffffff;
-  background: linear-gradient(90deg, rgba(139,118,246,.38) 0%, rgba(139,118,246,.16) 100%);
+  color: var(--text);
+  background: linear-gradient(90deg, rgba(34,211,238,.22) 0%, rgba(34,211,238,.06) 100%);
   box-shadow: inset 3px 0 0 var(--accent);
   border-radius: 7px;
   border-bottom-color: transparent;
@@ -1406,7 +1403,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   padding: 1px 7px;
   line-height: 1.5;
 }
-.sidebar button.nav-group[aria-expanded="true"] .nav-count { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: rgba(157, 146, 216, 0.1); }
+.sidebar button.nav-group[aria-expanded="true"] .nav-count { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: rgba(34, 211, 238, 0.1); }
 .sidebar .nav-caret { color: var(--faint); flex: 0 0 auto; transition: transform .18s cubic-bezier(0.16, 1, 0.3, 1); transform: rotate(-90deg); }
 .sidebar button.nav-group[aria-expanded="true"] .nav-caret { transform: none; }
 /* the pages inside a group: indented under it with a hairline */
@@ -1442,10 +1439,10 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   transition: all .15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 :root[data-theme="light"] .sidebar a.nav { border-bottom-color: rgba(26, 27, 22, 0.07); }
-.sidebar a.nav:hover { color: var(--text); background: rgba(157,146,216,.08); }
+.sidebar a.nav:hover { color: var(--text); background: rgba(34,211,238,.07); }
 .sidebar a.nav.active {
-  color: #ffffff;
-  background: #7a5cf0;
+  color: var(--on-accent);
+  background: var(--accent);
   box-shadow: inset 3px 0 0 var(--accent);
   border-radius: 7px;
   border-bottom-color: transparent;
@@ -1453,23 +1450,23 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   border-left: 0;
 }
 :root[data-theme="light"] .sidebar a.nav.active { background: var(--accent); color: var(--on-accent); }
-.sidebar a.nav.active .nav-icon,
-.sidebar button.nav-group.active .nav-icon { color: #ffffff; }
+.sidebar a.nav.active .nav-icon { color: var(--on-accent); }
+.sidebar button.nav-group.active .nav-icon { color: var(--accent); }
 :root[data-theme="light"] .sidebar a.nav.active .nav-icon { color: var(--on-accent); }
 .sidebar .nav-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--faint); }
 
 .sidebar .start-scan-btn {
-  background: #7a5cf0;
-  color: #ffffff !important;
+  background: var(--accent);
+  color: var(--on-accent) !important;
   font-weight: 600;
   border-radius: 7px;
-  border: 1px solid #8f79f5;
+  border: 1px solid #22d3ee;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   transition: background-color .15s ease, border-color .15s ease;
 }
 .sidebar .start-scan-btn:hover {
-  background: #8a70f4;
-  border-color: #a78bfa;
+  background: #67e8f9;
+  border-color: #67e8f9;
 }
 :root[data-theme="light"] .sidebar .start-scan-btn { background: var(--accent); border-color: var(--accent); color: var(--on-accent) !important; }
 
@@ -1628,7 +1625,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 12px 12px 0 rgba(157,146,216,.04);
+  box-shadow: 12px 12px 0 rgba(34,211,238,.04);
 }
 .pipeline-strip-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .pipeline-strip h2 { margin: 7px 0 0; font-size: clamp(20px, 3vw, 30px); letter-spacing: -.04em; }

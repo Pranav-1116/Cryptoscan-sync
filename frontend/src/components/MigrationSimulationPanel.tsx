@@ -462,7 +462,7 @@ export function MigrationResult({ result }: { result: MigrationSimulation }) {
             {result.plan.map((step) => (
               <li key={step.order} style={{ ...boxStyle, display: "grid", gridTemplateColumns: "28px 1fr", gap: 10 }}>
                 <span style={{ width: 26, height: 26, borderRadius: 99, display: "grid", placeItems: "center",
-                               background: "var(--violet)", color: "#fff", fontWeight: 800, fontSize: 12 }}>{step.order}</span>
+                               background: "var(--violet)", color: "var(--on-accent)", fontWeight: 800, fontSize: 12 }}>{step.order}</span>
                 <div>
                   <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                     <Badge tone={step.phase === "PREREQUISITES" ? "red" : step.phase === "ENABLE_ALONGSIDE" ? "amber" : "cyan"}>
