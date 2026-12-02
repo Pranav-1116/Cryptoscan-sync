@@ -346,16 +346,16 @@ function BankingTab({ overview }: { overview: BankOverview | null }) {
           ))}
           <input placeholder="institution (optional)" value={institution}
             onChange={(e) => setInstitution(e.target.value)}
-            style={{ background: "none", border: "1px solid #233047", color: "inherit", padding: "4px 8px", borderRadius: "var(--r)" }} />
+            style={{ background: "none", border: "1px solid var(--line-strong)", color: "inherit", padding: "4px 8px", borderRadius: "var(--r)" }} />
           <button onClick={generatePlan} style={{ padding: "4px 14px" }}>Generate</button>
           {jurisdictions.length ? (
             <select value={jurisdiction} onChange={(e) => loadJurisdiction(e.target.value)}
-              style={{ background: "var(--bg)", color: "inherit", border: "1px solid #233047", padding: "4px 8px", borderRadius: "var(--r)" }}>
+              style={{ background: "var(--bg)", color: "inherit", border: "1px solid var(--line-strong)", padding: "4px 8px", borderRadius: "var(--r)" }}>
               {jurisdictions.map((j) => <option key={j.code} value={j.code}>{j.display}</option>)}
             </select>
           ) : null}
           <select value={exportLang} onChange={(e) => setExportLang(e.target.value)}
-            style={{ background: "var(--bg)", color: "inherit", border: "1px solid #233047", padding: "4px 8px", borderRadius: "var(--r)" }}>
+            style={{ background: "var(--bg)", color: "inherit", border: "1px solid var(--line-strong)", padding: "4px 8px", borderRadius: "var(--r)" }}>
             {["en", "de", "fr", "es", "it", "ar"].map((l) => <option key={l} value={l}>{l.toUpperCase()}</option>)}
           </select>
           <button onClick={() => downloadBankingArtifactIntl("action-plan", { format: "html", lang: exportLang, jurisdiction })}
@@ -386,7 +386,7 @@ function BankingTab({ overview }: { overview: BankOverview | null }) {
             ))}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12, marginTop: 12 }}>
               {(plan?.phases ?? []).map((p) => (
-                <div key={p.phase} style={{ border: "1px solid #1b2740", borderRadius: "var(--r)", padding: 10 }}>
+                <div key={p.phase} style={{ border: "1px solid var(--line)", borderRadius: "var(--r)", padding: 10 }}>
                   <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
                     <Badge tone={p.phase === "P1" ? "red" : p.phase === "P2" ? "amber" : "cyan"}>{p.phase}</Badge>
                     <strong style={{ fontSize: 12 }}>{p.title}</strong>
@@ -450,7 +450,7 @@ function BankingTab({ overview }: { overview: BankOverview | null }) {
       <Panel title="Mainframe Ingest — z/OS into the unified BOM" sub="RACF RACDCERT LIST text or ICSF key CSV → same crypto_assets as every scanner" frame>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
           <select value={mfKind} onChange={(e) => setMfKind(e.target.value)}
-            style={{ background: "var(--bg)", color: "inherit", border: "1px solid #233047", padding: "4px 8px", borderRadius: "var(--r)" }}>
+            style={{ background: "var(--bg)", color: "inherit", border: "1px solid var(--line-strong)", padding: "4px 8px", borderRadius: "var(--r)" }}>
             <option value="racdcert">RACDCERT LIST</option>
             <option value="icsf_csv">ICSF CSV</option>
           </select>
@@ -467,7 +467,7 @@ function BankingTab({ overview }: { overview: BankOverview | null }) {
           placeholder={mfKind === "racdcert"
             ? "Digital certificate information for site certificate PAYGW:\n    Status: TRUST\n    Certificate Key Size: 2048\n    Algorithm Signature: SHA256WithRSA"
             : "LABEL,ALGORITHM,KEYBITS,USAGE,STATUS\nPAY.ZEK.2026,AES,256,CIPHER,ACTIVE"}
-          style={{ width: "100%", background: "var(--bg)", color: "var(--text)", border: "1px solid #233047", borderRadius: "var(--r)", padding: 8, fontFamily: "monospace", fontSize: 11 }} />
+          style={{ width: "100%", background: "var(--bg)", color: "var(--text)", border: "1px solid var(--line-strong)", borderRadius: "var(--r)", padding: 8, fontFamily: "monospace", fontSize: 11 }} />
         {mainframe && mainframe.total ? (
           <div style={{ marginTop: 8 }}>
             <Table
@@ -486,7 +486,7 @@ function BankingTab({ overview }: { overview: BankOverview | null }) {
         <Panel title="z/OS Deep Analysis" sub="DB2 SSL config · CICS TCPIPSERVICE · RACDCERT · ICSF — assessed inline" frame>
           <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
             <select value={deepKind} onChange={(e) => setDeepKind(e.target.value)}
-              style={{ background: "var(--bg)", color: "inherit", border: "1px solid #233047", padding: "4px 8px", borderRadius: "var(--r)" }}>
+              style={{ background: "var(--bg)", color: "inherit", border: "1px solid var(--line-strong)", padding: "4px 8px", borderRadius: "var(--r)" }}>
               <option value="db2_tls">DB2 TLS config</option>
               <option value="cics_tcpservice">CICS TCPIPSERVICE</option>
               <option value="racdcert">RACDCERT LIST</option>
@@ -498,7 +498,7 @@ function BankingTab({ overview }: { overview: BankOverview | null }) {
             placeholder={deepKind === "db2_tls"
               ? "[database PAYDB]\nSSL_VERSIONS = TLSv1.2\nSSL_CIPHERSPECS = TLS_AES_256_GCM_SHA384"
               : "TCPIPSERVICE(PAYMENTS) PORTNUMBER(9443) PROTOCOL(https) CIPHERS(...)"}
-            style={{ width: "100%", background: "var(--bg)", color: "var(--text)", border: "1px solid #233047", borderRadius: "var(--r)", padding: 8, fontFamily: "monospace", fontSize: 11 }} />
+            style={{ width: "100%", background: "var(--bg)", color: "var(--text)", border: "1px solid var(--line-strong)", borderRadius: "var(--r)", padding: 8, fontFamily: "monospace", fontSize: 11 }} />
           {deepOut ? (
             <pre style={{ fontSize: 11, background: "var(--bg)", padding: 8, borderRadius: "var(--r)", overflowX: "auto", maxHeight: 180 }}>
               {JSON.stringify((deepOut as { assessment?: unknown }).assessment ?? deepOut, null, 2).slice(0, 1600)}
@@ -516,7 +516,7 @@ function BankingTab({ overview }: { overview: BankOverview | null }) {
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
             <input placeholder="FIPS 140 module lookup (CMVP registry)" value={fipsMod}
               onChange={(e) => setFipsMod(e.target.value)}
-              style={{ flex: 1, background: "none", border: "1px solid #233047", color: "inherit", padding: "4px 8px", borderRadius: "var(--r)" }} />
+              style={{ flex: 1, background: "none", border: "1px solid var(--line-strong)", color: "inherit", padding: "4px 8px", borderRadius: "var(--r)" }} />
             <button onClick={lookupFips} disabled={fipsMod.trim().length < 2} style={{ padding: "4px 14px" }}>Lookup</button>
           </div>
           {fipsOut ? (
@@ -554,7 +554,7 @@ function BankingTab({ overview }: { overview: BankOverview | null }) {
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>
             <input placeholder="new entity code (e.g. sg-ops)" value={newEntity}
               onChange={(e) => setNewEntity(e.target.value)}
-              style={{ background: "none", border: "1px solid #233047", color: "inherit", padding: "4px 8px", borderRadius: "var(--r)" }} />
+              style={{ background: "none", border: "1px solid var(--line-strong)", color: "inherit", padding: "4px 8px", borderRadius: "var(--r)" }} />
             <button onClick={addEntity} disabled={!newEntity.trim()} style={{ padding: "4px 12px" }}>Add</button>
             <button onClick={() => downloadDoraRegister("csv", groupEntities[0]?.code || "")} style={{ padding: "4px 12px" }}>DORA register (CSV)</button>
             <button onClick={() => downloadDoraRegister("json", groupEntities[0]?.code || "")} style={{ padding: "4px 12px" }}>DORA (JSON)</button>

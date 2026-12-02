@@ -817,7 +817,7 @@ export function Matrix({
                       fontFamily: "var(--mono)", fontSize: 10, fontWeight: 600,
                       border: info ? "none" : "1px dashed var(--rule)",
                       background: info ? toneColor(info.tone) : "transparent",
-                      color: info && info.tone && info.tone !== "amber" ? "#0b1220" : "var(--text)",
+                      color: info && info.tone && info.tone !== "amber" ? "#05070a" : "var(--text)",
                       opacity: info ? 0.92 : 1,
                     }}
                   >

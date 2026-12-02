@@ -36,7 +36,7 @@ const actions: Record<string, [string, string]> = {
   "Technical owner reviews evidence loop": ["POST", "pilots/:id/technical-review"],
   "Customer accepts bounded pilot": ["POST", "pilots/:id/accept"],
 };
-const style = { boxSizing: "border-box" as const, minWidth: 0, width: "100%", padding: 8, color: "inherit", background: "var(--surface-2, #171f2c)", border: "1px solid #526074", borderRadius: 4 };
+const style = { boxSizing: "border-box" as const, minWidth: 0, width: "100%", padding: 8, color: "inherit", background: "var(--panel-2)", border: "1px solid var(--line-strong)", borderRadius: 4 };
 const prefix = "/api/v1/assurance/launch/";
 
 const ISSUE_LABEL: Record<string, string> = {

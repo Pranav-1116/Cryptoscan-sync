@@ -1,19 +1,19 @@
 /* Intelligence workbench — the roadmap's UI surface.
-   Dark navy / charcoal, dense tables, evidence-linked rows.
+   Obsidian / charcoal (the app palette), dense tables, evidence-linked rows.
    Design prohibitions (enforced by design.contract.test.ts): plain flat fills
    and 1px borders only — no decorative shading, no lighting effects, and no
    conversational-assistant surfaces. Keep this file tight and quiet. */
 
 .intel {
-  --intel-navy: #0b1220;
-  --intel-charcoal: #1a2332;
-  --intel-surface: #111c2e;
-  --intel-line: #2a3852;
-  --intel-text: #dbe4f0;
-  --intel-muted: #8ea0b8;
-  --intel-accent: #22d3ee;
-  --intel-warn: #f0b429;
-  --intel-danger: #ef6a6a;
+  --intel-navy: #0a0d11;      /* obsidian base (was navy)   */
+  --intel-charcoal: #151a21;  /* raised obsidian            */
+  --intel-surface: #0e1116;
+  --intel-line: #232a33;
+  --intel-text: #e6ebf0;
+  --intel-muted: #8a94a1;
+  --intel-accent: #5aa9b8;    /* the app's muted cyan accent */
+  --intel-warn: #b89443;
+  --intel-danger: #d06262;
   background: var(--intel-navy);
   color: var(--intel-text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

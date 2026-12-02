@@ -46,10 +46,10 @@ describe("intelligence workbench design contract", () => {
     expect(workbench).toMatch(/import ["']\.\/intelligence\.css["']/);
   });
 
-  it("pins the navy/charcoal palette", () => {
+  it("pins the obsidian/charcoal palette shared with the app theme", () => {
     const css = readFileSync(path.join(here, "intelligence.css"), "utf8");
-    expect(css).toContain("#0b1220"); // dark navy
-    expect(css).toContain("#1a2332"); // charcoal
+    expect(css).toContain("#0a0d11"); // obsidian
+    expect(css).toContain("#151a21"); // raised obsidian
     expect(css).toContain("--intel-navy");
     expect(css).toContain("--intel-charcoal");
   });
