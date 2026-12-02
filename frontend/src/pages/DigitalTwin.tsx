@@ -49,7 +49,7 @@ export default function DigitalTwin() {
             <span style={{ width: 6, height: 6, borderRadius: 99, background: "var(--violet)" }} /> OUTPUT · CRYPTOGRAPHIC DIGITAL TWIN · REPLICA
           </div>
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: "8px 0 6px", letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "var(--on-accent)" }}><IconComponent size={18} /></span>
+            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "#fff" }}><IconComponent size={18} /></span>
             Cryptographic Digital Twin
           </h1>
           <p style={{ margin: 0, fontSize: 13.5, color: "var(--dim)", lineHeight: 1.5, maxWidth: 640 }}>
@@ -70,7 +70,7 @@ export default function DigitalTwin() {
       </div>
 
       <div style={{ display: "flex", gap: 10, alignItems: "center", padding: "10px 14px", background: "color-mix(in srgb, var(--violet) 8%, transparent)", border: "1px solid var(--violet)", borderRadius: "var(--r)", marginBottom: 14 }}>
-        <span style={{ width: 28, height: 28, borderRadius: 8, display: "grid", placeItems: "center", background: "var(--violet)", color: "var(--on-accent)" }}><IconTarget size={14} /></span>
+        <span style={{ width: 28, height: 28, borderRadius: 8, display: "grid", placeItems: "center", background: "var(--violet)", color: "#fff" }}><IconTarget size={14} /></span>
         <div><div style={{ fontSize: 12, fontWeight: 800, color: "var(--violet)" }}>REPLICA VIEW — SCENARIOS PROJECT, NEVER ACT</div><div style={{ fontSize: 11, color: "var(--dim)" }}><span title={"Every scenario runs deterministically over a read-only snapshot. Nothing is re-keyed, deployed or written. Gaps are honest unknowns."}>{"Every scenario runs deterministically over a read-only snapshot."}</span></div></div>
         <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--faint)" }}>{scenarios.data?.scenario_count ?? 0} scenario types</span>
       </div>
@@ -120,7 +120,7 @@ export default function DigitalTwin() {
           <div style={{ padding: 14 }}>
             <div style={{ display: "flex", gap: 8 }}>
               <input placeholder="asset id, e.g. hsm-core-01" value={timelineAsset} onChange={(e) => setTimelineAsset(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void loadTimeline(); }} style={{ flex: 1, padding: "7px 10px", borderRadius: "var(--r)", border: "1px solid var(--line)", background: "var(--bg)", color: "var(--text)", fontFamily: "var(--mono)", fontSize: 12 }} />
-              <button onClick={() => void loadTimeline()} style={{ padding: "7px 14px", borderRadius: "var(--r)", background: "var(--violet)", color: "var(--on-accent)", border: "1px solid var(--violet)", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>Load journal</button>
+              <button onClick={() => void loadTimeline()} style={{ padding: "7px 14px", borderRadius: "var(--r)", background: "var(--violet)", color: "#fff", border: "1px solid var(--violet)", fontWeight: 700, fontSize: 12, cursor: "pointer" }}>Load journal</button>
             </div>
             {timeline?.error && <p style={{ fontSize: 12, color: "var(--red)", background: "color-mix(in srgb, var(--red) 8%, transparent)", border: "1px solid var(--red)", borderRadius: "var(--r)", padding: "8px 10px", marginTop: 10 }}>{timeline.error}</p>}
             {timeline?.data && (
@@ -172,7 +172,7 @@ export default function DigitalTwin() {
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {Object.keys(active.inputs).map((k) => <label key={k} style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 11, color: "var(--faint)" }}>{k}<input value={params[k] ?? ""} placeholder={INPUT_DEFAULTS[k] ?? ""} onChange={(e) => setParams({ ...params, [k]: e.target.value })} style={{ width: 170, padding: "6px 8px", borderRadius: "var(--r)", border: "1px solid var(--line)", background: "var(--bg)", color: "var(--text)", fontFamily: "var(--mono)", fontSize: 12 }} /></label>)}
             </div>
-            <div style={{ marginTop: 12 }}><button onClick={() => void simulate()} disabled={busy} style={{ padding: "7px 14px", borderRadius: "var(--r)", background: "var(--violet)", color: "var(--on-accent)", border: "1px solid var(--violet)", fontWeight: 700, fontSize: 12, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>{busy ? "Running scenario…" : "Run against the twin"}</button></div>
+            <div style={{ marginTop: 12 }}><button onClick={() => void simulate()} disabled={busy} style={{ padding: "7px 14px", borderRadius: "var(--r)", background: "var(--violet)", color: "#fff", border: "1px solid var(--violet)", fontWeight: 700, fontSize: 12, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>{busy ? "Running scenario…" : "Run against the twin"}</button></div>
           </div>
         )}
       </Panel>

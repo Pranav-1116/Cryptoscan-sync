@@ -125,7 +125,7 @@ function BankingRegulatoryPage() {
             <span style={{ width: 6, height: 6, borderRadius: 99, background: "var(--cyan)" }} /> REGULATION · BANKING & SWIFT · HNDL · CSCF
           </div>
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: "8px 0 6px", letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--cyan)", color: "var(--on-accent)" }}><IconSecurity size={18} /></span>
+            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--cyan)", color: "#fff" }}><IconSecurity size={18} /></span>
             Banking & Regulatory Cryptography
           </h1>
           <p style={{ margin: 0, fontSize: 13.5, color: "var(--dim)", lineHeight: 1.5, maxWidth: 640 }}>
@@ -225,7 +225,7 @@ function BankingRegulatoryPage() {
 
         <Panel title="ISO 20022 Signature Metadata" sub="Inspect BAH / xmldsig metadata only — validity, trust & PQC not established" style={{ padding: "14px 16px" }}>
           <textarea value={isoInput} onChange={(e) => setIsoInput(e.target.value)} style={{ width: "100%", height: 150, background: "var(--bg-2)", border: "1px solid var(--line)", borderRadius: "var(--r)", padding: 10, color: "var(--text)", fontFamily: "var(--mono)", fontSize: 11, boxSizing: "border-box", resize: "vertical", marginBottom: 10 }} />
-          <button onClick={runIsoParse} disabled={isoLoading} style={{ width: "100%", padding: "9px 12px", borderRadius: "var(--r)", background: "var(--cyan)", color: "var(--on-accent)", border: "1px solid var(--cyan)", fontWeight: 700, fontSize: 12, cursor: isoLoading ? "not-allowed" : "pointer", opacity: isoLoading ? 0.6 : 1 }}>{isoLoading ? "Analyzing XML Signature…" : "Inspect & Verify Signature"}</button>
+          <button onClick={runIsoParse} disabled={isoLoading} style={{ width: "100%", padding: "9px 12px", borderRadius: "var(--r)", background: "var(--cyan)", color: "#fff", border: "1px solid var(--cyan)", fontWeight: 700, fontSize: 12, cursor: isoLoading ? "not-allowed" : "pointer", opacity: isoLoading ? 0.6 : 1 }}>{isoLoading ? "Analyzing XML Signature…" : "Inspect & Verify Signature"}</button>
           {isoResult && (
             <div style={{ marginTop: 12, padding: 12, background: "var(--bg-2)", border: "1px solid var(--line)", borderRadius: "var(--r)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>

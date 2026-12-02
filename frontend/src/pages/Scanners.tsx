@@ -671,7 +671,7 @@ export default function Scanners() {
           )}
 
           {errorMsg && (
-            <p role="alert" style={{ fontSize: "13.5px", color: "var(--red)", margin: "0 0 20px" }}>
+            <p role="alert" style={{ fontSize: "13.5px", color: "var(--danger, #e5484d)", margin: "0 0 20px" }}>
               {errorMsg}
             </p>
           )}

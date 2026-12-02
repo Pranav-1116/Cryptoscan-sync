@@ -665,7 +665,7 @@ export default function WhatIfWorkspace({ embedded = false }: { embedded?: boole
             INTELLIGENCE · SIMULATION · ASKS A COPY, NEVER THE ESTATE
           </div>
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: "8px 0 6px", letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "var(--on-accent)" }}>
+            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "#fff" }}>
               <IconTarget size={18} />
             </span>
             Simulation workspace
@@ -709,7 +709,7 @@ export default function WhatIfWorkspace({ embedded = false }: { embedded?: boole
         background: "color-mix(in srgb, var(--violet) 8%, transparent)", border: "1px solid var(--violet)",
         borderRadius: "var(--r)", marginBottom: 14,
       }}>
-        <span style={{ width: 28, height: 28, borderRadius: 8, display: "grid", placeItems: "center", background: "var(--violet)", color: "var(--on-accent)" }}>
+        <span style={{ width: 28, height: 28, borderRadius: 8, display: "grid", placeItems: "center", background: "var(--violet)", color: "#fff" }}>
           <IconSecurity size={14} />
         </span>
         <div>
@@ -1120,7 +1120,7 @@ export default function WhatIfWorkspace({ embedded = false }: { embedded?: boole
               style={{
                 padding: "8px 14px", borderRadius: "var(--r)", fontWeight: 700, fontSize: 12,
                 cursor: busy !== null || !canRun ? "not-allowed" : "pointer",
-                background: "var(--violet)", border: "1px solid var(--violet)", color: "var(--on-accent)",
+                background: "var(--violet)", border: "1px solid var(--violet)", color: "#fff",
                 opacity: busy !== null || !canRun ? 0.55 : 1,
               }}
             >

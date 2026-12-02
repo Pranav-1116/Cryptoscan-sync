@@ -190,7 +190,7 @@ export function OpsHeader({ crumb, title, sub, icon, right }: {
       <div style={{ flex: "1 1 460px", minWidth: 280 }}>
         <div style={kicker}>{crumb}</div>
         <h1 style={{ fontSize: 26, fontWeight: 800, margin: "6px 0 4px", letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--cyan)", color: "var(--on-accent)" }}>{icon}</span>
+          <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--cyan)", color: "#fff" }}>{icon}</span>
           {title}
         </h1>
         <div style={{ fontSize: 13, color: "var(--dim)", lineHeight: 1.5, maxWidth: 720 }}>{sub}</div>

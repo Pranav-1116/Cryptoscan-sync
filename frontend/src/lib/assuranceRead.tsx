@@ -60,8 +60,8 @@ export const idInputStyle = {
   width: "100%",
   padding: 8,
   color: "inherit",
-  background: "var(--panel-2)",
-  border: "1px solid var(--line-strong)",
+  background: "var(--surface-2, #171f2c)",
+  border: "1px solid #526074",
   borderRadius: 4,
 };
 

@@ -34,7 +34,7 @@ export default function Reports() {
             <span style={{ width: 6, height: 6, borderRadius: 99, background: "var(--cyan)" }} /> OUTPUT · FRAMEWORK REPORTS · HMAC-SIGNED
           </div>
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: "8px 0 6px", letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--cyan)", color: "var(--on-accent)" }}><IconComponent size={18} /></span>
+            <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--cyan)", color: "#fff" }}><IconComponent size={18} /></span>
             Reports
           </h1>
           <p style={{ margin: 0, fontSize: 13.5, color: "var(--dim)", lineHeight: 1.5, maxWidth: 640 }}>
@@ -115,7 +115,7 @@ export default function Reports() {
           <select value={freq} onChange={(e) => setFreq(e.target.value as "monthly" | "quarterly")} style={{ background: "var(--bg)", border: "1px solid var(--line-strong)", borderRadius: "var(--r)", color: "var(--text)", fontSize: 12, padding: "8px 10px" }}><option value="quarterly">quarterly</option><option value="monthly">monthly</option></select>
           <input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="scan target (optional)" style={{ flex: 1, minWidth: 160, background: "var(--bg)", border: "1px solid var(--line-strong)", borderRadius: "var(--r)", color: "var(--text)", fontFamily: "var(--mono)", fontSize: 12, padding: "8px 10px" }} />
           <RequireRole anyOf={[...SCHEDULE_WRITE_ROLES]}>
-            <button onClick={() => void create()} disabled={busy} style={{ padding: "8px 14px", borderRadius: "var(--r)", background: "var(--cyan)", color: "var(--on-accent)", border: "1px solid var(--cyan)", fontWeight: 700, fontSize: 12, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>{busy ? "Scheduling…" : "Create schedule"}</button>
+            <button onClick={() => void create()} disabled={busy} style={{ padding: "8px 14px", borderRadius: "var(--r)", background: "var(--cyan)", color: "#fff", border: "1px solid var(--cyan)", fontWeight: 700, fontSize: 12, cursor: busy ? "not-allowed" : "pointer", opacity: busy ? 0.6 : 1 }}>{busy ? "Scheduling…" : "Create schedule"}</button>
           </RequireRole>
         </div>
         {msg && <div style={{ marginTop: 10, padding: "8px 10px", borderRadius: "var(--r)", background: msg.ok ? "color-mix(in srgb, var(--green) 10%, transparent)" : "color-mix(in srgb, var(--red) 10%, transparent)", border: `1px solid ${msg.ok ? "var(--green)" : "var(--red)"}`, fontSize: 12 }}><Badge tone={msg.ok ? "green" : "red"}>{msg.ok ? "OK" : "ERR"}</Badge> {msg.text}</div>}
@@ -145,7 +145,7 @@ export default function Reports() {
         </div>
         <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
           <button disabled={exitBusy} onClick={() => void runExit("json")} style={{ fontSize: 12, padding: "6px 12px", borderRadius: "var(--r)", background: "var(--panel-2)", border: "1px solid var(--line)", cursor: exitBusy ? "not-allowed" : "pointer" }}>{exitBusy ? "Generating…" : "Generate (hash only)"}</button>
-          <button disabled={exitBusy} onClick={() => void runExit("md")} style={{ fontSize: 12, padding: "6px 12px", borderRadius: "var(--r)", background: "var(--cyan)", color: "var(--on-accent)", border: "1px solid var(--cyan)", fontWeight: 700, cursor: exitBusy ? "not-allowed" : "pointer" }}>{exitBusy ? "Generating…" : "Download markdown report"}</button>
+          <button disabled={exitBusy} onClick={() => void runExit("md")} style={{ fontSize: 12, padding: "6px 12px", borderRadius: "var(--r)", background: "var(--cyan)", color: "#fff", border: "1px solid var(--cyan)", fontWeight: 700, cursor: exitBusy ? "not-allowed" : "pointer" }}>{exitBusy ? "Generating…" : "Download markdown report"}</button>
           <button disabled={exitBusy} onClick={() => void runArchive()} style={{ fontSize: 12, padding: "6px 12px", borderRadius: "var(--r)", background: "var(--panel-2)", border: "1px solid var(--line)", cursor: exitBusy ? "not-allowed" : "pointer" }}>{exitBusy ? "Bundling…" : "Download engagement archive (ZIP)"}</button>
           {exitHash && <Badge tone="green">SHA-256 {exitHash.slice(0, 16)}…</Badge>}
         </div>

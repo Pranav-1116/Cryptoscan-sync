@@ -123,7 +123,7 @@ export default function IntelligenceWorkbench() {
 
       {(report || claims.data || coverage.data) && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12, margin: "12px 0" }}>
-          <section aria-label="Findings by class" style={{ border: "1px solid var(--rule)", borderRadius: 8, padding: 12, background: "var(--panel-2)" }}>
+          <section aria-label="Findings by class" style={{ border: "1px solid var(--rule)", borderRadius: 8, padding: 12, background: "#1a2332" }}>
             <div style={{ fontSize: 10, letterSpacing: ".08em", color: "var(--faint)", marginBottom: 8 }}>
               FINDINGS BY CLASS
             </div>
@@ -149,7 +149,7 @@ export default function IntelligenceWorkbench() {
             )}
           </section>
 
-          <section aria-label="Detector firing" style={{ border: "1px solid var(--rule)", borderRadius: 8, padding: 12, background: "var(--panel-2)" }}>
+          <section aria-label="Detector firing" style={{ border: "1px solid var(--rule)", borderRadius: 8, padding: 12, background: "#1a2332" }}>
             <div style={{ fontSize: 10, letterSpacing: ".08em", color: "var(--faint)", marginBottom: 8 }}>
               DETECTOR FIRING
             </div>
@@ -177,7 +177,7 @@ export default function IntelligenceWorkbench() {
             )}
           </section>
 
-          <section aria-label="PQC readiness spread" style={{ border: "1px solid var(--rule)", borderRadius: 8, padding: 12, background: "var(--panel-2)" }}>
+          <section aria-label="PQC readiness spread" style={{ border: "1px solid var(--rule)", borderRadius: 8, padding: 12, background: "#1a2332" }}>
             <div style={{ fontSize: 10, letterSpacing: ".08em", color: "var(--faint)", marginBottom: 8 }}>
               PQC CLAIMS BY READINESS
             </div>
@@ -204,7 +204,7 @@ export default function IntelligenceWorkbench() {
             )}
           </section>
 
-          <section aria-label="Collection coverage meter" style={{ border: "1px solid var(--rule)", borderRadius: 8, padding: 12, background: "var(--panel-2)" }}>
+          <section aria-label="Collection coverage meter" style={{ border: "1px solid var(--rule)", borderRadius: 8, padding: 12, background: "#1a2332" }}>
             <div style={{ fontSize: 10, letterSpacing: ".08em", color: "var(--faint)", marginBottom: 8 }}>
               COLLECTION COVERAGE
             </div>

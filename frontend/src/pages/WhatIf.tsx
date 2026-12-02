@@ -168,7 +168,7 @@ export default function WhatIf() {
           <span style={{ width: 6, height: 6, borderRadius: 99, background: "var(--violet)" }} /> MIGRATION WHAT-IF · GO / NO-GO ON ONE SCREEN
         </div>
         <h1 style={{ fontSize: 26, fontWeight: 800, margin: "8px 0 6px", letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "var(--on-accent)" }}><IconTarget size={18} /></span>
+          <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "#fff" }}><IconTarget size={18} /></span>
           What-If Migration Simulator
         </h1>
         <p style={{ margin: 0, fontSize: 13.5, color: "var(--dim)", lineHeight: 1.5, maxWidth: 760 }}>

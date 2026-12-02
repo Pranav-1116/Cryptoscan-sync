@@ -18,7 +18,7 @@ import { useRealtime } from "../lib/realtime";
 interface Section { items: Record<string, unknown>[]; has_more: boolean; next_offset: number | null }
 interface Inbox { estate_id: string | null; as_of: string; sections: Record<string, Section>; uncertainty: string }
 const names: Record<string, string> = { tasks: "Findings & accountable owners", jobs: "Failed, unsettled & waiting jobs", coverage: "Coverage & freshness — independent registered denominators", approvals: "Approvals & stale authority", executions: "Execution outcomes & recovery", changes: "Approved conditions & reported work", proofs: "Independent before / after proofs" };
-const inputStyle = { width: "100%", padding: 8, background: "var(--panel-2)", color: "inherit", border: "1px solid var(--line-strong)", borderRadius: 4 };
+const inputStyle = { width: "100%", padding: 8, background: "var(--surface-2, #171f2c)", color: "inherit", border: "1px solid #526074", borderRadius: 4 };
 const COVERAGE_ORDER = ["OBSERVED", "STALE", "BLOCKED", "UNSUPPORTED", "NOT_ATTEMPTED"];
 const COVERAGE_TONE: Record<string, string> = { OBSERVED: "green", STALE: "amber", BLOCKED: "red", UNSUPPORTED: "slate", NOT_ATTEMPTED: "violet" };
 
@@ -170,7 +170,7 @@ function OperatorDecisionsPage() {
   return <div>
     <PageHead crumb="Operations / decisions" title="Operator decisions" sub="Attention → evidence → coverage → accountable owner → independently observed fix. No substitute risk score." />
     <p><Link to="/remediation">Task lifecycle</Link> · Selected estate: {activeTenantId() || "platform / explicitly scoped NULL"}</p>
-    {stream.replayIssue && !replayAcknowledged && <div role="alert" style={{ border: "1px solid var(--amber)", padding: 16 }}>Replay reset / gap: {stream.replayIssue}. Events are not a complete history. {data ? <button onClick={() => setReplayAcknowledged(true)}>Acknowledge fresh SQL reconciliation</button> : "Waiting for a fresh SQL read."}</div>}
+    {stream.replayIssue && !replayAcknowledged && <div role="alert" style={{ border: "1px solid #d39934", padding: 16 }}>Replay reset / gap: {stream.replayIssue}. Events are not a complete history. {data ? <button onClick={() => setReplayAcknowledged(true)}>Acknowledge fresh SQL reconciliation</button> : "Waiting for a fresh SQL read."}</div>}
     {error && <p role="alert">{error}</p>}
     <p role="status" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>{busy ? "Reconciling…" : data ? `SQL observation: ${data.as_of}. Reconciled every 30s while visible; freshness is not collection completeness.` : "No current decision data available."} <button onClick={() => { setProof(null); setEpoch(n => n + 1); }}>Reconcile now</button></p>
 

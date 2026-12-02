@@ -294,7 +294,7 @@ export default function TwinWalkthrough() {
                 placeholder="asset id, name or type"
                 style={{ flex: 1, padding: "7px 10px", borderRadius: "var(--r)", border: "1px solid var(--line)", background: "var(--bg)", color: "var(--text)", fontSize: 12 }}
               />
-              <button onClick={() => void search()} style={{ padding: "7px 12px", borderRadius: "var(--r)", border: "1px solid var(--violet)", background: "var(--violet)", color: "var(--on-accent)", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
+              <button onClick={() => void search()} style={{ padding: "7px 12px", borderRadius: "var(--r)", border: "1px solid var(--violet)", background: "var(--violet)", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
                 Find
               </button>
             </div>
@@ -664,7 +664,7 @@ export default function TwinWalkthrough() {
               aria-hidden
               style={{
                 width: 30, height: 30, borderRadius: 8, display: "grid", placeItems: "center",
-                background: "var(--violet)", color: "var(--on-accent)", fontFamily: "var(--mono)", fontWeight: 800, fontSize: 13,
+                background: "var(--violet)", color: "#fff", fontFamily: "var(--mono)", fontWeight: 800, fontSize: 13,
               }}
             >
               {String(active.n).padStart(2, "0")}
@@ -698,7 +698,7 @@ export default function TwinWalkthrough() {
             <button
               onClick={() => setStep(WALKTHROUGH_STEPS[Math.min(WALKTHROUGH_STEPS.length - 1, active.n)].id)}
               disabled={active.n === WALKTHROUGH_STEPS.length}
-              style={{ padding: "6px 12px", borderRadius: "var(--r)", border: "1px solid var(--violet)", background: "var(--violet)", color: "var(--on-accent)", fontSize: 11.5, fontWeight: 700, cursor: active.n === WALKTHROUGH_STEPS.length ? "not-allowed" : "pointer", opacity: active.n === WALKTHROUGH_STEPS.length ? 0.5 : 1 }}
+              style={{ padding: "6px 12px", borderRadius: "var(--r)", border: "1px solid var(--violet)", background: "var(--violet)", color: "#fff", fontSize: 11.5, fontWeight: 700, cursor: active.n === WALKTHROUGH_STEPS.length ? "not-allowed" : "pointer", opacity: active.n === WALKTHROUGH_STEPS.length ? 0.5 : 1 }}
             >
               next step →
             </button>
