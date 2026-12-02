@@ -81,6 +81,40 @@ agent_credentials() {
   export CRYPTOSCAN_USERNAME="${CRYPTOSCAN_USERNAME:-admin}"
 }
 
+# Sign in ONCE with the agents' credentials before starting them. Every agent that still has
+# to enrol signs in with the .env password; with a wrong one, seven agents would spend seven of
+# the eight failures that lock the account for 15 minutes, and one typo in the browser would do
+# the rest. Prints OK, REJECTED <code> <detail>, or UNREACHABLE <why>.
+console_login_check() {
+  docker exec -i -e CRYPTOSCAN_USERNAME -e CRYPTOSCAN_PASSWORD cryptoscan-api python - <<'PY' 2>/dev/null \
+    || echo "UNREACHABLE the cryptoscan-api container is not running"
+import json, os, urllib.error, urllib.request
+req = urllib.request.Request("http://127.0.0.1:8010/api/v1/auth/login",
+    data=json.dumps({"username": os.environ["CRYPTOSCAN_USERNAME"],
+                     "password": os.environ.get("CRYPTOSCAN_PASSWORD", "")}).encode(),
+    headers={"Content-Type": "application/json"}, method="POST")
+try:
+    urllib.request.urlopen(req, timeout=15).read()
+    print("OK")
+except urllib.error.HTTPError as exc:
+    try:
+        detail = json.load(exc).get("detail")
+    except Exception:
+        detail = None
+    print(f"REJECTED {exc.code} {detail or exc.reason}" if exc.code in (400, 401, 403, 423, 429)
+          else f"UNREACHABLE HTTP {exc.code}")
+except Exception as exc:
+    print(f"UNREACHABLE {exc}")
+PY
+}
+
+# run scripts/admin_access.py inside the API container (piped in, so no image rebuild is needed)
+admin_access() {
+  docker inspect -f '{{.State.Running}}' cryptoscan-api 2>/dev/null | grep -q true \
+    || { echo "cryptoscan-api is not running — start it first: $0 console" >&2; return 1; }
+  docker exec -i -e ADMIN_NEW_PASSWORD cryptoscan-api python - "$@" < scripts/admin_access.py
+}
+
 # one line per bank server: is its agent connected, and what did it last report
 agents_check() {
   printf '%-18s %s\n' "BANK SERVER" "AGENT"
@@ -112,6 +146,24 @@ start_agents() {
     echo "  add CRYPTOSCAN_USERNAME=... and CRYPTOSCAN_PASSWORD=... to .env, then: $0 agents" >&2
     return 0
   fi
+  local check
+  check="$(console_login_check | tail -1)"
+  case "$check" in
+    OK) ;;
+    REJECTED\ *)
+      echo "Cryptava agents NOT started: the console refused '$CRYPTOSCAN_USERNAME': ${check#REJECTED }" >&2
+      case "$check" in
+        *[Ll]ocked*|*"Too many"*|*"rate limit"*)
+          echo "  the account is locked — see why:  $0 admin status" >&2
+          echo "  unlock it now:                    $0 admin unlock" >&2 ;;
+        *)
+          echo "  CRYPTOSCAN_PASSWORD in .env is not the console password. Either fix it, or set a" >&2
+          echo "  new console password (and write it to .env):  $0 admin set-password" >&2 ;;
+      esac
+      echo "  (checked with ONE sign-in, so this did not spend the agents' seven attempts)" >&2
+      return 0 ;;
+    *) echo "console login check skipped (${check#UNREACHABLE }); the agents retry until it is up" >&2 ;;
+  esac
   "${COMPOSE[@]}" --profile agents up -d $services
   echo "Cryptava agents started on:$(echo "$services" | sed 's/cryptava-//g')"
   if [ "$mode" = "wait" ] || [ "$mode" = "ask" ]; then
@@ -212,6 +264,43 @@ case "${1:-up}" in
     echo "sandbox estate removed; main stack untouched"
     ;;
   status) "${COMPOSE[@]}" ps ;;
+  admin)
+    # Console sign-in trouble ("Account temporarily locked"):
+    #   admin status [user]         why the account cannot sign in: lock, failures, recent attempts
+    #   admin unlock [user]         clear the lockout now instead of waiting 15 minutes
+    #   admin set-password [user]   choose a new console password (also unlocks); offers to
+    #                               write it to .env as CRYPTOSCAN_PASSWORD for the agents
+    # Every action is written to the audit log as operator-cli.
+    sub="${2:-status}" user="${3:-${ADMIN_USERNAME:-admin}}"
+    case "$sub" in
+      status|unlock) admin_access "$sub" "$user" ;;
+      set-password)
+        [ -t 0 ] || { echo "set-password prompts for the password; run it in a terminal" >&2; exit 2; }
+        read -r -s -p "new console password for '$user' (12+ chars, 3 of: lower/upper/digit/symbol): " p1; echo
+        read -r -s -p "again: " p2; echo
+        [ "$p1" = "$p2" ] || { echo "the two entries differ; nothing changed" >&2; exit 2; }
+        ADMIN_NEW_PASSWORD="$p1" admin_access set-password "$user" || exit $?
+        env_user="$(grep -E '^CRYPTOSCAN_USERNAME=' .env 2>/dev/null | tail -1 | cut -d= -f2-)"
+        if [ "${env_user:-admin}" = "$user" ]; then
+          case "$p1" in
+            *[\$\'\"\#\ ]*)
+              echo "note: the password has \$, quotes, # or spaces, which .env does not keep literally —"
+              echo "      set CRYPTOSCAN_PASSWORD in .env yourself before running: $0 agents" ;;
+            *)
+              read -r -p "write it to .env as CRYPTOSCAN_PASSWORD so the agents can enrol? [Y/n] " yn
+              if [ "${yn:-Y}" != "n" ] && [ "${yn:-Y}" != "N" ]; then
+                touch .env
+                { grep -v '^CRYPTOSCAN_PASSWORD=' .env || true; echo "CRYPTOSCAN_PASSWORD=$p1"; } > .env.tmp
+                chmod 600 .env.tmp && mv .env.tmp .env
+                grep -q '^CRYPTOSCAN_USERNAME=' .env || echo "CRYPTOSCAN_USERNAME=$user" >> .env
+                echo ".env updated. Start the agents with: $0 agents"
+              fi ;;
+          esac
+        fi
+        unset p1 p2 ;;
+      *) echo "usage: $0 admin [status | unlock | set-password] [username]" >&2; exit 2 ;;
+    esac
+    ;;
   agent)
     # Continuous bank-agent mode: the collector re-observes the estate every
     # COLLECT_INTERVAL_SECONDS (default 300). Needs the console credentials in
@@ -369,5 +458,5 @@ legacy-branch.bank.sandbox     hsm-sim.bank.sandbox:8443  core-banking-db.bank.s
 payments-bastion.bank.sandbox
 EOF
     ;;
-  *) echo "usage: $0 [up|seed|reset|migrate|db-rebuild|estate|console|targets|collect|agent|agents|down|status]" >&2; exit 2 ;;
+  *) echo "usage: $0 [up|seed|reset|migrate|db-rebuild|estate|console|targets|collect|agent|agents|down|status|admin]" >&2; exit 2 ;;
 esac

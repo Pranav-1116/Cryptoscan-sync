@@ -44,6 +44,7 @@ PY
           echo "cryptava: the console refused the login for '${CRYPTAVA_LOGIN_USER}': ${OUT#REJECTED }" >&2
           echo "cryptava: not retrying (each bad attempt counts toward the account lockout)." >&2
           echo "cryptava: fix CRYPTOSCAN_USERNAME / CRYPTOSCAN_PASSWORD in .env, then: bash sandbox/run_sandbox.sh agents" >&2
+          echo "cryptava: locked out? bash sandbox/run_sandbox.sh admin status | admin unlock | admin set-password" >&2
           # idle instead of exiting: an exit would make Docker restart the container and try again
           while :; do sleep 3600; done ;;
       esac
