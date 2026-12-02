@@ -1265,6 +1265,19 @@ html[dir="rtl"] .lang-switch button { font-family: var(--sans); }
   --sans: "Inter", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --r: 6px;
+  /* Aliases some pages use. They were never defined, so 'muted' text rendered
+     at full white, var(--rule) borders vanished and --ok/--warn/--bad fell back
+     to the browser's green/darkorange/crimson. They reference the tokens above,
+     so they follow the light theme too. */
+  --muted: var(--dim);
+  --rule: var(--line);
+  --ink: var(--text);
+  --fg: var(--text);
+  --surface-2: var(--panel-2);
+  --ok: var(--green);
+  --warn: var(--amber);
+  --bad: var(--red);
+  --danger: var(--red);
 }
 
 :root[data-theme="light"] {
