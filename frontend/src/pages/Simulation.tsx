@@ -72,7 +72,7 @@ const inputStyle: React.CSSProperties = {
 };
 const labelStyle: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 4, fontSize: 11, color: "var(--faint)" };
 const cardStyle: React.CSSProperties = {
-  padding: "12px 14px", background: "var(--panel-2)", border: "1px solid var(--line)", borderRadius: "var(--r)",
+  padding: "12px 14px", background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "var(--r)", color: "var(--text)",
 };
 const kicker: React.CSSProperties = { fontSize: 9.5, letterSpacing: ".08em", color: "var(--faint)", fontFamily: "var(--mono)" };
 const chip = (active: boolean): React.CSSProperties => ({
@@ -414,11 +414,12 @@ function SystemsSection({ systems, simulating, selected, onSelect }: {
             <button key={s.id} type="button" aria-label={`System ${s.name}`} aria-pressed={selected === s.name}
               onClick={() => onSelect(s.name)}
               style={{
-                ...cardStyle, textAlign: "left", cursor: "pointer",
-                borderColor: selected === s.name ? "var(--violet)" : simulating && s.in_change ? "color-mix(in srgb, var(--red) 55%, var(--line))" : "var(--line)",
+                ...cardStyle, textAlign: "left", cursor: "pointer", color: "var(--text)",
+                borderColor: selected === s.name ? "var(--accent)" : simulating && s.in_change ? "color-mix(in srgb, var(--red) 55%, var(--line))" : "var(--line)",
+                background: selected === s.name ? "color-mix(in srgb, var(--accent) 8%, var(--panel))" : "var(--panel)",
               }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 6, alignItems: "center" }}>
-                <b style={{ fontSize: 13.5 }}>{s.name}</b>
+                <b style={{ fontSize: 13.5, color: "var(--text)" }}>{s.name}</b>
                 <span style={{ display: "flex", gap: 4 }}>
                   {s.criticality && <Badge tone={criticalityTone(s.criticality)}>{s.criticality}</Badge>}
                   {simulating && (s.in_change
@@ -435,7 +436,7 @@ function SystemsSection({ systems, simulating, selected, onSelect }: {
                   return (
                     <div key={bom} style={{ textAlign: "center" }} title={`${BOM_NAME[bom]}: ${c.components} component(s)${simulating ? `, ${c.affected} affected` : ""}`}>
                       <div style={{ fontSize: 9, color: "var(--faint)" }}>{BOM_NAME[bom].replace(" BOM", "")}</div>
-                      <div style={{ fontSize: 13, fontWeight: 700 }}>{c.components}</div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>{c.components}</div>
                       {simulating && <div style={{ fontSize: 10, color: c.affected ? "var(--red)" : "var(--faint)" }}>{c.affected}</div>}
                     </div>
                   );

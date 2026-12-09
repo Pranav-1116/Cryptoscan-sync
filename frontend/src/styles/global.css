@@ -101,7 +101,7 @@ body {
 }
 a { color: var(--cyan); text-decoration: none; }
 a:hover { color: color-mix(in srgb, var(--accent) 80%, var(--text)); text-decoration: underline; }
-button { font-family: inherit; }
+button { font-family: inherit; color: var(--text); }
 ::selection { background: rgba(74, 158, 255, 0.3); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: var(--r); }
@@ -1302,7 +1302,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
 .sidebar .nav-label {
   margin-top: 22px;
   color: var(--dim);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: .16em;
   font-family: var(--mono);
 }
@@ -1320,7 +1320,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   cursor: pointer;
   color: var(--dim);
-  font-size: 10.5px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -1340,7 +1340,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   align-items: center;
   gap: 11px;
   width: 100%;
-  padding: 9px 12px;
+  padding: 10px 14px;
   border: 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 0;
@@ -1348,16 +1348,16 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   cursor: pointer;
   color: var(--dim);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   text-align: start;
   transition: all .15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 :root[data-theme="light"] .sidebar button.nav-group { border-bottom-color: rgba(26, 27, 22, 0.07); }
-.sidebar button.nav-group:hover { color: var(--text); background: rgba(157,146,216,.08); }
+.sidebar button.nav-group:hover { color: var(--text); background: rgba(142, 40, 50, 0.06); }
 .sidebar button.nav-group.active {
-  color: #ffffff;
-  background: linear-gradient(90deg, rgba(139,118,246,.38) 0%, rgba(139,118,246,.16) 100%);
+  color: var(--on-accent);
+  background: var(--accent);
   box-shadow: inset 3px 0 0 var(--accent);
   border-radius: 7px;
   border-bottom-color: transparent;
@@ -1375,7 +1375,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   padding: 1px 7px;
   line-height: 1.5;
 }
-.sidebar button.nav-group[aria-expanded="true"] .nav-count { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: rgba(157, 146, 216, 0.1); }
+.sidebar button.nav-group[aria-expanded="true"] .nav-count { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: rgba(142, 40, 50, 0.08); }
 .sidebar .nav-caret { color: var(--faint); flex: 0 0 auto; transition: transform .18s cubic-bezier(0.16, 1, 0.3, 1); transform: rotate(-90deg); }
 .sidebar button.nav-group[aria-expanded="true"] .nav-caret { transform: none; }
 /* the pages inside a group: indented under it with a hairline */
@@ -1388,7 +1388,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   border-inline-start: 1.5px solid var(--line);
   margin-inline-start: 22px;
 }
-.sidebar .nav-sub a.nav { padding: 6px 10px; font-size: 12.5px; gap: 9px; border-bottom: 0; border-radius: 6px; }
+.sidebar .nav-sub a.nav { padding: 7px 12px; font-size: 13.5px; gap: 9px; border-bottom: 0; border-radius: 6px; }
 .shell.collapsed .sidebar .nav-sub { display: none; }
 .shell.collapsed .sidebar button.nav-group { justify-content: center; padding-inline: 8px; }
 .shell.collapsed .sidebar button.nav-group .nav-count,
@@ -1403,9 +1403,9 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 0;
   color: var(--dim);
-  padding: 9px 12px;
+  padding: 10px 14px;
   gap: 11px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   text-decoration: none;
   transition: all .15s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1413,7 +1413,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
 :root[data-theme="light"] .sidebar a.nav { border-bottom-color: rgba(26, 27, 22, 0.07); }
 .sidebar a.nav:hover { color: var(--text); background: rgba(142, 40, 50, 0.06); }
 .sidebar a.nav.active {
-  color: #ffffff;
+  color: var(--on-accent);
   background: var(--accent);
   box-shadow: inset 3px 0 0 var(--accent);
   border-radius: 7px;
@@ -1423,7 +1423,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
 }
 :root[data-theme="light"] .sidebar a.nav.active { background: var(--accent); color: var(--on-accent); }
 .sidebar a.nav.active .nav-icon,
-.sidebar button.nav-group.active .nav-icon { color: #ffffff; }
+.sidebar button.nav-group.active .nav-icon { color: var(--on-accent); }
 :root[data-theme="light"] .sidebar a.nav.active .nav-icon { color: var(--on-accent); }
 .sidebar .nav-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--faint); }
 
