@@ -469,9 +469,9 @@ function LayoutInner({ route: propRoute, children }: { route?: string; children:
               <Link
                 to="/scanners"
                 className="btn primary start-scan-btn"
-                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", width: "100%", padding: "9px 12px", textDecoration: "none", borderRadius: "8px", fontSize: "12.5px", fontWeight: 600, letterSpacing: "0.02em" }}
+                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", width: "100%", padding: "10px 14px", textDecoration: "none", borderRadius: "8px", fontSize: "14px", fontWeight: 600, letterSpacing: "0.02em" }}
               >
-                <Scan size={16} weight="bold" /> Start Scan
+                <Scan size={18} weight="bold" /> Start Scan
               </Link>
             </div>
           </RequireRole>

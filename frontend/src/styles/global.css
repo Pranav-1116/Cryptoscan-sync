@@ -89,10 +89,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  /* 13.5/1.45 rather than 14.5/1.55: a console is read in columns and rows,
-     not in paragraphs, and the looser setting cost roughly two rows a screen. */
-  font-size: 13.5px;
-  line-height: 1.45;
+  /* Sized for crisp readability across enterprise consoles and high-DPI displays */
+  font-size: 14.5px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   /* Digits line up everywhere by default — counts, sizes, key lengths, dates.
      Proportional figures make two numbers in a column impossible to compare
@@ -201,14 +200,14 @@ button { font-family: inherit; color: var(--text); }
   text-align: left;
   cursor: pointer;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
   transition: border-color .15s ease, background-color .15s ease;
 }
 .scope-sel:hover { border-color: var(--line-strong); background: var(--panel-2); }
 .scope-sel:focus-visible { border-color: var(--accent); }
-.scope-sel.env { font-size: 11.5px; color: var(--dim); letter-spacing: 0.04em; }
+.scope-sel.env { font-size: 12px; color: var(--dim); letter-spacing: 0.04em; }
 .scope-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
 
 /* Production is the one place the sidebar is allowed to carry colour: an
@@ -226,8 +225,8 @@ button { font-family: inherit; color: var(--text); }
   align-items: center;
   gap: 8px;
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.24em;
+  font-size: 11.5px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--faint);
   font-weight: 600;
@@ -262,8 +261,8 @@ button { font-family: inherit; color: var(--text); }
   position: relative;
 }
 :root[data-theme="light"] .panel, :root[data-theme="light"] .card { box-shadow: 0 1px 2px rgba(26, 27, 22, 0.08); }
-.panel h3, .card h3 { margin: 0 0 3px; font-size: 14px; letter-spacing: -0.01em; font-weight: 600; color: var(--text); }
-.panel .sub, .card .sub { color: var(--dim); font-size: 12px; margin: 0 0 12px; }
+.panel h3, .card h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -0.01em; font-weight: 600; color: var(--text); }
+.panel .sub, .card .sub { color: var(--dim); font-size: 13px; margin: 0 0 12px; }
 .grid { display: grid; gap: 12px; }
 .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
@@ -288,7 +287,7 @@ button { font-family: inherit; color: var(--text); }
 .stat .label {
   display: inline-flex; align-items: center; gap: 6px;
   align-self: flex-start;
-  font-family: var(--sans); font-size: 11px; letter-spacing: 0.06em;
+  font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--accent); font-weight: 700;
   background: rgba(157, 146, 216, 0.12);
   border-radius: 5px;
@@ -298,23 +297,23 @@ button { font-family: inherit; color: var(--text); }
 :root[data-theme="light"] .stat .label { background: rgba(92, 112, 0, 0.1); }
 .stat .value {
   font-family: var(--display); font-variant-numeric: tabular-nums;
-  font-size: 32px; font-weight: 700; margin: 2px 0 4px; letter-spacing: -0.02em;
+  font-size: 34px; font-weight: 700; margin: 2px 0 4px; letter-spacing: -0.02em;
   color: var(--text); line-height: 1.1;
 }
-.stat .delta { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; font-family: var(--sans); }
+.stat .delta { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; font-family: var(--sans); }
 .kpi {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 11px 16px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--panel); font-size: 13px;
+  background: var(--panel); font-size: 13.5px;
 }
-.kpi .k { color: var(--faint); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
-.kpi .v { font-family: var(--mono); font-weight: 700; font-size: 15px; color: var(--text); font-variant-numeric: tabular-nums; }
+.kpi .k { color: var(--faint); font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+.kpi .v { font-family: var(--mono); font-weight: 700; font-size: 16px; color: var(--text); font-variant-numeric: tabular-nums; }
 
 /* ── badges / pills ───────────────────────────────────────────────── */
 .badge {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
-  padding: 2px 9px; border-radius: var(--r);
+  font-family: var(--sans); font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em;
+  padding: 3px 9px; border-radius: var(--r);
   border: 1px solid var(--line); color: var(--dim);
   background: var(--panel-2); white-space: nowrap;
 }
@@ -345,7 +344,7 @@ button { font-family: inherit; color: var(--text); }
 
 /* ── buttons ──────────────────────────────────────────────────────── */
 .btn {
-  font-family: var(--sans); font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em;
+  font-family: var(--sans); font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em;
   padding: 8px 16px; border-radius: var(--r); cursor: pointer;
   border: 1px solid var(--line-strong); background: var(--panel-2);
   color: var(--text); transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -362,12 +361,12 @@ button { font-family: inherit; color: var(--text); }
   font-weight: 600;
 }
 .btn.primary:hover:not(:disabled) { filter: brightness(1.12); }
-.btn.sm { padding: 5px 12px; font-size: 11.5px; border-radius: var(--r); }
+.btn.sm { padding: 5px 12px; font-size: 12px; border-radius: var(--r); }
 
 /* Form controls — enterprise admin surfaces (identity & access) */
 .inp {
   width: 100%; box-sizing: border-box;
-  font-family: var(--sans); font-size: 12.5px; color: var(--text);
+  font-family: var(--sans); font-size: 13.5px; color: var(--text);
   padding: 8px 12px; border-radius: var(--r);
   border: 1px solid var(--line); background: var(--bg-2);
   transition: border-color 0.15s ease, background 0.15s ease;
@@ -382,11 +381,11 @@ select.inp option { background: var(--panel); color: var(--text); }
    list of things an analyst has to compare. Density is therefore a feature:
    more rows visible means fewer scrolls between a finding and its neighbour. */
 .tbl {
-  width: 100%; border-collapse: collapse; font-size: 12.5px;
+  width: 100%; border-collapse: collapse; font-size: 13.5px;
   font-variant-numeric: tabular-nums;   /* columns of digits must align */
 }
 .tbl th {
-  font-family: var(--sans); font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em;
+  font-family: var(--sans); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--faint); text-align: left;
   padding: var(--row-y) 10px; border-bottom: 1px solid var(--line-strong);
   background: var(--bg-2);
@@ -396,7 +395,7 @@ select.inp option { background: var(--panel); color: var(--text); }
 /* Neutral hover: it tracks the pointer, so it must not look like a status. */
 .tbl tbody tr:hover td { background: var(--panel-2); }
 .tbl .num { font-family: var(--mono); text-align: right; }
-.tbl .mono { font-family: var(--mono); font-size: 12px; }
+.tbl .mono { font-family: var(--mono); font-size: 13px; }
 .tbl.clickable tbody tr { cursor: pointer; }
 /* Selection is the one place the accent belongs in a table: a left rule marks
    the row without tinting the cells and washing out the status colours in them. */
@@ -423,12 +422,12 @@ select.inp option { background: var(--panel); color: var(--text); }
   text-align: center;
 }
 .ring .ring-label b { font-size: 28px; display: block; }
-.ring .ring-label span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; color: var(--dim); text-transform: uppercase; }
+.ring .ring-label span { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--dim); text-transform: uppercase; }
 
 /* ── layout (CSS grid: pinned left sidebar + content, robustly two-column) ── */
 .shell {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   min-height: 100vh;
 }
 .sidebar {
@@ -443,18 +442,18 @@ select.inp option { background: var(--panel); color: var(--text); }
 }
 .sidebar .logo { flex-shrink: 0; }
 .sidebar .nav-label {
-  font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+  font-family: var(--sans); font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em;
   color: var(--faint); text-transform: uppercase; margin: 18px 12px 6px;
 }
 .sidebar a.nav {
   display: flex; align-items: center; gap: 10px;
-  color: var(--dim); padding: 7px 12px; border-radius: 7px; font-size: 13px;
+  color: var(--dim); padding: 9px 12px; border-radius: 7px; font-size: 14.5px;
   border-left: 2px solid transparent; white-space: nowrap; position: relative;
 }
 .sidebar a.nav .nav-icon { width: 18px; text-align: center; opacity: 0.85; }
 .sidebar a.nav:hover { color: var(--text); background: var(--panel-2); text-decoration: none; }
 .sidebar a.nav.active {
-  color: var(--text); background: var(--panel-2); box-shadow: inset 2px 0 0 var(--accent);
+  color: var(--on-accent); background: var(--accent); box-shadow: inset 2px 0 0 var(--accent);
   border-left-color: var(--cyan);
   font-weight: 600;
 }
@@ -1278,7 +1277,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   font-family: var(--display);
 }
 .shell {
-  grid-template-columns: 268px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   background: var(--bg);
 }
 .shell.collapsed {
@@ -1302,7 +1301,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
 .sidebar .nav-label {
   margin-top: 22px;
   color: var(--dim);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: .16em;
   font-family: var(--mono);
 }
@@ -1320,7 +1319,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   cursor: pointer;
   color: var(--dim);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -1348,7 +1347,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   cursor: pointer;
   color: var(--dim);
   font: inherit;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   text-align: start;
   transition: all .15s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1366,7 +1365,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
 .sidebar button.nav-group .nav-text { flex: 1; }
 .sidebar .nav-count {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--faint);
   background: var(--panel);
@@ -1388,7 +1387,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   border-inline-start: 1.5px solid var(--line);
   margin-inline-start: 22px;
 }
-.sidebar .nav-sub a.nav { padding: 7px 12px; font-size: 13.5px; gap: 9px; border-bottom: 0; border-radius: 6px; }
+.sidebar .nav-sub a.nav { padding: 8px 12px; font-size: 14px; gap: 9px; border-bottom: 0; border-radius: 6px; }
 .shell.collapsed .sidebar .nav-sub { display: none; }
 .shell.collapsed .sidebar button.nav-group { justify-content: center; padding-inline: 8px; }
 .shell.collapsed .sidebar button.nav-group .nav-count,
@@ -1405,7 +1404,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   color: var(--dim);
   padding: 10px 14px;
   gap: 11px;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 500;
   text-decoration: none;
   transition: all .15s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1727,13 +1726,13 @@ summary:focus-visible,
    ───────────────────────────────────────────────────────────────────── */
 :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]), select, textarea) {
   font-family: var(--sans);
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--text);
   background: var(--bg-2);
   border: 1px solid var(--line);
   border-radius: var(--r);
-  padding: 7px 10px;
-  min-height: 32px;
+  padding: 8px 12px;
+  min-height: 36px;
   box-sizing: border-box;
   transition: border-color .15s ease, background-color .15s ease;
   color-scheme: dark;

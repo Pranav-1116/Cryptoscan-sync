@@ -66,23 +66,86 @@ const TARGETS = [
 ];
 const PAGE_ROWS = 60;
 
+function getSuggestedTargets(fromAlgo: string): { target: string; reason?: string }[] {
+  const norm = fromAlgo.toLowerCase().replace(/[^a-z0-9]/g, "");
+  
+  if (norm.includes("ecdsa") || norm.includes("ed25519") || norm.includes("ed448") || norm.includes("dsa")) {
+    return [
+      { target: "ML-DSA-65", reason: "NIST FIPS 204 primary PQC signature" },
+      { target: "ML-DSA-87", reason: "High-security PQC signature" },
+      { target: "SLH-DSA-SHA2-128s", reason: "Stateless hash signature" },
+      { target: "ECDSA-P384", reason: "CNSA 1.0 curve upgrade" },
+    ];
+  }
+  if (norm.includes("sha256withrsa") || norm.includes("sha384withrsa") || norm.includes("sha512withrsa")) {
+    return [
+      { target: "ML-DSA-65", reason: "NIST FIPS 204 PQC signature" },
+      { target: "SLH-DSA-SHA2-128s", reason: "Stateless hash signature" },
+      { target: "RSA-3072", reason: "Classical near-term key upgrade" },
+    ];
+  }
+  if (norm.includes("3des") || norm.includes("tdes") || norm.includes("des") || norm.includes("rc4") || norm.includes("blowfish") || norm.includes("aes128") || norm === "aes256") {
+    return [
+      { target: "AES-256-GCM", reason: "Authenticated AEAD cipher" },
+      { target: "ChaCha20-Poly1305", reason: "High-performance AEAD cipher" },
+    ];
+  }
+  if (norm.includes("tls") || norm.includes("ecdh") || norm.includes("x25519") || norm.includes("dh") || norm.includes("kem") || norm.includes("kyber")) {
+    return [
+      { target: "X25519MLKEM768", reason: "Hybrid post-quantum key exchange" },
+      { target: "ML-KEM-768", reason: "NIST FIPS 203 primary PQC KEM" },
+      { target: "ML-KEM-1024", reason: "Category 5 post-quantum KEM" },
+      { target: "AES-256-GCM", reason: "Modern AEAD cipher suite" },
+    ];
+  }
+  if (norm.includes("rsa")) {
+    return [
+      { target: "ML-DSA-65", reason: "Post-quantum digital signatures" },
+      { target: "ML-KEM-768", reason: "Post-quantum key encapsulation" },
+      { target: "SLH-DSA-SHA2-128s", reason: "Stateless hash signatures" },
+      { target: "RSA-3072", reason: "Classical near-term key upgrade" },
+    ];
+  }
+  if (norm.includes("sha1") || norm.includes("md5") || norm.includes("sha224") || norm.includes("sha256") || norm.includes("hash")) {
+    return [
+      { target: "SHA-384", reason: "CNSA 2.0 quantum-resistant hash" },
+      { target: "SHA-512", reason: "High-collision-resistance hash" },
+    ];
+  }
+  return [
+    { target: "ML-KEM-768", reason: "PQC key encapsulation" },
+    { target: "ML-DSA-65", reason: "PQC digital signatures" },
+    { target: "AES-256-GCM", reason: "Quantum-resistant symmetric AEAD" },
+    { target: "X25519MLKEM768", reason: "Hybrid key exchange" },
+  ];
+}
+
+const PRESET_MIGRATIONS: { from: string; to: string; label: string; tag: string }[] = [
+  { from: "RSA", to: "ML-DSA-65", label: "RSA → ML-DSA-65", tag: "Signatures" },
+  { from: "RSA", to: "ML-KEM-768", label: "RSA → ML-KEM-768", tag: "Key Encapsulation" },
+  { from: "ECDSA", to: "ML-DSA-65", label: "ECDSA → ML-DSA-65", tag: "ECC Signatures" },
+  { from: "3DES-112", to: "AES-256-GCM", label: "3DES → AES-256-GCM", tag: "Legacy Cipher" },
+  { from: "TLS_AES_256_GCM_SHA384", to: "X25519MLKEM768", label: "TLS Suite → Hybrid PQC", tag: "Network" },
+];
+
 const inputStyle: React.CSSProperties = {
-  padding: "8px 10px", borderRadius: "var(--r)", border: "1px solid var(--line)", background: "var(--bg)",
-  color: "var(--text)", fontFamily: "var(--mono)", fontSize: 12.5, minWidth: 180,
+  padding: "9px 12px", borderRadius: "var(--r)", border: "1px solid var(--line)", background: "var(--bg)",
+  color: "var(--text)", fontFamily: "var(--mono)", fontSize: 13.5, width: "100%", boxSizing: "border-box",
 };
-const labelStyle: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 4, fontSize: 11, color: "var(--faint)" };
+const labelStyle: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 5, fontSize: 12.5, color: "var(--text)", fontWeight: 600 };
 const cardStyle: React.CSSProperties = {
-  padding: "12px 14px", background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "var(--r)", color: "var(--text)",
+  padding: "14px 16px", background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "var(--r)", color: "var(--text)",
 };
-const kicker: React.CSSProperties = { fontSize: 9.5, letterSpacing: ".08em", color: "var(--faint)", fontFamily: "var(--mono)" };
+const kicker: React.CSSProperties = { fontSize: 11, letterSpacing: ".08em", color: "var(--faint)", fontFamily: "var(--mono)", fontWeight: 700 };
 const chip = (active: boolean): React.CSSProperties => ({
-  padding: "4px 10px", fontSize: 11.5, borderRadius: 999, cursor: "pointer",
+  padding: "5px 11px", fontSize: 12.5, borderRadius: 999, cursor: "pointer",
   border: `1px solid ${active ? "var(--accent)" : "var(--line)"}`,
-  background: active ? "color-mix(in srgb, var(--accent) 14%, transparent)" : "transparent",
+  background: active ? "color-mix(in srgb, var(--accent) 14%, transparent)" : "var(--panel)",
   color: active ? "var(--text)" : "var(--dim)", fontWeight: active ? 700 : 500,
+  transition: "all .15s ease",
 });
-const th: React.CSSProperties = { textAlign: "left", padding: "7px 8px", fontSize: 10.5, color: "var(--faint)", fontWeight: 700, borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" };
-const td: React.CSSProperties = { padding: "8px", fontSize: 12, borderBottom: "1px solid var(--line)", verticalAlign: "top" };
+const th: React.CSSProperties = { textAlign: "left", padding: "9px 10px", fontSize: 11.5, color: "var(--faint)", fontWeight: 700, borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" };
+const td: React.CSSProperties = { padding: "10px", fontSize: 13.5, borderBottom: "1px solid var(--line)", verticalAlign: "top" };
 
 function criticalityTone(value?: string | null): string {
   const v = String(value || "").toLowerCase();
@@ -244,54 +307,272 @@ export default function Simulation() {
         <>
           <EstateStrip view={view} active={activeBom} onPick={setActiveBom} />
 
-          <Panel title="Simulate a migration" sub="choose the algorithm the estate holds today and the one it should move to">
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}>
-              <label style={labelStyle}>
-                Migrate from
-                <input aria-label="Migrate from" list="twin-held-algorithms" value={from} onChange={(e) => setFrom(e.target.value)} style={inputStyle} />
+          <Panel
+            title="Simulate a migration"
+            sub="Choose the cryptographic algorithm or cipher suite the estate holds today and simulate the migration pathway across all 6 Digital Twin BOMs"
+          >
+            {/* Quick Presets */}
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
+              <span style={kicker}>QUICK PRESETS</span>
+              {PRESET_MIGRATIONS.map((p) => {
+                const isActive = from === p.from && to === p.to;
+                return (
+                  <button
+                    key={p.label}
+                    type="button"
+                    style={{
+                      ...chip(isActive),
+                      fontSize: 12,
+                      padding: "5px 11px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 6,
+                    }}
+                    onClick={() => {
+                      setFrom(p.from);
+                      setTo(p.to);
+                    }}
+                  >
+                    <span>{p.label}</span>
+                    <span style={{ fontSize: 10, color: isActive ? "var(--text)" : "var(--faint)" }}>· {p.tag}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Main Form Row */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run();
+              }}
+              style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-end" }}
+            >
+              <label style={{ ...labelStyle, flex: "1 1 240px", minWidth: 240 }}>
+                <span>Migrate from (Current Algorithm / Suite)</span>
+                <input
+                  aria-label="Migrate from"
+                  list="twin-held-algorithms"
+                  value={from}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFrom(val);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void run();
+                    }
+                  }}
+                  placeholder="e.g. RSA, TLS_AES_256_GCM_SHA384, ECDSA, 3DES..."
+                  style={inputStyle}
+                />
                 <datalist id="twin-held-algorithms">
-                  {algorithms.map((a) => <option key={a.algorithm} value={a.algorithm}>{`${a.evidence} record(s) · ${a.systems.join(", ")}`}</option>)}
+                  {algorithms.map((a) => (
+                    <option key={a.algorithm} value={a.algorithm}>{`${a.evidence} record(s) · ${a.systems.join(", ")}`}</option>
+                  ))}
                 </datalist>
               </label>
-              <span style={{ paddingBottom: 9, color: "var(--faint)" }}>→</span>
-              <label style={labelStyle}>
-                Migrate to
-                <input aria-label="Migrate to" list="twin-target-algorithms" value={to} onChange={(e) => setTo(e.target.value)} style={inputStyle} />
+
+              <button
+                type="button"
+                className="icon-btn"
+                title="Swap From and To algorithms"
+                aria-label="Swap algorithms"
+                onClick={() => {
+                  const prevFrom = from;
+                  setFrom(to);
+                  setTo(prevFrom);
+                }}
+                style={{
+                  padding: "9px 12px",
+                  borderRadius: "var(--r)",
+                  border: "1px solid var(--line)",
+                  background: "var(--bg)",
+                  color: "var(--text)",
+                  marginBottom: 1,
+                  cursor: "pointer",
+                  height: 38,
+                  display: "grid",
+                  placeItems: "center",
+                  fontSize: 15,
+                }}
+              >
+                ⇄
+              </button>
+
+              <label style={{ ...labelStyle, flex: "1 1 240px", minWidth: 240 }}>
+                <span>Migrate to (Target Modern / PQC Algorithm)</span>
+                <input
+                  aria-label="Migrate to"
+                  list="twin-target-algorithms"
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void run();
+                    }
+                  }}
+                  placeholder="e.g. ML-KEM-768, ML-DSA-65, AES-256-GCM..."
+                  style={inputStyle}
+                />
                 <datalist id="twin-target-algorithms">
-                  {TARGETS.map((t) => <option key={t} value={t} />)}
+                  {TARGETS.map((t) => (
+                    <option key={t} value={t} />
+                  ))}
                 </datalist>
               </label>
-              <button className="btn primary" disabled={busy || !from.trim() || !to.trim()} onClick={() => void run()}>
+
+              <button
+                type="submit"
+                className="btn primary"
+                disabled={busy || !from.trim() || !to.trim()}
+                style={{
+                  height: 38,
+                  padding: "0 18px",
+                  fontSize: 13.5,
+                  fontWeight: 700,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
                 {busy ? "Simulating…" : "Run simulation"}
               </button>
+
               {impact && (
-                <button className="btn" onClick={() => { setImpact(null); setRunError(null); }}>Back to inventory</button>
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ height: 38, fontSize: 13 }}
+                  onClick={() => {
+                    setImpact(null);
+                    setRunError(null);
+                  }}
+                >
+                  Back to inventory
+                </button>
               )}
-            </div>
+            </form>
+
+            {/* Smart Suggested Targets Row */}
+            {from.trim() && (
+              <div style={{ marginTop: 12, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                <span style={kicker}>SUGGESTED TARGETS FOR {from.toUpperCase()}</span>
+                {getSuggestedTargets(from).map((st) => {
+                  const isSelected = to.toLowerCase() === st.target.toLowerCase();
+                  return (
+                    <button
+                      key={st.target}
+                      type="button"
+                      style={{
+                        ...chip(isSelected),
+                        fontSize: 12,
+                        padding: "4px 10px",
+                        borderColor: isSelected ? "var(--accent)" : "var(--line)",
+                      }}
+                      title={st.reason}
+                      onClick={() => setTo(st.target)}
+                    >
+                      {st.target}
+                      {st.reason && (
+                        <span style={{ fontSize: 10, color: isSelected ? "var(--text)" : "var(--faint)", marginLeft: 5 }}>
+                          ({st.reason.split(" ")[0]})
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Held in the Estate Algorithm Chips */}
             {algorithms.length > 0 && (
-              <div style={{ marginTop: 10, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+              <div style={{ marginTop: 12, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                 <span style={kicker}>HELD IN THE ESTATE</span>
-                {algorithms.slice(0, 10).map((a) => (
-                  <button key={a.algorithm} type="button" style={chip(from === a.algorithm)} onClick={() => setFrom(a.algorithm)}
-                    aria-label={`From ${a.algorithm}`}>
-                    {a.algorithm} <span style={{ color: "var(--faint)" }}>· {a.evidence}</span>
+                {algorithms.slice(0, 12).map((a) => (
+                  <button
+                    key={a.algorithm}
+                    type="button"
+                    style={{
+                      ...chip(from === a.algorithm),
+                      fontSize: 12,
+                      padding: "4px 10px",
+                    }}
+                    onClick={() => {
+                      setFrom(a.algorithm);
+                      const suggested = getSuggestedTargets(a.algorithm);
+                      if (suggested.length > 0) {
+                        const isCompatible = suggested.some((s) => s.target.toLowerCase() === to.toLowerCase());
+                        if (!isCompatible) {
+                          setTo(suggested[0].target);
+                        }
+                      }
+                    }}
+                    aria-label={`From ${a.algorithm}`}
+                  >
+                    {a.algorithm} <span style={{ color: "var(--faint)", fontSize: 11 }}>· {a.evidence}</span>
                   </button>
                 ))}
               </div>
             )}
+
+            {/* Scope to Systems */}
             {systems.length > 0 && (
-              <div style={{ marginTop: 10, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+              <div style={{ marginTop: 12, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                 <span style={kicker}>LIMIT TO SYSTEMS</span>
-                <button type="button" style={chip(scope.length === 0)} onClick={() => setScope([])}>All systems that use it</button>
+                <button
+                  type="button"
+                  style={{ ...chip(scope.length === 0), fontSize: 12, padding: "4px 10px" }}
+                  onClick={() => setScope([])}
+                >
+                  All systems that use it
+                </button>
                 {systems.map((s) => (
-                  <button key={s.id} type="button" aria-pressed={scope.includes(s.name)} style={chip(scope.includes(s.name))}
-                    onClick={() => setScope((cur) => cur.includes(s.name) ? cur.filter((x) => x !== s.name) : [...cur, s.name])}>
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={scope.includes(s.name)}
+                    style={{ ...chip(scope.includes(s.name)), fontSize: 12, padding: "4px 10px" }}
+                    onClick={() =>
+                      setScope((cur) => (cur.includes(s.name) ? cur.filter((x) => x !== s.name) : [...cur, s.name]))
+                    }
+                  >
                     {s.name}
                   </button>
                 ))}
               </div>
             )}
-            {runError && <div role="alert" style={{ marginTop: 10, fontSize: 12, color: "var(--red)" }}>{runError}</div>}
+
+            {runError && (
+              <div
+                role="alert"
+                style={{
+                  marginTop: 12,
+                  padding: "10px 14px",
+                  borderRadius: "var(--r)",
+                  background: "var(--critical-bg)",
+                  border: "1px solid color-mix(in srgb, var(--red) 40%, var(--line))",
+                  fontSize: 12.5,
+                  color: "var(--red)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 10,
+                }}
+              >
+                <span><b>Simulation Error:</b> {runError}</span>
+                <button
+                  type="button"
+                  className="btn"
+                  style={{ fontSize: 11.5, padding: "4px 10px" }}
+                  onClick={() => void run()}
+                >
+                  Retry
+                </button>
+              </div>
+            )}
           </Panel>
 
           {impact && <ImpactSummary view={impact} />}
@@ -342,8 +623,8 @@ function EstateStrip({ view, active, onPick }: { view: TwinBomImpact; active: Tw
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8, marginBottom: 14 }}>
       <div style={cardStyle}>
         <div style={kicker}>ESTATE</div>
-        <div style={{ fontSize: 14, fontWeight: 800, marginTop: 4 }}>{view.estate || "estate"}</div>
-        <div style={{ fontSize: 11, color: "var(--faint)", marginTop: 2 }}>
+        <div style={{ fontSize: 15, fontWeight: 800, marginTop: 4, color: "var(--text)" }}>{view.estate || "estate"}</div>
+        <div style={{ fontSize: 12, color: "var(--faint)", marginTop: 2 }}>
           {view.totals.systems} systems · {view.totals.connections} connections
         </div>
       </div>
@@ -353,8 +634,8 @@ function EstateStrip({ view, active, onPick }: { view: TwinBomImpact; active: Tw
           <button key={b.bom} type="button" onClick={() => onPick(b.bom)} aria-label={`Open ${BOM_NAME[b.bom]}`}
             style={{ ...cardStyle, textAlign: "left", cursor: "pointer", borderColor: active === b.bom ? "var(--accent)" : "var(--line)" }}>
             <div style={kicker}>{BOM_NAME[b.bom].toUpperCase()} · {b.label.toUpperCase()}</div>
-            <div style={{ fontSize: 20, fontWeight: 800, marginTop: 2 }}>{b.total}</div>
-            <div style={{ fontSize: 11, color: affected ? "var(--red)" : "var(--faint)" }}>
+            <div style={{ fontSize: 22, fontWeight: 800, marginTop: 2, color: "var(--text)" }}>{b.total}</div>
+            <div style={{ fontSize: 12, color: affected ? "var(--red)" : "var(--faint)", fontWeight: affected ? 600 : 400 }}>
               {affected != null ? `${affected} affected` : `${b.relationships} relationships`}
             </div>
           </button>
@@ -370,26 +651,26 @@ function ImpactSummary({ view }: { view: TwinBomImpact }) {
   return (
     <div aria-label="Migration result" style={{ ...cardStyle, margin: "14px 0", borderColor: "var(--accent)" }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-        <span style={kicker}>{view.change?.from_algo} → {view.change?.to_algo}</span>
+        <span style={{ ...kicker, fontSize: 12 }}>{view.change?.from_algo} → {view.change?.to_algo}</span>
         <Badge tone={STRATEGY_TONE[strategy]}>{STRATEGY_LABEL[strategy]}</Badge>
-        <span style={{ fontSize: 12, color: "var(--dim)" }}>
+        <span style={{ fontSize: 13, color: "var(--dim)" }}>
           {view.totals.systems_in_change ?? 0} of {view.totals.systems} systems change
         </span>
         {(["BLOCKER", "HIGH", "MEDIUM"] as const).map((sev) => counts[sev] ? (
           <Badge key={sev} tone={SEVERITY_TONE[sev]}>{`${counts[sev]} ${sev.toLowerCase()}`}</Badge>
         ) : null)}
       </div>
-      {view.headline && <div style={{ fontSize: 13, marginTop: 8, lineHeight: 1.5 }}>{view.headline}</div>}
-      {view.strategy?.meaning && <div style={{ fontSize: 12, color: "var(--dim)", marginTop: 4 }}>{view.strategy.meaning}</div>}
+      {view.headline && <div style={{ fontSize: 14, marginTop: 8, lineHeight: 1.5, color: "var(--text)", fontWeight: 500 }}>{view.headline}</div>}
+      {view.strategy?.meaning && <div style={{ fontSize: 13, color: "var(--dim)", marginTop: 4 }}>{view.strategy.meaning}</div>}
       {view.change && (
         <Link to={`/remediation?from=${encodeURIComponent(view.change.from_algo)}&to=${encodeURIComponent(view.change.to_algo)}`}
-          style={{ display: "inline-block", marginTop: 8, fontSize: 12, color: "var(--amber)" }}>
+          style={{ display: "inline-block", marginTop: 8, fontSize: 13, fontWeight: 600, color: "var(--amber)" }}>
           Turn these issues into remediation tasks →
         </Link>
       )}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
         {view.boms.map((b) => (
-          <span key={b.bom} style={{ fontSize: 11.5, padding: "3px 8px", border: "1px solid var(--line)", borderRadius: 999, color: "var(--dim)" }}>
+          <span key={b.bom} style={{ fontSize: 12, padding: "4px 10px", border: "1px solid var(--line)", borderRadius: 999, color: "var(--dim)", background: "var(--panel)" }}>
             {BOM_NAME[b.bom]}: <b style={{ color: (b.status_counts?.AFFECTED ?? 0) > 0 ? "var(--red)" : "var(--text)" }}>{b.status_counts?.AFFECTED ?? 0}</b> affected
             {b.issues.length > 0 ? ` · ${b.issues.length} issue${b.issues.length === 1 ? "" : "s"}` : ""}
           </span>
@@ -407,7 +688,7 @@ function SystemsSection({ systems, simulating, selected, onSelect }: {
   return (
     <Panel title="Digital Twin systems" sub="each business system with what it is built from in every BOM — select one to filter the BOMs below">
       {systems.length === 0 ? (
-        <div style={{ fontSize: 12.5, color: "var(--dim)" }}>No business system is mapped in this estate yet, so components cannot be grouped.</div>
+        <div style={{ fontSize: 13, color: "var(--dim)" }}>No business system is mapped in this estate yet, so components cannot be grouped.</div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 10 }}>
           {systems.map((s) => (
@@ -419,7 +700,7 @@ function SystemsSection({ systems, simulating, selected, onSelect }: {
                 background: selected === s.name ? "color-mix(in srgb, var(--accent) 8%, var(--panel))" : "var(--panel)",
               }}>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 6, alignItems: "center" }}>
-                <b style={{ fontSize: 13.5, color: "var(--text)" }}>{s.name}</b>
+                <b style={{ fontSize: 14.5, color: "var(--text)" }}>{s.name}</b>
                 <span style={{ display: "flex", gap: 4 }}>
                   {s.criticality && <Badge tone={criticalityTone(s.criticality)}>{s.criticality}</Badge>}
                   {simulating && (s.in_change
@@ -427,7 +708,7 @@ function SystemsSection({ systems, simulating, selected, onSelect }: {
                     : <Badge tone="slate">No change</Badge>)}
                 </span>
               </div>
-              <div style={{ fontSize: 11, color: "var(--faint)", marginTop: 3 }}>
+              <div style={{ fontSize: 12, color: "var(--faint)", marginTop: 3 }}>
                 {[s.owner, s.hosts.length ? `${s.hosts.length} host${s.hosts.length === 1 ? "" : "s"}: ${s.hosts.slice(0, 3).join(", ")}` : null].filter(Boolean).join(" · ") || "no owner or host recorded"}
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 4, marginTop: 8 }}>
@@ -435,9 +716,9 @@ function SystemsSection({ systems, simulating, selected, onSelect }: {
                   const c = s.bom_counts[bom] ?? { components: 0, affected: 0 };
                   return (
                     <div key={bom} style={{ textAlign: "center" }} title={`${BOM_NAME[bom]}: ${c.components} component(s)${simulating ? `, ${c.affected} affected` : ""}`}>
-                      <div style={{ fontSize: 9, color: "var(--faint)" }}>{BOM_NAME[bom].replace(" BOM", "")}</div>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text)" }}>{c.components}</div>
-                      {simulating && <div style={{ fontSize: 10, color: c.affected ? "var(--red)" : "var(--faint)" }}>{c.affected}</div>}
+                      <div style={{ fontSize: 9.5, color: "var(--faint)" }}>{BOM_NAME[bom].replace(" BOM", "")}</div>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: "var(--text)" }}>{c.components}</div>
+                      {simulating && <div style={{ fontSize: 11, color: c.affected ? "var(--red)" : "var(--faint)", fontWeight: 600 }}>{c.affected}</div>}
                     </div>
                   );
                 })}
