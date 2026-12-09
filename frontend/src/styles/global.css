@@ -5,109 +5,82 @@
    ───────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Native controls, scrollbars and form widgets follow the active theme
-     (§5, round 66) — without this, a light page shows dark scrollbars. */
-  color-scheme: dark;
-  /* ZELNX — operations console for regulated estates.
-   *
-   * Designed as an instrument, not a landing page. The reference points are
-   * trading terminals and SOC consoles: graphite rather than navy, hairline
-   * rules, tight radii, and colour spent only where it carries meaning.
-   *
-   * The rule that governs everything below: **an operator scanning this
-   * screen at 2am should see colour only where something needs a decision.**
-   * A surface that tints itself for decoration spends the one signal that
-   * matters. So the chrome is neutral, and red/amber/green mean exactly one
-   * thing each.
+  color-scheme: light dark;
+  /* ZELNX Warm Off-White & Burgundy Design System
+   * Palette specification:
+   * App background: #F6F6F4 (60% coverage)
+   * Sidebar background: #F3F3F0
+   * Card background: #FFFFFF (25% coverage)
+   * Primary text: #242424 (10% charcoal)
+   * Secondary text: #5c5c5c (WCAG AA compliant against all surfaces)
+   * Muted text: #606060
+   * Border: #E5E4E2
+   * Primary accent / Critical: #8E2832 (Burgundy, 5% accent)
+   * Warning: #825615 / #9D6F2C (Gold / Amber)
+   * Success: #326852 / #477A65 (Forest Green)
+   * Critical background: #F8EEEE
+   * Warning background: #F8F0E5
    */
-  --bg: #0b0d10;        /* graphite base                    */
-  --bg-2: #101317;      /* surface / table header           */
-  --panel: #14181d;     /* card                             */
-  --panel-2: #1a1f25;   /* raised card / input              */
-  --line: #232930;      /* hairline border                  */
-  --line-strong: #323a44;
-  --text: #e8eaed;      /* primary text — not pure white    */
-  --dim: #9aa3ad;       /* secondary text                   */
-  /* §5 (round 66) AA fix: tertiary text was #6b7480, which measures
-     4.11:1 on --bg and 4.37:1 on --panel-2 — below the 4.5:1 WCAG AA
-     threshold for the small caption/status text it carries. #7e8898
-     measures 5.43:1 on --bg, 4.99:1 on --panel and 4.62:1 on --panel-2
-     while staying below --dim in the hierarchy (pinned by a computed
-     contrast test over these tokens in Accessibility.test.tsx). */
-  --faint: #7e8898;     /* tertiary / unknown               */
-  /* Accent. Deliberately desaturated: it marks the active element and the
-     focus ring, and is never used to decorate a surface. */
-  --cyan: #4a9eff;      /* primary action                   */
-  --blue: #4a9eff;      /* kept as an alias: one accent only */
-  --accent: #4a9eff;
-  --violet: #9d8df1;    /* graph: application nodes         */
-  --magenta: #9d8df1;
-  /* Foreground for text sitting ON the accent (selected chips, primary
-     buttons). It has to flip with the theme: the dark theme's accent is a
-     light blue, where white text measures 2.75:1 and fails AA, while the
-     light theme's accent is a dark blue, where near-black measures 3.35:1
-     and fails. Call sites previously hardcoded "#fff" or "#000", so each
-     one was unreadable in exactly one of the two themes. */
-  --on-accent: #06121f;
-  /* Semantic status. Each has exactly one meaning and is used nowhere else.
-     Tuned for legibility on graphite rather than for saturation. */
-  --green: #3fb950;     /* pass / live / low                */
-  --amber: #d29922;     /* warning / medium                 */
-  --orange: #db6d28;    /* high risk                        */
-  --red: #f85149;       /* critical / fail                  */
-  /* same AA fix as --faint above: unknown-state badges are text too */
-  --slate: #7e8898;     /* unknown — an absence, not a state */
-  /* No gradient and no glow. Both read as ornament on an instrument, and a
-     glow around a live element competes with the status colours. Kept as
-     tokens so existing rules resolve; both are now flat. */
+  --bg: #F6F6F4;        /* warm off-white base              */
+  --bg-2: #F3F3F0;      /* sidebar / surface                */
+  --panel: #FFFFFF;     /* white card                       */
+  --panel-2: #F6F6F4;   /* raised card / input              */
+  --line: #E5E4E2;      /* border line                      */
+  --line-strong: #D1D0CD;
+  --text: #242424;      /* primary text                     */
+  --dim: #5c5c5c;       /* secondary text                   */
+  --faint: #606060;     /* muted text                       */
+  --accent: #8E2832;    /* primary accent (burgundy)        */
+  --cyan: #8E2832;
+  --blue: #8E2832;
+  --violet: #8E2832;
+  --magenta: #8E2832;
+  --on-accent: #FFFFFF;
+  --green: #326852;     /* success / live                   */
+  --amber: #825615;     /* warning                          */
+  --orange: #825615;    /* high risk                        */
+  --red: #8E2832;       /* critical / fail                  */
+  --slate: #5c5c5c;     /* unknown                          */
+  --critical-bg: #F8EEEE;
+  --warning-bg: #F8F0E5;
+  --success-bg: #EDF4F1;
+  --red-bg: #F8EEEE;
+  --amber-bg: #F8F0E5;
+  --green-bg: #EDF4F1;
   --grad: var(--panel-2);
-  --glow-cyan: 0 0 0 1px rgba(74, 158, 255, 0.45);
+  --glow-cyan: 0 0 0 1px rgba(142, 40, 50, 0.45);
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* Density scale. A console earns its screen by fitting more rows, not by
-     breathing; these drive the primitives below. */
-  --r: 3px;             /* corner radius — sharp, not soft  */
-  --row-y: 6px;         /* vertical padding inside a row    */
-  --pad: 14px;          /* panel padding                    */
+  --r: 6px;
+  --row-y: 6px;
+  --pad: 14px;
 }
 
-/* Light mode — same design tokens, inverted for reports/office use. */
+/* Light mode — consistent warm off-white banking palette */
 :root[data-theme="light"] {
-  /* Native controls follow the light theme (§5, round 66). */
   color-scheme: light;
-  /* Same instrument, lit. Used for printed evidence packs and for trading
-     floors that run bright — so the neutrals stay neutral (paper grey, not
-     blue-tinted) and the status hues darken enough to hold contrast on white. */
-  --bg: #f4f5f7;
-  --bg-2: #eceef1;
-  --panel: #ffffff;
-  --panel-2: #f4f5f7;
-  --line: #d8dbe0;
-  --line-strong: #b9bec6;
-  --text: #16191d;
-  --dim: #545b64;
-  /* §5 (round 66) AA fix: was #838b95 — 3.16:1 on --bg, far below the 4.5:1
-     AA threshold. #626a75 measures 5.01:1 on --bg, 4.71:1 on --bg-2 (table
-     headers) and 5.47:1 on white panels, still above --dim in hierarchy. */
-  --faint: #626a75;
-  --cyan: #0b62d6;
-  --blue: #0b62d6;
-  --accent: #0b62d6;
-  --violet: #5b46c4;
-  --magenta: #5b46c4;
-  --on-accent: #ffffff;   /* light theme's accent is dark: white wins here */
-  /* §5 (round 66) AA fix: was #9a6700 — 4.46:1 on --bg, just under the
-     4.5:1 threshold. #8a5c00 measures 5.33:1 on --bg and 5.00:1 on --bg-2. */
-  /* green/orange AA fix (same round): #1a7f37 measured 4.37:1 and #bc4c00
-     4.33:1 on --bg-2 (table headers). #177030 and #a94400 hold 5.1-6.2:1
-     across every surface in this theme. */
-  --green: #177030;
-  --amber: #8a5c00;
-  --orange: #a94400;
-  --red: #cf222e;
-  --slate: #626a75;
+  --bg: #F6F6F4;
+  --bg-2: #F3F3F0;
+  --panel: #FFFFFF;
+  --panel-2: #F6F6F4;
+  --line: #E5E4E2;
+  --line-strong: #D1D0CD;
+  --text: #242424;
+  --dim: #5c5c5c;
+  --faint: #606060;
+  --cyan: #8E2832;
+  --blue: #8E2832;
+  --accent: #8E2832;
+  --violet: #8E2832;
+  --magenta: #8E2832;
+  --on-accent: #FFFFFF;
+  --green: #326852;
+  --amber: #825615;
+  --orange: #825615;
+  --red: #8E2832;
+  --slate: #5c5c5c;
   --grad: var(--panel-2);
-  --glow-cyan: 0 0 0 1px rgba(11, 98, 214, 0.45);
+  --glow-cyan: 0 0 0 1px rgba(142, 40, 50, 0.45);
 }
 
 * { box-sizing: border-box; }
@@ -1239,36 +1212,30 @@ html[dir="rtl"] .lang-switch button { font-family: var(--sans); }
    Midnight indigo surfaces · electric amethyst accents · WCAG AA verified
    ───────────────────────────────────────────────────────────────────── */
 :root {
-  --bg: #0b0d17;
-  --bg-2: #101322;
-  --panel: #14182b;
-  --panel-2: #1a1f36;
-  --line: #252b48;
-  --line-strong: #3b446e;
-  --text: #f0f3fa;
-  --dim: #a4b0cb;
-  --faint: #8896ba;
-  /* Muted, desaturated hues tuned to the indigo surfaces — they sit in the
-     background instead of shouting over it. All hold >= 5.8:1 on --panel-2. */
-  --accent: #9d92d8;
-  --cyan: #9d92d8;
-  --blue: #9d92d8;
-  --violet: #b2a9df;
-  --magenta: #b2a9df;
-  --on-accent: #0b0d17;
-  --green: #72b896;
-  --amber: #cfae6a;
-  --orange: #d49a72;
-  --red: #d98880;
-  --slate: #8896ba;
+  --bg: #F6F6F4;
+  --bg-2: #F3F3F0;
+  --panel: #FFFFFF;
+  --panel-2: #F6F6F4;
+  --line: #E5E4E2;
+  --line-strong: #D1D0CD;
+  --text: #242424;
+  --dim: #5c5c5c;
+  --faint: #606060;
+  --accent: #8E2832;
+  --cyan: #8E2832;
+  --blue: #8E2832;
+  --violet: #8E2832;
+  --magenta: #8E2832;
+  --on-accent: #FFFFFF;
+  --green: #326852;
+  --amber: #825615;
+  --orange: #825615;
+  --red: #8E2832;
+  --slate: #5c5c5c;
   --display: "Space Grotesk", "Avenir Next", "Trebuchet MS", sans-serif;
   --sans: "Inter", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --r: 6px;
-  /* Aliases some pages use. They were never defined, so 'muted' text rendered
-     at full white, var(--rule) borders vanished and --ok/--warn/--bad fell back
-     to the browser's green/darkorange/crimson. They reference the tokens above,
-     so they follow the light theme too. */
   --muted: var(--dim);
   --rule: var(--line);
   --ink: var(--text);
@@ -1281,32 +1248,23 @@ html[dir="rtl"] .lang-switch button { font-family: var(--sans); }
 }
 
 :root[data-theme="light"] {
-  --bg: #f5f5ef;
-  --bg-2: #edeee5;
-  --panel: #ffffff;
-  --panel-2: #f1f2e9;
-  --line: #d9dbcd;
-  --line-strong: #afb49f;
-  --text: #1a1b16;
-  --dim: #5c6053;
-  /* §5 (round 66) AA fixes — these blocks are the EFFECTIVE tokens (a later
-     :root wins the cascade), measured against this theme's surfaces:
-     --faint #818579 was 3.23:1 on --bg-2 → #646858 holds 4.90:1;
-     --slate #74786d was 3.86:1 on --bg-2 → #646858 (same fix);
-     --amber #996d0a was 3.95:1 on --bg-2 → #7d5a08 holds 5.38:1;
-     --accent/--cyan #748f00 was 3.17:1 on --bg-2 AND left white button
-     text at 3.70:1 → #5c7000 holds 4.77:1 on --bg-2 and 5.57:1 with
-     white text on top. Pinned by the computed contrast test in
-     Accessibility.test.tsx. */
-  --faint: #646858;
-  --accent: #5c7000;
-  --cyan: #5c7000;
-  --blue: #5c7000;
-  --green: #217647;
-  --amber: #7d5a08;
-  --orange: #a84f2f;
-  --red: #b33f2f;
-  --slate: #646858;
+  --bg: #F6F6F4;
+  --bg-2: #F3F3F0;
+  --panel: #FFFFFF;
+  --panel-2: #F6F6F4;
+  --line: #E5E4E2;
+  --line-strong: #D1D0CD;
+  --text: #242424;
+  --dim: #5c5c5c;
+  --faint: #606060;
+  --accent: #8E2832;
+  --cyan: #8E2832;
+  --blue: #8E2832;
+  --green: #326852;
+  --amber: #825615;
+  --orange: #825615;
+  --red: #8E2832;
+  --slate: #5c5c5c;
 }
 
 body {
@@ -1327,13 +1285,11 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   grid-template-columns: 80px minmax(0, 1fr);
 }
 .sidebar {
-  /* wealth-terminal rail: a shade deeper and more violet than the canvas,
-     so the navigation reads as one continuous instrument panel */
-  background: #181430;
+  background: #F3F3F0;
   border-right: 1px solid var(--line);
   padding: 22px 14px 40px;
 }
-:root[data-theme="light"] .sidebar { background: #ebe9f6; }
+:root[data-theme="light"] .sidebar { background: #F3F3F0; }
 .shell.collapsed .sidebar .logo-text,
 .shell.collapsed .sidebar .nav-label,
 .shell.collapsed .sidebar .footer-text,
@@ -1455,10 +1411,10 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   transition: all .15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 :root[data-theme="light"] .sidebar a.nav { border-bottom-color: rgba(26, 27, 22, 0.07); }
-.sidebar a.nav:hover { color: var(--text); background: rgba(157,146,216,.08); }
+.sidebar a.nav:hover { color: var(--text); background: rgba(142, 40, 50, 0.06); }
 .sidebar a.nav.active {
   color: #ffffff;
-  background: #7a5cf0;
+  background: var(--accent);
   box-shadow: inset 3px 0 0 var(--accent);
   border-radius: 7px;
   border-bottom-color: transparent;
@@ -1472,17 +1428,17 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
 .sidebar .nav-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--faint); }
 
 .sidebar .start-scan-btn {
-  background: #7a5cf0;
+  background: var(--accent);
   color: #ffffff !important;
   font-weight: 600;
   border-radius: 7px;
-  border: 1px solid #8f79f5;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--accent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   transition: background-color .15s ease, border-color .15s ease;
 }
 .sidebar .start-scan-btn:hover {
-  background: #8a70f4;
-  border-color: #a78bfa;
+  background: #731E27;
+  border-color: #731E27;
 }
 :root[data-theme="light"] .sidebar .start-scan-btn { background: var(--accent); border-color: var(--accent); color: var(--on-accent) !important; }
 
