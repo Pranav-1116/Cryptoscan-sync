@@ -28,6 +28,7 @@ import type {
 
 const WhatIfWorkspace = lazy(() => import("../components/WhatIfWorkspace"));
 import SystemMigrationSimulation from "../components/SystemMigrationSimulation";
+import InteractiveCascadeSimulation from "../components/InteractiveCascadeSimulation";
 
 const BOM_NAME: Record<TwinBomKind, string> = {
   CBOM: "CBOM", NBOM: "NBOM", SBOM: "SBOM", HBOM: "HBOM", VBOM: "VBOM", TECHBOM: "Tech BOM",
@@ -76,8 +77,8 @@ const cardStyle: React.CSSProperties = {
 const kicker: React.CSSProperties = { fontSize: 9.5, letterSpacing: ".08em", color: "var(--faint)", fontFamily: "var(--mono)" };
 const chip = (active: boolean): React.CSSProperties => ({
   padding: "4px 10px", fontSize: 11.5, borderRadius: 999, cursor: "pointer",
-  border: `1px solid ${active ? "var(--violet)" : "var(--line)"}`,
-  background: active ? "color-mix(in srgb, var(--violet) 14%, transparent)" : "transparent",
+  border: `1px solid ${active ? "var(--accent)" : "var(--line)"}`,
+  background: active ? "color-mix(in srgb, var(--accent) 14%, transparent)" : "transparent",
   color: active ? "var(--text)" : "var(--dim)", fontWeight: active ? 700 : 500,
 });
 const th: React.CSSProperties = { textAlign: "left", padding: "7px 8px", fontSize: 10.5, color: "var(--faint)", fontWeight: 700, borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" };
@@ -114,8 +115,13 @@ export default function Simulation() {
   const [activeBom, setActiveBom] = useState<TwinBomKind>("CBOM");
   const [systemFilter, setSystemFilter] = useState<string | null>(null);
   const [advanced, setAdvanced] = useState(false);
-  /* by system (default): one system's whole stack and one change; estate: every BOM across all systems */
-  const [mode, setMode] = useState<"system" | "estate">(params.get("view") === "boms" || (linked.current.from && !params.get("system")) ? "estate" : "system");
+  /* by system (default): one system's whole stack and one change; estate: every BOM across all systems; cascade: interactive scenario lab */
+  const initialMode = params.get("view") === "boms" || (linked.current.from && !params.get("system"))
+    ? "estate"
+    : params.get("view") === "cascade"
+    ? "cascade"
+    : "system";
+  const [mode, setMode] = useState<"system" | "estate" | "cascade">(initialMode);
   const systemLink = useRef({ system: params.get("system") || undefined, from: params.get("system") ? params.get("from") || undefined : undefined,
     to: params.get("system") ? params.get("to") || undefined : undefined });
 
@@ -176,14 +182,14 @@ export default function Simulation() {
       <div style={{ marginBottom: 14 }}>
         <div style={{
           display: "inline-flex", alignItems: "center", gap: 8, padding: "4px 10px", borderRadius: 999,
-          background: "color-mix(in srgb, var(--violet) 12%, transparent)", border: "1px solid color-mix(in srgb, var(--violet) 35%, var(--line))",
-          fontSize: 11, fontFamily: "var(--mono)", color: "var(--violet)", letterSpacing: ".06em",
+          background: "color-mix(in srgb, var(--accent) 12%, transparent)", border: "1px solid color-mix(in srgb, var(--accent) 35%, var(--line))",
+          fontSize: 11, fontFamily: "var(--mono)", color: "var(--accent)", letterSpacing: ".06em",
         }}>
-          <span style={{ width: 6, height: 6, borderRadius: 99, background: "var(--violet)" }} />
+          <span style={{ width: 6, height: 6, borderRadius: 99, background: "var(--accent)" }} />
           DIGITAL TWIN · TECH BOM · MIGRATION SIMULATION
         </div>
         <h1 style={{ fontSize: 26, fontWeight: 800, margin: "8px 0 6px", letterSpacing: "-0.02em", display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--violet)", color: "var(--on-accent)" }}>
+          <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: "var(--accent)", color: "var(--on-accent)" }}>
             <IconTarget size={18} />
           </span>
           Migration simulation
@@ -196,21 +202,26 @@ export default function Simulation() {
         </p>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 10, fontSize: 11.5, color: "var(--dim)" }}>
           <IconSecurity size={13} />
-          <span><b style={{ color: "var(--violet)" }}>Simulation only</b> — read from the live estate graph; nothing is changed.</span>
+          <span><b style={{ color: "var(--accent)" }}>Simulation only</b> — read from the live estate graph; nothing is changed.</span>
         </div>
       </div>
 
       <div role="tablist" aria-label="Simulation views" style={{ display: "flex", gap: 2, borderBottom: "1px solid var(--line)", marginBottom: 14 }}>
-        {([["system", "By system"], ["estate", "Estate-wide BOMs"]] as const).map(([key, label]) => (
+        {([
+          ["system", "By system"],
+          ["estate", "Estate-wide BOMs"],
+          ["cascade", "Interactive Cascade & Scenario Lab"]
+        ] as const).map(([key, label]) => (
           <button key={key} role="tab" type="button" aria-selected={mode === key} onClick={() => setMode(key)}
             style={{ padding: "9px 14px", fontSize: 13, fontWeight: mode === key ? 700 : 500, cursor: "pointer", background: "transparent",
-              border: "none", borderBottom: `2px solid ${mode === key ? "var(--violet)" : "transparent"}`, color: mode === key ? "var(--text)" : "var(--dim)" }}>
+              border: "none", borderBottom: `2px solid ${mode === key ? "var(--accent)" : "transparent"}`, color: mode === key ? "var(--text)" : "var(--dim)" }}>
             {label}
           </button>
         ))}
       </div>
 
       {mode === "system" && <SystemMigrationSimulation initial={systemLink.current} />}
+      {mode === "cascade" && <InteractiveCascadeSimulation />}
 
       {mode === "estate" && <>
       {loadState === "loading" && <Panel title="Reading the Digital Twin"><div style={{ fontSize: 12, color: "var(--dim)" }}>Loading the six BOMs…</div></Panel>}
@@ -340,7 +351,7 @@ function EstateStrip({ view, active, onPick }: { view: TwinBomImpact; active: Tw
         const affected = b.status_counts?.AFFECTED;
         return (
           <button key={b.bom} type="button" onClick={() => onPick(b.bom)} aria-label={`Open ${BOM_NAME[b.bom]}`}
-            style={{ ...cardStyle, textAlign: "left", cursor: "pointer", borderColor: active === b.bom ? "var(--violet)" : "var(--line)" }}>
+            style={{ ...cardStyle, textAlign: "left", cursor: "pointer", borderColor: active === b.bom ? "var(--accent)" : "var(--line)" }}>
             <div style={kicker}>{BOM_NAME[b.bom].toUpperCase()} · {b.label.toUpperCase()}</div>
             <div style={{ fontSize: 20, fontWeight: 800, marginTop: 2 }}>{b.total}</div>
             <div style={{ fontSize: 11, color: affected ? "var(--red)" : "var(--faint)" }}>
@@ -357,7 +368,7 @@ function ImpactSummary({ view }: { view: TwinBomImpact }) {
   const strategy = view.strategy?.recommended ?? "NOT_DETERMINED";
   const counts = view.problem_counts || {};
   return (
-    <div aria-label="Migration result" style={{ ...cardStyle, margin: "14px 0", borderColor: "var(--violet)" }}>
+    <div aria-label="Migration result" style={{ ...cardStyle, margin: "14px 0", borderColor: "var(--accent)" }}>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
         <span style={kicker}>{view.change?.from_algo} → {view.change?.to_algo}</span>
         <Badge tone={STRATEGY_TONE[strategy]}>{STRATEGY_LABEL[strategy]}</Badge>

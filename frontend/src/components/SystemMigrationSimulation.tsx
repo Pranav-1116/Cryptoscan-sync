@@ -53,7 +53,7 @@ const select: React.CSSProperties = {
 };
 const tabStyle = (on: boolean): React.CSSProperties => ({
   padding: "8px 12px", fontSize: 12.5, fontWeight: on ? 700 : 500, cursor: "pointer", background: "transparent",
-  border: "none", borderBottom: `2px solid ${on ? "var(--violet)" : "transparent"}`, color: on ? "var(--text)" : "var(--dim)",
+  border: "none", borderBottom: `2px solid ${on ? "var(--accent)" : "transparent"}`, color: on ? "var(--text)" : "var(--dim)",
 });
 
 export function fmtBytes(n: number | null | undefined): string {
