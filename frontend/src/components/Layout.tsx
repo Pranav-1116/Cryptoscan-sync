@@ -10,7 +10,7 @@ import {
   Atom, Bank, Buildings, Certificate, ChartLineUp, Cloud,
   Code, Cpu, Cube, FileText, GearSix, GlobeHemisphereWest, Graph, HardDrives,
   Key, ListChecks, MagnifyingGlass, Stack, PlugsConnected, Pulse, Robot, Scan,
-  Scales, ShieldCheck, SlidersHorizontal, UsersThree, type Icon,
+  Scales, ShieldCheck, SlidersHorizontal, Target, UsersThree, type Icon,
 } from "@phosphor-icons/react";
 import { BrandMark, ICON_LG, ICON_MD, ICON_SM, IconCaretDown, IconCaretLeft, IconCaretRight, IconClock, IconClose, IconDark, IconKeyboard, IconLight, IconSearch, IconSecurity, IconTenant, IconUser } from "./icons";
 import { useLiveTicker, useAlertToasts, Toasts } from "./Live.jsx";
@@ -152,10 +152,10 @@ export const PRIMARY_SECTIONS: NavSection[] = [
         label: "Twin & dependencies",
         icon: Graph,
         children: [
-          { to: "/digital-twin", label: "Replica & scenarios", icon: Stack },
+          { to: "/simulation", label: "Simulation", icon: Target },
+          { to: "/digital-twin", label: "Digital Twin & Replica", icon: Stack },
           { to: "/dependency-graph", label: "Cascade", icon: Graph },
           { to: "/graph", label: "Graph explorer", icon: Graph },
-          { to: "/simulation", label: "BOM migration simulation", icon: MagnifyingGlass },
           { to: "/what-if", label: "Migration what-if", icon: Key },
         ],
       },
