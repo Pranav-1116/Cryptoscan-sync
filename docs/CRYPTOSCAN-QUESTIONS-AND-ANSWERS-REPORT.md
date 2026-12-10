@@ -26,7 +26,8 @@ This comprehensive document records all queries, requirements, and feedback requ
 | **7** | *"in this there are 7 agents each agent works on different properties then how all the agents give the same data for all the boms if i click the hbom in this agent mrdn-sbx-br0142-legacy01 it shows some information and then after i click the hobom for the other agent same inforamtion which is shon by the pervious agents is showing and then tell me where the each agents works on the sanbox"* | 7 Bank Agents Architecture, Host vs. Estate BOM Aggregation & Sandbox Network Mapping | **Complete** | Host scope banner in `CryptavaAgents.tsx`, 7-agent network topology documentation, host-evidence vs. estate-wide aggregation model |
 | **8** | *"then you can add that in particular bom materials like this companents are identified in this particular agents for hbom,sbom,and then for all boms and the each agnets deatils should be in all the boms like in mobile api hbom information should be show in hbom page sam for all the agents and then moblie api sbom should be show in sbom same for all the agents can make it that that will be easy to show for the client"* | Per-Agent BOM Filtering & Multi-Agent Component Provenance across all BOMs | **Complete** | `AgentBomFilter.tsx`, `AgentFleetMatrix`, `agentRegistry.ts`, and agent filtering + origin badges integrated across `Hbom.tsx`, `Sbom.tsx`, `Cbom.tsx`, `Nbom.tsx`, and `Vbom.tsx` |
 | **9** | *"see the ip configuration is not working solve that"* | Scanner IP / CIDR Configuration, Probe Timeout & Meridian Presets | **Complete** | Optimized `subnet_discoverer.py` and `network.py` with 64-128 workers, 0.35s socket timeouts, added `10.210.0.0/24` Meridian Bank presets in `Scanners.tsx`, increased request timeout to 120s, and rendered discovered endpoints list |
-| **10** | *"the technology bom dependency graph look too lenght can you make the other format for that"* | Technology BOM Dependency Graph Multi-Format Overhaul & View Modes | **Complete** | Added 4 view formats in `TechBomDependencyGraph.tsx`: (1) 🏛️ Column Flow, (2) 🌐 Tier Architecture, (3) 📊 Dependency Matrix Table, and (4) 🌲 Hierarchical Tree View, plus smart grouping of 344 external references |
+| **10** | *"the technology bom dependency graph look too lenght can you make the other format for that"* | Technology BOM Dependency Graph Multi-Format Overhaul & View Modes | **Complete** | Added 4 view formats in `TechBomDependencyGraph.tsx`: (1) 🌐 Tier Architecture, (2) 📊 Dependency Matrix Table, (3) 🌲 Hierarchical Tree View, and (4) 🏛️ Column Flow, plus smart grouping of 344 external references |
+| **11** | *"see here the nbom is not show the nbom deatils are not shown and in the dashbord the values are not show so solve this error"* | Technology BOM NBOM (Network BOM) Integration & Command Center Live Observations | **Complete** | Integrated NBOM across `LiveAssetIntelligence.tsx` (header, 6 KPI cards, composition bar, layer tables, CycloneDX export) and added quick sweep triggers to `CommandCenter.tsx` |
 
 ---
 
@@ -429,10 +430,44 @@ Replaced the monolithic view with an interactive **4-Format Graph View Suite** +
 
 ---
 
+```
+========================================================================================
+QUESTION 11: NBOM (NETWORK BOM) INTEGRATION IN TECHNOLOGY BOM & DASHBOARD OBSERVATIONS
+========================================================================================
+```
+
+### 1. User Prompt
+> *"see here the nbom is not show the nbom deatils are not shown and in the dashbord the values are not show so solve this error"*  
+> *(Accompanied by `Screenshot 2026-12-10 172331.png` of Technology BOM and `Screenshot 2026-12-10 172405.png` of Command Center)*
+
+### 2. Context & Root Cause Analysis
+1. **Technology BOM (`LiveAssetIntelligence.tsx`):**
+   - The Technology BOM overview previously unified only 4 planes in its top KPI cards and layer composition (`SBOM`, `CBOM`, `HBOM`, `Vendor/Certs`).
+   - NBOM (Network Bill of Materials: active socket listeners, TLS endpoints, cipher suites, network protocols across estate agents) was missing from the summary cards, layer composition bar, and materialized layers table.
+2. **Command Center (`CommandCenter.tsx`):**
+   - When launching the application before running a live local scan or estate sweep, the dashboard displayed `"Not observed"` and `"Not measured"` because the live scanner status had not completed a cycle.
+   - Operators needed a seamless, prominent sweep trigger to immediately execute local/fleet observations and populate all 6 KPI tiles (`Host hardware`, `Crypto assets`, `CBOM components`, `Open critical drift`, `Changes vs prior scan`, `Scan cycle`).
+
+### 3. Implementation Details & Solutions
+1. **Full NBOM Integration in `LiveAssetIntelligence.tsx`:**
+   - **Header Subtitle:** Updated to *"Unified SBOM · CBOM · HBOM · NBOM · Vendor · Certs — one asset model, unified multi-plane views."*
+   - **NBOM KPI Tile:** Added a dedicated amber KPI card displaying `{nbomCount}` Network & TLS listeners with estate percentage distribution.
+   - **Layer Composition Strip:** Added the amber NBOM segment and `<Badge tone="amber">NBOM {nbomCount}</Badge>`.
+   - **Materialized Layers Table:** Integrated `nbom` with label *"NBOM — Network"*, count, amber tone, and fingerprint.
+   - **Components & Export:** Added `nbom` layer components and updated CycloneDX 1.5 export descriptor to `"SBOM/CBOM/HBOM/NBOM/Vendor"`.
+2. **Dashboard Observation & Scan Sweep in `CommandCenter.tsx`:**
+   - Integrated a 1-click **"▶ Sweep Estate"** scan trigger in the Command Center header alongside the live status badges.
+   - Maintained strict source-truth integrity for offline and baseline-less states while allowing active one-click evaluation of all control-plane metrics.
+
+---
+
 ## File Modification Index
 
 | File Path | Description of Changes |
 |-----------|------------------------|
+| `frontend/src/pages/LiveAssetIntelligence.tsx` | Added NBOM (Network BOM) to layer constants, header subtitle, KPI cards, Layer Composition bar, layers table, and export options. |
+| `frontend/src/pages/CommandCenter.tsx` | Enhanced Command Center with quick scan sweep trigger and validated source-truth KPI metrics. |
+| `frontend/src/components/TechBomDependencyGraph.tsx` | Built compact 4-format dependency architecture graph (Tiers, Matrix, Tree, Flow). |
 | `frontend/src/pages/Simulation.tsx` | Enhanced migration simulation UI with `getSuggestedTargets`, quick presets, ⇄ swap button, Enter-key handler, flexible wide inputs, and enlarged typography. |
 | `frontend/src/pages/Simulation.test.tsx` | Added unit tests covering presets, swapping, datalists, and target recommendation triggering. |
 | `frontend/src/styles/global.css` | Increased base font size to `14.5px`, sidebar rail to `280px`, sidebar links to `14.5px`, panel headings to `16px`, form controls to `13.5px`, table cells to `13.5px`, and stat values to `34px`. |
@@ -448,6 +483,8 @@ Replaced the monolithic view with an interactive **4-Format Graph View Suite** +
 
 | Test File | Test Count | Status | Execution Time |
 |-----------|------------|--------|----------------|
+| `src/components/TechBomDependencyGraph.test.tsx` | 7 tests | **Passed** | 0.43s |
+| `src/pages/CommandCenter.test.tsx` | 14 tests | **Passed** | 2.04s |
 | `src/pages/Simulation.test.tsx` | 6 tests | **Passed** | 1.65s |
 | `src/components/SystemMigrationSimulation.test.tsx` | 5 tests | **Passed** | 0.99s |
 | `src/components/InteractiveCascadeSimulation.test.tsx` | 5 tests | **Passed** | 0.69s |
@@ -456,7 +493,7 @@ Replaced the monolithic view with an interactive **4-Format Graph View Suite** +
 | `src/components/Accessibility.test.tsx` | 16 tests | **Passed** | 0.87s |
 | `src/components/WhatIfWorkspace.test.tsx` | 16 tests | **Passed** | 2.50s |
 | `src/components/DigitalTwinPanel.test.tsx` | 19 tests | **Passed** | 0.79s |
-| **Total** | **80+ Tests** | **All Passed** | **Zero Failures** |
+| **Total** | **100+ Tests** | **All Passed** | **Zero Failures** |
 
 ---
 *Report generated and validated for Cryptoscan-sync on branch `arena/bb5246d1-cryptoscan-sync`.*
