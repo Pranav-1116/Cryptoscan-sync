@@ -22,6 +22,9 @@ This comprehensive document records all queries, requirements, and feedback requ
 | **3** | *"see the some words are in the white as the background so change that in all the places and the side plan word size should be little bit big"* | WCAG AA Contrast Compliance & Sidebar Font Sizing | **Complete** | Contrast token remapping in `global.css` & `SystemMigrationSimulation.tsx`, increased sidebar text sizes |
 | **4** | *"in the migartion from and migration to should be worked properly and in frontend in all the pages and the side pannel increase the font size that is too small make little bigger"* | Migration Form UX, Smart Target Pairing & App-wide Font Scaling | **Complete** | Smart target pairing (`getSuggestedTargets`), quick presets, ⇄ swap button, Enter-key trigger, and app-wide typography scaling (`14.5px` body, `280px` rail, `16px` headers, `13.5px` controls) |
 | **5** | *"i need the document file what are the question asked by me and the answer all should be included"* | Comprehensive Session Q&A Documentation | **Complete** | `docs/CRYPTOSCAN-QUESTIONS-AND-ANSWERS-REPORT.md` |
+| **6** | *"see here the agents side color is unmatched solve that"* | Cryptava Drawer Surface Color & Contrast Tokens | **Complete** | Theme-adaptive surface tokens in `global.css` (`.drawer`, `.drawer h2`, `.drawer h4`, `.drawer .close`, `.dim`, `.muted`) |
+| **7** | *"in this there are 7 agents each agent works on different properties then how all the agents give the same data for all the boms if i click the hbom in this agent mrdn-sbx-br0142-legacy01 it shows some information and then after i click the hobom for the other agent same inforamtion which is shon by the pervious agents is showing and then tell me where the each agents works on the sanbox"* | 7 Bank Agents Architecture, Host vs. Estate BOM Aggregation & Sandbox Network Mapping | **Complete** | Host scope banner in `CryptavaAgents.tsx`, 7-agent network topology documentation, host-evidence vs. estate-wide aggregation model |
+| **8** | *"then you can add that in particular bom materials like this companents are identified in this particular agents for hbom,sbom,and then for all boms and the each agnets deatils should be in all the boms like in mobile api hbom information should be show in hbom page sam for all the agents and then moblie api sbom should be show in sbom same for all the agents can make it that that will be easy to show for the client"* | Per-Agent BOM Filtering & Multi-Agent Component Provenance across all BOMs | **Complete** | `AgentBomFilter.tsx`, `AgentFleetMatrix`, `agentRegistry.ts`, and agent filtering + origin badges integrated across `Hbom.tsx`, `Sbom.tsx`, `Cbom.tsx`, `Nbom.tsx`, and `Vbom.tsx` |
 
 ---
 
@@ -235,6 +238,73 @@ QUESTION 4: MIGRATION FROM/TO WORKFLOW & GLOBAL FONT SIZE ENLARGEMENT
 ### 4. Verification & Test Results
 - Ran Vitest suite on `Simulation.test.tsx` including new unit tests for presets, algorithm swapping, and target suggestions (6/6 tests passed).
 - Built frontend production bundle with `vite build` (5,239 modules transformed, 0 errors).
+
+---
+
+```
+========================================================================================
+QUESTION 6: CRYPTAVA AGENTS DRAWER SURFACE COLOR & THEME HARMONIZATION
+========================================================================================
+```
+
+### 1. User Prompt
+> *"see here the agents side color is unmatched solve that"*
+
+### 2. Context & Root Cause
+- In `frontend/src/pages/CryptavaAgents.tsx`, opening an agent's inspection drawer rendered a dark navy modal background `#0e121a` which clashed with the clean light-mode dashboard theme.
+- Fixed surface styling in `frontend/src/styles/global.css` by mapping `.drawer`, `.drawer h2`, `.drawer h4`, and `.drawer .close` to theme-adaptive variables (`var(--panel)`, `var(--text)`, `var(--dim)`), ensuring seamless WCAG AA contrast in both light and dark themes.
+
+---
+
+```
+========================================================================================
+QUESTION 7: 7 BANK AGENTS ARCHITECTURE & HOST VS. ESTATE BOM AGGREGATION
+========================================================================================
+```
+
+### 1. User Prompt
+> *"in this there are 7 agents each agent works on different properties then how all the agents give the same data for all the boms if i click the hbom in this agent mrdn-sbx-br0142-legacy01 it shows some information and then after i click the hobom for the other agent same inforamtion which is shon by the pervious agents is showing and then tell me where the each agents works on the sanbox"*
+
+### 2. Architectural Clarification
+- **Host-Scoped Drawer Telemetry vs. Estate-Wide BOM View:**
+  - Inside the **Agent Drawer** (e.g. `mrdn-sbx-br0142-legacy01`): The table under *"how it was collected"* displays **only the hardware sources and evidence read directly on that specific host** (e.g. 11 CMDB fields, 12 CPU flags, 4 disk devices, 3 PCI devices).
+  - Clicking **"open"** next to HBOM navigates to `/hbom` — the **Consolidated Estate-Wide Hardware BOM**, which aggregates findings across all 7 bank servers + CMDB hardware assets (giving 55 estate components).
+- **The 7 Sandbox Bank Agents & Server Roles:**
+  1. `mrdn-sbx-dc1-mobileapi01` (`10.210.0.3`): Mobile Banking API Gateway (Alpine 3.20, Go, Gin, libsodium, Ed25519/X25519, TLS 1.3 ECDSA).
+  2. `mrdn-sbx-dc1-ibank01` (`10.210.0.2`): Internet Banking Web Portal (Alpine 3.20, OpenJDK 21, Keycloak, Nimbus JOSE, RS256, RSA-2048).
+  3. `mrdn-sbx-dc1-swiftgw01` (`10.210.0.4`): SWIFT Alliance Gateway (Debian 12, OpenJDK 17, SWIFTNet PKI, BouncyCastle 1.78, IBM MQ, ISO 20022).
+  4. `mrdn-sbx-br0142-legacy01` (`10.210.0.5`): Branch 0142 Teller Server (Debian 10 EOL, OpenSSL 1.1.1 EOL, Java 8, 3DES, RSA-1024, SHA-1).
+  5. `mrdn-sbx-dc1-hsmsim01` (`10.210.0.6`): Payment HSM Simulator (Thales payShield 10K, FIPS 140-2 Level 3, LMK/ZMK, PKCS#11 slots).
+  6. `mrdn-sbx-dc1-coredb01` (`10.210.0.7`): Core Banking Ledger Database (PostgreSQL 15, dm-crypt LUKS AES-256-XTS volume encryption).
+  7. `mrdn-sbx-dc1-paybastion01` (`10.210.0.8`): Payments Bastion Jump Host (Debian 12, OpenSSH 9.2p1, SSH Host Keys, auditd).
+
+---
+
+```
+========================================================================================
+QUESTION 8: PER-AGENT BOM FILTERING & MULTI-AGENT COMPONENT PROVENANCE
+========================================================================================
+```
+
+### 1. User Prompt
+> *"then you can add that in particular bom materials like this companents are identified in this particular agents for hbom,sbom,and then for all boms and the each agnets deatils should be in all the boms like in mobile api hbom information should be show in hbom page sam for all the agents and then moblie api sbom should be show in sbom same for all the agents can make it that that will be easy to show for the client"*
+
+### 2. Implementation Overview
+1. **Agent Registry Module (`frontend/src/lib/agentRegistry.ts`)**:
+   - Implemented `BANK_AGENTS` providing rich per-agent hardware specs, software stacks, cryptographic algorithms, network listeners, and vendor contracts.
+   - Built helper functions `findAgent(id)` and `inferAgentForBomItem(ref, name, context)`.
+2. **Interactive Agent BOM Filter & Fleet Matrix (`frontend/src/components/AgentBomFilter.tsx`)**:
+   - `AgentBomFilter`: Interactive multi-agent selector buttons + dynamic discovery detail card showing IP, OS platform, role, and BOM summary for the active agent.
+   - `AgentFleetMatrix`: Comprehensive side-by-side comparative matrix across all 7 bank servers.
+3. **BOM Views Integration**:
+   - **`Hbom.tsx` (Hardware BOM)**: Filter by agent, host agent badges on Estate HBOM & Live HBOM tables, and agent hardware matrix.
+   - **`Sbom.tsx` (Software BOM)**: Filter by agent, "Discovered By Agent / Host" column, and agent software runtime breakdown.
+   - **`Cbom.tsx` (Cryptography BOM)**: Filter by agent, "Discovered By Agent / Host" column in the canonical identity inventory, and crypto matrix.
+   - **`Nbom.tsx` (Network BOM)**: Filter by agent, "Discovered By Agent / Host" column in Migration Priority, and network listener matrix.
+   - **`Vbom.tsx` (Vendor BOM)**: Filter by agent, "Supplied Bank Host / Agent" column in Vendor Registry, and vendor contract matrix.
+
+### 3. Verification & Test Results
+- Ran 48 Vitest tests across `Hbom.test.tsx`, `Hbom.workspace.test.tsx`, `Sbom.workspace.test.tsx`, `Cbom.test.tsx`, `Nbom.workspace.test.tsx`, and `Vbom.workspace.test.tsx` (48/48 passed).
 
 ---
 

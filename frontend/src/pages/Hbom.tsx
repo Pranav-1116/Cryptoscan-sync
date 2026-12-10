@@ -13,6 +13,8 @@ import {
 import { useChannelRefresh } from "../lib/realtime.js";
 import { apiLiveBom, LiveBomResponse, apiHbomEstate, apiHbomPin, apiHbomSnapshot, apiHbomSnapshots, apiHbomSnapshotDiff, HbomEstateDocument, HbomEstateComponent, HbomSnapshotMeta, HbomSnapshotDiff } from "../lib/api.js";
 import { IconCertificate, IconCrypto, IconHardware, IconTarget, IconClock, IconSecurity, IconInfo, IconWarn, IconSearch } from "../components/icons";
+import AgentBomFilter, { AgentFleetMatrix } from "../components/AgentBomFilter";
+import { findAgent, inferAgentForBomItem } from "../lib/agentRegistry";
 
 /* HBOM — two honest surfaces visualized:
    1. Live-scan BOM (hardware a scan-run happened to see)
@@ -109,6 +111,8 @@ export default function Hbom() {
   const estate = usePollingApi(apiHbomEstate, 8000, [], { channels: ["estate", "crypto"] });
   const estateDoc = (estate.data ?? null) as HbomEstateDocument | null;
   const estateLive = estate.source === "live";
+
+  const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
 
   const [snapshots, setSnapshots] = useState<HbomSnapshotMeta[]>([]);
   const [snapshotsNote, setSnapshotsNote] = useState("");
@@ -209,6 +213,25 @@ export default function Hbom() {
     return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 5);
   }, [estateDoc]);
 
+  const filteredEstateComponents = useMemo(() => {
+    if (!estateDoc?.components) return [];
+    if (!selectedAgent) return estateDoc.components;
+    return estateDoc.components.filter((c) => {
+      if (c.evidence?.agent_id && (c.evidence.agent_id === selectedAgent || findAgent(c.evidence.agent_id)?.system === selectedAgent)) return true;
+      const inferred = inferAgentForBomItem(c.asset_id, c.name, c.device_type);
+      return inferred.name === selectedAgent || inferred.system === selectedAgent;
+    });
+  }, [estateDoc, selectedAgent]);
+
+  const filteredDevices = useMemo(() => {
+    if (!devices) return [];
+    if (!selectedAgent) return devices;
+    return devices.filter((d: any) => {
+      const inferred = inferAgentForBomItem(d.ref, d.name, d.type);
+      return inferred.name === selectedAgent || inferred.system === selectedAgent;
+    });
+  }, [devices, selectedAgent]);
+
   const ringPct = estateRead ? anchoredShare : 0;
   const ringTone = estateRead ? "green" : "slate";
 
@@ -262,6 +285,8 @@ export default function Hbom() {
       </div>
 
       {active === "overview" && (<>
+      <AgentBomFilter currentAgent={selectedAgent} onSelectAgent={setSelectedAgent} bomKind="HBOM" />
+
       {/* KPI cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginBottom: 18 }}>
         <div className="panel" style={{ padding: 0, overflow: "hidden", borderTop: "2px solid var(--accent)" }}>
@@ -391,18 +416,26 @@ export default function Hbom() {
         </div>
         <div style={{ overflowX: "auto" }}>
           <table className="tbl" style={{ width: "100%" }}>
-            <thead><tr><th>Type</th><th>Vendor / Component</th><th>Firmware</th><th>Capabilities</th><th>Host</th></tr></thead>
+            <thead><tr><th>Type</th><th>Vendor / Component</th><th>Firmware</th><th>Capabilities</th><th>Host / Agent</th></tr></thead>
             <tbody>
-              {devices.map((h: any) => (
-                <tr key={h.ref + h.name}>
-                  <td><Badge tone="violet">{h.type}</Badge></td>
-                  <td><span className="mono" style={{ fontWeight: 700, fontSize: 12 }}>{h.name}</span></td>
-                  <td><span style={{ fontFamily: "var(--mono)", fontSize: 11 }}>{h.version || "—"}</span></td>
-                  <td><span style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{(h.caps ?? []).length ? h.caps.map((c: string) => <Badge key={c} tone="slate">{c}</Badge>) : <span style={{ color: "var(--faint)", fontSize: 11 }}>—</span>}</span></td>
-                  <td><span className="mono" style={{ fontSize: 11, color: "var(--dim)" }}>{h.ref}</span></td>
-                </tr>
-              ))}
-              {!devices.length && (
+              {filteredDevices.map((h: any) => {
+                const inferred = inferAgentForBomItem(h.ref, h.name, h.type);
+                return (
+                  <tr key={h.ref + h.name}>
+                    <td><Badge tone="violet">{h.type}</Badge></td>
+                    <td><span className="mono" style={{ fontWeight: 700, fontSize: 12 }}>{h.name}</span></td>
+                    <td><span style={{ fontFamily: "var(--mono)", fontSize: 11 }}>{h.version || "—"}</span></td>
+                    <td><span style={{ display: "flex", gap: 4, flexWrap: "wrap" }}>{(h.caps ?? []).length ? h.caps.map((c: string) => <Badge key={c} tone="slate">{c}</Badge>) : <span style={{ color: "var(--faint)", fontSize: 11 }}>—</span>}</span></td>
+                    <td>
+                      <span className="mono" style={{ fontSize: 11, color: "var(--dim)", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        <Badge tone={inferred.tone}>{inferred.system}</Badge>
+                        <span>{h.ref}</span>
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+              {!filteredDevices.length && (
                 <tr><td colSpan={5} style={{ padding: 28, textAlign: "center", color: "var(--dim)" }}><div style={{ fontWeight: 600, color: "var(--text)" }}>No HBOM yet</div><div style={{ fontSize: 12, marginTop: 4 }}><span title={"Run a live hardware scan in Operations → Realtime scanners — empty is not fabricated"}>{"Run a live hardware scan in Operations → Realtime scanners"}</span></div></td></tr>
               )}
             </tbody>
@@ -423,7 +456,7 @@ export default function Hbom() {
           </div>
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
             {estateLive && <LiveBadge source="live" label="LIVE" />}
-            <Badge tone={ec ? "violet" : "slate"}>{estateRead ? `${ec} ESTATE` : "estate not read"}</Badge>
+            <Badge tone={ec ? "violet" : "slate"}>{estateRead ? `${selectedAgent ? filteredEstateComponents.length : ec} ${selectedAgent ? "MATCHING" : "ESTATE"}` : "estate not read"}</Badge>
             {meta?.hsm_count ? <Badge tone="violet">HSM {meta.hsm_count}</Badge> : null}
             {meta?.tpm_count ? <Badge tone="violet">TPM {meta.tpm_count}</Badge> : null}
             <Badge tone="slate">0 deps — declared</Badge>
@@ -438,29 +471,50 @@ export default function Hbom() {
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table className="tbl" style={{ width: "100%" }}>
-              <thead><tr><th>Asset</th><th>Vendor / Model</th><th>Type</th><th>Firmware</th><th>Modules</th><th>Agent</th><th>Last seen</th><th>Evidence</th></tr></thead>
+              <thead><tr><th>Asset</th><th>Vendor / Model</th><th>Type</th><th>Firmware</th><th>Modules</th><th>Agent / Bank Host</th><th>Last seen</th><th>Evidence</th></tr></thead>
               <tbody>
-                {estateDoc.components.map((c) => (
-                  <tr key={c.asset_id}>
-                    <td><span className="mono" style={{ fontWeight: 700, fontSize: 12 }}>{c.asset_id}</span></td>
-                    <td><span className="mono" style={{ fontSize: 11 }}>{c.name}</span></td>
-                    <td><Badge tone="violet">{c.device_type}</Badge></td>
-                    <td><span style={{ fontFamily: "var(--mono)", fontSize: 11 }}>{typeof c.firmware?.details === "string" ? c.firmware.details : ((c.firmware?.details as any)?.version || "—")}</span></td>
-                    <td><span style={{ display: "flex", gap: 4 }}>{c.security_modules?.hsm ? <Badge tone="green">HSM</Badge> : null}{c.security_modules?.tpm ? <Badge tone="green">TPM</Badge> : null}{!c.security_modules?.hsm && !c.security_modules?.tpm ? <span style={{ color: "var(--faint)", fontSize: 11 }}>—</span> : null}</span></td>
-                    <td><span className="mono" style={{ fontSize: 11, color: "var(--dim)" }}>{c.evidence?.agent_id || (fromObservation(c, estateSource) ? "no agent (imported)" : "—")}</span></td>
-                    <td><span style={{ fontSize: 11, color: "var(--dim)" }}>{c.evidence?.last_seen ? new Date(c.evidence.last_seen).toLocaleDateString() : "—"}</span></td>
-                    <td><span style={{ display: "flex", gap: 4, flexWrap: "wrap" }}><Badge tone={fromObservation(c, estateSource) ? "amber" : "slate"}>{c.evidence?.evidence_ids?.length ?? 0} refs</Badge>{fromObservation(c, estateSource) ? <Badge tone="amber">imported</Badge> : null}</span></td>
-                  </tr>
-                ))}
+                {filteredEstateComponents.map((c) => {
+                  const inferred = inferAgentForBomItem(c.asset_id, c.name, c.device_type);
+                  return (
+                    <tr key={c.asset_id}>
+                      <td><span className="mono" style={{ fontWeight: 700, fontSize: 12 }}>{c.asset_id}</span></td>
+                      <td><span className="mono" style={{ fontSize: 11 }}>{c.name}</span></td>
+                      <td><Badge tone="violet">{c.device_type}</Badge></td>
+                      <td><span style={{ fontFamily: "var(--mono)", fontSize: 11 }}>{typeof c.firmware?.details === "string" ? c.firmware.details : ((c.firmware?.details as any)?.version || "—")}</span></td>
+                      <td><span style={{ display: "flex", gap: 4 }}>{c.security_modules?.hsm ? <Badge tone="green">HSM</Badge> : null}{c.security_modules?.tpm ? <Badge tone="green">TPM</Badge> : null}{!c.security_modules?.hsm && !c.security_modules?.tpm ? <span style={{ color: "var(--faint)", fontSize: 11 }}>—</span> : null}</span></td>
+                      <td>
+                        <span className="mono" style={{ fontSize: 11, color: "var(--dim)" }}>
+                          {c.evidence?.agent_id ? (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                              <Badge tone={findAgent(c.evidence.agent_id)?.tone || inferred.tone}>
+                                {findAgent(c.evidence.agent_id)?.system || inferred.system}
+                              </Badge>
+                              <span>{c.evidence.agent_id}</span>
+                            </span>
+                          ) : (fromObservation(c, estateSource) ? "no agent (imported)" : (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                              <Badge tone={inferred.tone}>{inferred.system}</Badge>
+                              <span>{inferred.name}</span>
+                            </span>
+                          ))}
+                        </span>
+                      </td>
+                      <td><span style={{ fontSize: 11, color: "var(--dim)" }}>{c.evidence?.last_seen ? new Date(c.evidence.last_seen).toLocaleDateString() : "—"}</span></td>
+                      <td><span style={{ display: "flex", gap: 4, flexWrap: "wrap" }}><Badge tone={fromObservation(c, estateSource) ? "amber" : "slate"}>{c.evidence?.evidence_ids?.length ?? 0} refs</Badge>{fromObservation(c, estateSource) ? <Badge tone="amber">imported</Badge> : null}</span></td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
-            {!estateDoc.components.length && <div style={{ padding: 20, textAlign: "center", color: "var(--dim)", fontSize: 12 }}><span title={"No hardware assets persisted for this environment — empty, not fabricated"}>{"No hardware assets persisted for this environment"}</span></div>}
+            {!filteredEstateComponents.length && <div style={{ padding: 20, textAlign: "center", color: "var(--dim)", fontSize: 12 }}><span title={"No hardware assets persisted for this environment — empty, not fabricated"}>{"No hardware assets persisted for this environment"}</span></div>}
           </div>
         )}
         {estateDoc && <div style={{ padding: "10px 16px", background: "var(--bg-2)", borderTop: "1px solid var(--line)", fontSize: 11, color: "var(--dim)", display: "flex", gap: 8, flexWrap: "wrap" }}><span>Sources: {meta?.sources?.join(", ") || "—"}</span>
           {(meta?.notes ?? []).map((note) => <span key={note} style={{ color: "var(--dim)" }}>{note}</span>)}
           <span style={{ marginLeft: "auto", fontFamily: "var(--mono)" }}>NOT TechBOM hardware layer · NOT live engine memory</span></div>}
       </div>
+
+      <AgentFleetMatrix />
 
       {/* Pinned snapshots */}
       <div className="panel" style={{ padding: 0, overflow: "hidden" }}>

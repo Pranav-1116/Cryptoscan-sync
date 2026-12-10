@@ -34,6 +34,8 @@ import CbomLegacyReview from "../components/CbomLegacyReview";
 import HostEvidencePanel from "../components/HostEvidencePanel";
 import PortfolioDependencyPanel from "../components/PortfolioDependencyPanel";
 import { ICON_SM, IconCaretDown, IconCaretRight, IconCloud, IconComponent, IconCrypto, IconInfo, IconSearch, IconSecurity, IconTarget } from "../components/icons";
+import AgentBomFilter, { AgentFleetMatrix } from "../components/AgentBomFilter";
+import { findAgent, inferAgentForBomItem } from "../lib/agentRegistry";
 
 /* One row per canonical identity from the unified cross-BOM query.
  * Every field below is echoed from the backend response — nothing is
@@ -188,6 +190,7 @@ function CbomContent() {
   // renderings — the live query above regenerates; these do not
   const [scans, setScans] = useState<{ scan_id: string; status: string; target_location: string }[]>([]);
   const [selectedScan, setSelectedScan] = useState<string>("");
+  const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
   const [snapshots, setSnapshots] = useState<any[]>([]);
   const [snapshotsNote, setSnapshotsNote] = useState<string>("");
   const [snapshotsLoaded, setSnapshotsLoaded] = useState(false);
@@ -346,7 +349,10 @@ function CbomContent() {
       (filterLinkage === "LINKED" && c.linked) ||
       (filterLinkage === "UNLINKED" && !c.linked) ||
       (filterLinkage === "CONFLICTS" && c.conflicts.length > 0);
-    return matchesSearch && matchesLinkage;
+    if (!matchesSearch || !matchesLinkage) return false;
+    if (!selectedAgent) return true;
+    const inferred = inferAgentForBomItem(c.identity, c.label, c.kind);
+    return inferred.name === selectedAgent || inferred.system === selectedAgent;
   });
 
   const linkedCount = components.filter((c) => c.linked).length;
@@ -441,6 +447,7 @@ function CbomContent() {
       </div>
 
       {active === "overview" && (<>
+      <AgentBomFilter currentAgent={selectedAgent} onSelectAgent={setSelectedAgent} bomKind="CBOM" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginBottom: 18 }}>
         <div className="panel" style={{ padding: 0, overflow: "hidden", borderTop: "2px solid var(--accent)" }}>
           <div style={{ padding: "16px 16px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -574,6 +581,7 @@ function CbomContent() {
               <tr>
                 <th style={{ width: "36px" }}></th>
                 <th>Identity & Label</th>
+                <th>Discovered By Agent / Host</th>
                 <th>Kind</th>
                 <th>Source BOMs</th>
                 <th>Linkage</th>
@@ -583,6 +591,7 @@ function CbomContent() {
             <tbody>
               {filtered.map((item) => {
                 const isExpanded = expandedRow === item.identity;
+                const inferred = inferAgentForBomItem(item.identity, item.label, item.kind);
                 return (
                   <React.Fragment key={item.identity}>
                     <tr
@@ -595,6 +604,12 @@ function CbomContent() {
                       <td>
                         <div style={{ fontWeight: 600, color: "var(--text)", fontFamily: "var(--mono)", fontSize: "13px" }}>{item.identity}</div>
                         <div style={{ fontSize: "11px", color: "var(--dim)" }}>{item.label}</div>
+                      </td>
+                      <td>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                          <Badge tone={inferred.tone}>{inferred.system}</Badge>
+                          <span className="mono muted" style={{ fontSize: 11 }}>{inferred.name}</span>
+                        </span>
                       </td>
                       <td>
                         <span style={{ fontSize: "12px", fontFamily: "var(--mono)" }}>{item.kind}</span>
@@ -625,7 +640,7 @@ function CbomContent() {
                     {/* Expandable per-BOM observation detail — real refs and values */}
                     {isExpanded && (
                       <tr>
-                        <td colSpan={6} style={{ padding: "16px 20px 20px 48px", background: "var(--bg-2)", borderBottom: "1px solid var(--line)" }}>
+                        <td colSpan={7} style={{ padding: "16px 20px 20px 48px", background: "var(--bg-2)", borderBottom: "1px solid var(--line)" }}>
                           <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--faint)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: "10px" }}>
                             Observations per BOM
                           </div>
@@ -676,7 +691,7 @@ function CbomContent() {
               })}
               {filtered.length === 0 && !loading && (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: "center", padding: "40px", color: "var(--dim)" }}>
+                  <td colSpan={7} style={{ textAlign: "center", padding: "40px", color: "var(--dim)" }}>
                     <div style={{ fontSize: "15px", fontWeight: 600, color: "var(--text)", marginBottom: "4px" }}>
                       No CBOM identities found
                     </div>
@@ -708,6 +723,8 @@ function CbomContent() {
           <span style={{ marginLeft: "auto", fontFamily: "var(--mono)" }}>ONE asset model · four layers</span>
         </div>
       </div>
+
+      <AgentFleetMatrix />
 
       {/* Import, historical review and offline host evidence — outside the table, full width */}
       <div className="cbom-side-by-side">

@@ -15,6 +15,8 @@ import {
 } from "../lib/api.js";
 import { IconTarget, IconClock, IconSecurity, IconHardware, IconInfo, IconSearch, IconCertificate } from "../components/icons";
 import { IconCrypto, IconComponent, IconCloud } from "../components/icons";
+import AgentBomFilter, { AgentFleetMatrix } from "../components/AgentBomFilter";
+import { findAgent, inferAgentForBomItem } from "../lib/agentRegistry";
 
 const VBOM_TABS: Array<{ id: string; label: string }> = [
   { id: "overview", label: "VBOM Overview" },
@@ -100,14 +102,24 @@ export default function Vbom() {
   const total = bomRead ? (state?.layers?.vendor?.count ?? vendorComponents.length) : null;
   const estateTotal = state?.total_components ?? null;
   const [q, setQ] = useState("");
+  const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
-    if (!q.trim()) return vendors;
-    const t = q.toLowerCase();
-    return vendors.filter((v) =>
-      v.name.toLowerCase().includes(t) || v.id.toLowerCase().includes(t) || String(v.vendor_type||"").toLowerCase().includes(t)
-    );
-  }, [vendors, q]);
+    let list = vendors;
+    if (q.trim()) {
+      const t = q.toLowerCase();
+      list = list.filter((v) =>
+        v.name.toLowerCase().includes(t) || v.id.toLowerCase().includes(t) || String(v.vendor_type||"").toLowerCase().includes(t)
+      );
+    }
+    if (selectedAgent) {
+      list = list.filter((v) => {
+        const inferred = inferAgentForBomItem(v.id, v.name, (v.systems || []).join(" "));
+        return inferred.name === selectedAgent || inferred.system === selectedAgent;
+      });
+    }
+    return list;
+  }, [vendors, q, selectedAgent]);
 
   const criticalCount = vendors.filter((v) => String(v.criticality||"").toUpperCase()==="CRITICAL" || String(v.criticality||"").toUpperCase()==="HIGH").length;
   // Every bar below is a share of something that was actually measured, or it
@@ -166,6 +178,7 @@ export default function Vbom() {
       </div>
 
       {active === "overview" && (<>
+      <AgentBomFilter currentAgent={selectedAgent} onSelectAgent={setSelectedAgent} bomKind="VBOM" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginBottom: 18 }}>
         <div className="panel" style={{ padding: 0, overflow: "hidden", borderTop: "2px solid var(--green)" }}>
           <div style={{ padding: "16px 16px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -285,19 +298,28 @@ export default function Vbom() {
         </div>
         <div style={{ overflowX: "auto" }}>
           <table className="tbl" style={{ width: "100%" }}>
-            <thead><tr><th>Vendor</th><th>Type</th><th>Criticality</th><th>Systems</th><th>Contract end</th><th>Supply count</th></tr></thead>
+            <thead><tr><th>Vendor</th><th>Supplied Bank Host / Agent</th><th>Type</th><th>Criticality</th><th>Systems</th><th>Contract end</th><th>Supply count</th></tr></thead>
             <tbody>
-              {filtered.slice(0, 60).map((v) => (
-                <tr key={v.id}>
-                  <td><span style={{ fontWeight: 700, fontSize: 12 }}>{v.name}</span><span style={{ fontSize: 10, color: "var(--faint)", fontFamily: "var(--mono)", marginLeft: 6 }}>{v.id.slice(0,8)}</span></td>
-                  <td><Badge tone="slate">{v.vendor_type || "—"}</Badge></td>
-                  <td><Badge tone={String(v.criticality).toUpperCase()==="CRITICAL"||String(v.criticality).toUpperCase()==="HIGH" ? "red" : String(v.criticality).toUpperCase()==="MEDIUM" ? "amber" : "green"}>{v.criticality || "—"}</Badge></td>
-                  <td><span style={{ fontSize: 11 }}>{v.system_count} · {(v.systems||[]).slice(0,2).join(", ")}{v.system_count>2?"…":""}</span></td>
-                  <td><span style={{ fontSize: 11, color: "var(--dim)", fontFamily: "var(--mono)" }}>{v.contract_end_date ? new Date(v.contract_end_date).toLocaleDateString() : "—"}</span></td>
-                  <td><Bar value={Math.min(1, (v.system_count||0)/8)} tone={String(v.criticality).toUpperCase()==="CRITICAL" ? "red" : "green"} /></td>
-                </tr>
-              ))}
-              {!filtered.length && <tr><td colSpan={6} style={{ padding: 28, textAlign: "center", color: "var(--dim)" }}><div style={{ fontWeight: 600, color: "var(--text)" }}>No VBOM yet</div><div style={{ fontSize: 12, marginTop: 4 }}>Add vendors in Discovery → Vendors, then scan to link them</div></td></tr>}
+              {filtered.slice(0, 60).map((v) => {
+                const inferred = inferAgentForBomItem(v.id, v.name, (v.systems || []).join(" "));
+                return (
+                  <tr key={v.id}>
+                    <td><span style={{ fontWeight: 700, fontSize: 12 }}>{v.name}</span><span style={{ fontSize: 10, color: "var(--faint)", fontFamily: "var(--mono)", marginLeft: 6 }}>{v.id.slice(0,8)}</span></td>
+                    <td>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        <Badge tone={inferred.tone}>{inferred.system}</Badge>
+                        <span className="mono muted" style={{ fontSize: 11 }}>{inferred.name}</span>
+                      </span>
+                    </td>
+                    <td><Badge tone="slate">{v.vendor_type || "—"}</Badge></td>
+                    <td><Badge tone={String(v.criticality).toUpperCase()==="CRITICAL"||String(v.criticality).toUpperCase()==="HIGH" ? "red" : String(v.criticality).toUpperCase()==="MEDIUM" ? "amber" : "green"}>{v.criticality || "—"}</Badge></td>
+                    <td><span style={{ fontSize: 11 }}>{v.system_count} · {(v.systems||[]).slice(0,2).join(", ")}{v.system_count>2?"…":""}</span></td>
+                    <td><span style={{ fontSize: 11, color: "var(--dim)", fontFamily: "var(--mono)" }}>{v.contract_end_date ? new Date(v.contract_end_date).toLocaleDateString() : "—"}</span></td>
+                    <td><Bar value={Math.min(1, (v.system_count||0)/8)} tone={String(v.criticality).toUpperCase()==="CRITICAL" ? "red" : "green"} /></td>
+                  </tr>
+                );
+              })}
+              {!filtered.length && <tr><td colSpan={7} style={{ padding: 28, textAlign: "center", color: "var(--dim)" }}><div style={{ fontWeight: 600, color: "var(--text)" }}>No VBOM yet</div><div style={{ fontSize: 12, marginTop: 4 }}>Add vendors in Discovery → Vendors, then scan to link them</div></td></tr>}
             </tbody>
           </table>
         </div>
@@ -309,6 +331,8 @@ export default function Vbom() {
           <span style={{ marginLeft: "auto", fontFamily: "var(--mono)" }}>ONE asset model · four layers</span>
         </div>
       </div>
+
+      <AgentFleetMatrix />
       </>)}
       {active === "vendors" && <VbomVendors />}
       {active === "products" && <VbomProducts />}
