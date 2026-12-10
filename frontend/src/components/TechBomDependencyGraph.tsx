@@ -5,7 +5,7 @@ import { Badge } from "./ui.jsx";
 /* Technology BOM dependency graph.
 
    Columns by BOM layer (software → crypto → hardware → vendors → certificates),
-   one row per component, with multi-format views (Column Flow, Tier Architecture,
+   one row per component, with multi-format views (Tier Architecture, Column Flow,
    Dependency Matrix, Hierarchical Tree).
    Only the edges the BOM records (`state.dependencies`) are drawn — nothing is
    inferred from counts. An edge end that is not a BOM component is shown in its own
@@ -136,11 +136,12 @@ const ROW = 22;
 const TOP = 34;
 const WIDTH = 1100;
 
-type GraphFormat = "columns" | "tiers" | "matrix" | "tree";
+export type GraphFormat = "tiers" | "columns" | "matrix" | "tree";
 
 export default function TechBomDependencyGraph({ state }: { state: TechBomState }) {
   const graph = useMemo(() => buildDependencyGraph(state), [state]);
-  const [format, setFormat] = useState<GraphFormat>("columns");
+  // Default to Tier Architecture for clean, compact overview without 7,000px scrolling
+  const [format, setFormat] = useState<GraphFormat>("tiers");
   const [connectedOnly, setConnectedOnly] = useState(true);
   const [hidden, setHidden] = useState<Set<LayerKey>>(new Set());
   const [query, setQuery] = useState("");
@@ -149,6 +150,7 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
   const [limitExternal, setLimitExternal] = useState(true);
   const [matrixFilter, setMatrixFilter] = useState<string>("all");
   const [treeExpanded, setTreeExpanded] = useState<Set<string>>(new Set(["sbom|app:sys-core", "all"]));
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   const hasEdges = graph.edges.length > 0;
   const showAll = !connectedOnly || !hasEdges;
@@ -176,20 +178,52 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
     return set;
   }, [focus, visibleEdges]);
 
+  // Grouped external categories
+  const externalStats = useMemo(() => {
+    const ext = graph.nodes.filter((n) => n.layer === "external");
+    const images: DepNode[] = [];
+    const packages: DepNode[] = [];
+    const libraries: DepNode[] = [];
+    const others: DepNode[] = [];
+    ext.forEach((n) => {
+      const l = n.label.toLowerCase();
+      if (l.startsWith("image:")) images.push(n);
+      else if (l.startsWith("package:") || l.startsWith("pypi") || l.startsWith("npm")) packages.push(n);
+      else if (l.startsWith("library:") || l.startsWith("lib")) libraries.push(n);
+      else others.push(n);
+    });
+    return { total: ext.length, images, packages, libraries, others };
+  }, [graph]);
+
+  // In column mode, if limitExternal is active and external nodes > 12, cap the external column
+  const renderedColumns = useMemo(() => {
+    const copy = new Map<LayerKey, DepNode[]>();
+    for (const l of LAYERS) {
+      const list = columns.get(l.key) || [];
+      if (l.key === "external" && limitExternal && list.length > 15) {
+        // Keep top 12 connected external nodes + create grouped category placeholders
+        copy.set(l.key, list.slice(0, 12));
+      } else {
+        copy.set(l.key, list);
+      }
+    }
+    return copy;
+  }, [columns, limitExternal]);
+
   const colWidth = activeColumns.length ? WIDTH / activeColumns.length : WIDTH;
   const boxWidth = Math.max(120, colWidth - 46);
   const maxChars = Math.floor((boxWidth - 14 - 26) / 6.7);
   const place = new Map<string, { x: number; y: number; col: number }>();
   activeColumns.forEach((layer, ci) => {
-    columns.get(layer.key)!.forEach((n, ri) => place.set(n.id, { x: ci * colWidth + 6, y: TOP + ri * ROW, col: ci }));
+    (renderedColumns.get(layer.key) || []).forEach((n, ri) => place.set(n.id, { x: ci * colWidth + 6, y: TOP + ri * ROW, col: ci }));
   });
-  const rows = Math.max(1, ...activeColumns.map((l) => columns.get(l.key)!.length));
+  const rows = Math.max(1, ...activeColumns.map((l) => (renderedColumns.get(l.key) || []).length));
   const height = TOP + rows * ROW + 10;
   const hiddenUnconnected = connectedOnly && hasEdges
     ? graph.nodes.filter((n) => n.degree === 0 && !hidden.has(n.layer)).length : 0;
 
   const path = (e: DepEdge) => {
-    const a = place.get(e.source)!, b = place.get(e.target)!;
+    const a = place.get(e.source), b = place.get(e.target);
     if (!a || !b) return "";
     const ay = a.y + ROW / 2 - 2, by = b.y + ROW / 2 - 2;
     if (a.col === b.col) {
@@ -209,20 +243,6 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
   const outgoing = selected ? graph.edges.filter((e) => e.source === selected) : [];
   const incoming = selected ? graph.edges.filter((e) => e.target === selected) : [];
 
-  // Grouped external categories
-  const externalStats = useMemo(() => {
-    const ext = graph.nodes.filter((n) => n.layer === "external");
-    let images = 0, packages = 0, libraries = 0, others = 0;
-    ext.forEach((n) => {
-      const l = n.label.toLowerCase();
-      if (l.startsWith("image:")) images++;
-      else if (l.startsWith("package:") || l.startsWith("pypi") || l.startsWith("npm")) packages++;
-      else if (l.startsWith("library:") || l.startsWith("lib")) libraries++;
-      else others++;
-    });
-    return { total: ext.length, images, packages, libraries, others };
-  }, [graph]);
-
   if (graph.nodes.length === 0) {
     return <div className="empty">No components yet — run a scan to populate the Technology BOM.</div>;
   }
@@ -230,28 +250,16 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
   return (
     <div className="depgraph">
       {/* Format Switcher */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, padding: "8px 12px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, padding: "10px 14px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--faint)", textTransform: "uppercase", letterSpacing: ".06em", marginRight: 4 }}>Graph Format:</span>
-          <button
-            type="button"
-            onClick={() => setFormat("columns")}
-            style={{
-              fontSize: 11.5, padding: "4px 10px", borderRadius: "var(--r)", cursor: "pointer",
-              border: `1px solid ${format === "columns" ? "var(--cyan)" : "var(--line)"}`,
-              background: format === "columns" ? "color-mix(in srgb, var(--cyan) 14%, transparent)" : "transparent",
-              color: format === "columns" ? "var(--cyan)" : "var(--dim)", fontWeight: format === "columns" ? 700 : 500,
-            }}
-          >
-            🏛️ Column Flow
-          </button>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--faint)", textTransform: "uppercase", letterSpacing: ".06em", marginRight: 4 }}>Graph View:</span>
           <button
             type="button"
             onClick={() => setFormat("tiers")}
             style={{
-              fontSize: 11.5, padding: "4px 10px", borderRadius: "var(--r)", cursor: "pointer",
+              fontSize: 12, padding: "5px 12px", borderRadius: "var(--r)", cursor: "pointer",
               border: `1px solid ${format === "tiers" ? "var(--cyan)" : "var(--line)"}`,
-              background: format === "tiers" ? "color-mix(in srgb, var(--cyan) 14%, transparent)" : "transparent",
+              background: format === "tiers" ? "color-mix(in srgb, var(--cyan) 16%, transparent)" : "transparent",
               color: format === "tiers" ? "var(--cyan)" : "var(--dim)", fontWeight: format === "tiers" ? 700 : 500,
             }}
           >
@@ -261,9 +269,9 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
             type="button"
             onClick={() => setFormat("matrix")}
             style={{
-              fontSize: 11.5, padding: "4px 10px", borderRadius: "var(--r)", cursor: "pointer",
+              fontSize: 12, padding: "5px 12px", borderRadius: "var(--r)", cursor: "pointer",
               border: `1px solid ${format === "matrix" ? "var(--cyan)" : "var(--line)"}`,
-              background: format === "matrix" ? "color-mix(in srgb, var(--cyan) 14%, transparent)" : "transparent",
+              background: format === "matrix" ? "color-mix(in srgb, var(--cyan) 16%, transparent)" : "transparent",
               color: format === "matrix" ? "var(--cyan)" : "var(--dim)", fontWeight: format === "matrix" ? 700 : 500,
             }}
           >
@@ -273,17 +281,29 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
             type="button"
             onClick={() => setFormat("tree")}
             style={{
-              fontSize: 11.5, padding: "4px 10px", borderRadius: "var(--r)", cursor: "pointer",
+              fontSize: 12, padding: "5px 12px", borderRadius: "var(--r)", cursor: "pointer",
               border: `1px solid ${format === "tree" ? "var(--cyan)" : "var(--line)"}`,
-              background: format === "tree" ? "color-mix(in srgb, var(--cyan) 14%, transparent)" : "transparent",
+              background: format === "tree" ? "color-mix(in srgb, var(--cyan) 16%, transparent)" : "transparent",
               color: format === "tree" ? "var(--cyan)" : "var(--dim)", fontWeight: format === "tree" ? 700 : 500,
             }}
           >
             🌲 Hierarchical Tree
           </button>
+          <button
+            type="button"
+            onClick={() => setFormat("columns")}
+            style={{
+              fontSize: 12, padding: "5px 12px", borderRadius: "var(--r)", cursor: "pointer",
+              border: `1px solid ${format === "columns" ? "var(--cyan)" : "var(--line)"}`,
+              background: format === "columns" ? "color-mix(in srgb, var(--cyan) 16%, transparent)" : "transparent",
+              color: format === "columns" ? "var(--cyan)" : "var(--dim)", fontWeight: format === "columns" ? 700 : 500,
+            }}
+          >
+            🏛️ Column Flow (Compact)
+          </button>
         </div>
 
-        {graph.external > 20 && (
+        {graph.external > 20 && format === "columns" && (
           <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "var(--dim)", cursor: "pointer" }}>
             <input type="checkbox" checked={limitExternal} onChange={(e) => setLimitExternal(e.target.checked)} />
             <span>Compact Referenced Items ({graph.external})</span>
@@ -338,10 +358,10 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
         </div>
       )}
 
-      {/* VIEW FORMAT 1: TIER ARCHITECTURE CANVAS */}
+      {/* VIEW FORMAT 1: TIER ARCHITECTURE CANVAS (DEFAULT MODERN COMPACT VIEW) */}
       {format === "tiers" && (
         <div style={{ border: "1px solid var(--line)", borderRadius: "var(--r)", background: "var(--bg-2)", padding: 16 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
             {LAYERS.filter((l) => l.key !== "external" && !hidden.has(l.key)).map((l) => {
               const comps = columns.get(l.key) || [];
               return (
@@ -401,25 +421,52 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
                   <Badge tone="slate">{graph.external}</Badge>
                 </div>
                 <div style={{ padding: 12, display: "grid", gap: 8 }}>
-                  <div style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)", display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                  <div
+                    onClick={() => setSelectedCategory(selectedCategory === "packages" ? null : "packages")}
+                    style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: `1px solid ${selectedCategory === "packages" ? "var(--cyan)" : "var(--line)"}`, display: "flex", justifyContent: "space-between", fontSize: 12, cursor: "pointer" }}
+                  >
                     <span>📦 NPM & PyPI Packages</span>
-                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700 }}>{externalStats.packages}</span>
+                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700, color: "var(--cyan)" }}>{externalStats.packages.length}</span>
                   </div>
-                  <div style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)", display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                  <div
+                    onClick={() => setSelectedCategory(selectedCategory === "images" ? null : "images")}
+                    style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: `1px solid ${selectedCategory === "images" ? "var(--cyan)" : "var(--line)"}`, display: "flex", justifyContent: "space-between", fontSize: 12, cursor: "pointer" }}
+                  >
                     <span>🐳 Container Images</span>
-                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700 }}>{externalStats.images}</span>
+                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700, color: "var(--cyan)" }}>{externalStats.images.length}</span>
                   </div>
-                  <div style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)", display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                  <div
+                    onClick={() => setSelectedCategory(selectedCategory === "libraries" ? null : "libraries")}
+                    style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: `1px solid ${selectedCategory === "libraries" ? "var(--cyan)" : "var(--line)"}`, display: "flex", justifyContent: "space-between", fontSize: 12, cursor: "pointer" }}
+                  >
                     <span>📚 Dynamic Libraries</span>
-                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700 }}>{externalStats.libraries}</span>
+                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700, color: "var(--cyan)" }}>{externalStats.libraries.length}</span>
                   </div>
-                  <div style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)", display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                  <div
+                    onClick={() => setSelectedCategory(selectedCategory === "others" ? null : "others")}
+                    style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: `1px solid ${selectedCategory === "others" ? "var(--cyan)" : "var(--line)"}`, display: "flex", justifyContent: "space-between", fontSize: 12, cursor: "pointer" }}
+                  >
                     <span>🌐 Hosts & Gateways</span>
-                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700 }}>{externalStats.others}</span>
+                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700, color: "var(--cyan)" }}>{externalStats.others.length}</span>
                   </div>
-                  <div style={{ fontSize: 11, color: "var(--dim)", marginTop: 4, lineHeight: 1.4 }}>
-                    Referenced dependencies are connected to software applications and runtime devices.
-                  </div>
+
+                  {selectedCategory && (
+                    <div style={{ marginTop: 6, maxHeight: 160, overflowY: "auto", border: "1px solid var(--line)", borderRadius: "var(--r)", padding: 6, background: "var(--bg-2)" }}>
+                      <div style={{ fontSize: 11, fontWeight: 700, color: "var(--dim)", marginBottom: 4 }}>
+                        {selectedCategory.toUpperCase()} ({selectedCategory === "packages" ? externalStats.packages.length : selectedCategory === "images" ? externalStats.images.length : selectedCategory === "libraries" ? externalStats.libraries.length : externalStats.others.length})
+                      </div>
+                      {(selectedCategory === "packages" ? externalStats.packages : selectedCategory === "images" ? externalStats.images : selectedCategory === "libraries" ? externalStats.libraries : externalStats.others).slice(0, 50).map((n) => (
+                        <div
+                          key={n.id}
+                          onClick={() => setSelected(n.id)}
+                          data-testid={`depnode-${n.id}`}
+                          style={{ fontSize: 11, fontFamily: "var(--mono)", padding: "2px 4px", cursor: "pointer", borderBottom: "1px solid var(--line)" }}
+                        >
+                          {n.label}
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -559,7 +606,7 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
 
       {/* VIEW FORMAT 4: COLUMN FLOW CANVAS (WITH MAX HEIGHT & SCROLL) */}
       {format === "columns" && (
-        <div className="depgraph-canvas" style={{ maxHeight: 520, overflow: "auto" }}>
+        <div className="depgraph-canvas" style={{ maxHeight: 420, overflow: "auto" }}>
           <svg viewBox={`0 0 ${WIDTH} ${height}`} width="100%" role="img"
             aria-label={`Dependency graph: ${visibleNodes.length} components, ${visibleEdges.length} dependencies`}
             style={{ minWidth: activeColumns.length * 190, display: "block" }}
@@ -567,7 +614,7 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
             {activeColumns.map((l, ci) => (
               <g key={l.key}>
                 <text x={ci * colWidth + 6} y={16} className="depgraph-colhead">
-                  {l.label.toUpperCase()} <tspan className="depgraph-colsub">· {l.short} · {columns.get(l.key)!.length}</tspan>
+                  {l.label.toUpperCase()} <tspan className="depgraph-colsub">· {l.short} · {(renderedColumns.get(l.key) || []).length}</tspan>
                 </text>
                 <line x1={ci * colWidth + 6} x2={ci * colWidth + 6 + boxWidth} y1={23} y2={23} stroke="var(--line)" />
               </g>
@@ -584,8 +631,9 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
               );
             })}
 
-            {activeColumns.map((l) => columns.get(l.key)!.map((n) => {
-              const p = place.get(n.id)!;
+            {activeColumns.map((l) => (renderedColumns.get(l.key) || []).map((n) => {
+              const p = place.get(n.id);
+              if (!p) return null;
               const dim = (focusSet && !focusSet.has(n.id)) || (q && !matches.has(n.id));
               const isSel = n.id === selected;
               const text = n.label.length > maxChars ? `${n.label.slice(0, maxChars - 1)}…` : n.label;
