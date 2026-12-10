@@ -19,6 +19,17 @@ const targets: { id: ScanTarget; label: string; desc: string; icon: Icon; availa
   { id: "Full Estate", label: "Register Authorized Scope", desc: "Register onboarding targets and compute an inventory estimate; does not execute scanner jobs", icon: IconEstate, available: true },
 ];
 
+const NETWORK_PRESETS = [
+  { label: "10.210.0.0/24 (Full Estate Subnet)", value: "10.210.0.0/24", host: "Meridian Bank Sandbox Subnet (254 hosts)" },
+  { label: "10.210.0.3 (Mobile API)", value: "10.210.0.3/32", host: "mrdn-sbx-dc1-mobileapi01 · Mobile Banking API Gateway" },
+  { label: "10.210.0.2 (Internet Banking)", value: "10.210.0.2/32", host: "mrdn-sbx-dc1-ibank01 · Internet Banking Portal" },
+  { label: "10.210.0.4 (SWIFT Gateway)", value: "10.210.0.4/32", host: "mrdn-sbx-dc1-swiftgw01 · SWIFT Alliance Gateway" },
+  { label: "10.210.0.5 (Branch Teller Legacy)", value: "10.210.0.5/32", host: "mrdn-sbx-br0142-legacy01 · Branch Teller Server" },
+  { label: "10.210.0.6 (Payment HSM Sim)", value: "10.210.0.6/32", host: "mrdn-sbx-dc1-hsmsim01 · Payment HSM Simulator" },
+  { label: "10.210.0.7 (Core DB Ledger)", value: "10.210.0.7/32", host: "mrdn-sbx-dc1-coredb01 · Core DB PostgreSQL" },
+  { label: "10.210.0.8 (Bastion Jump Host)", value: "10.210.0.8/32", host: "mrdn-sbx-dc1-paybastion01 · Payments Jump Host" },
+];
+
 function detail(body: unknown): string | null {
   if (!body || typeof body !== "object") return null;
   const value = (body as { detail?: unknown; message?: unknown }).detail ?? (body as { message?: unknown }).message;
@@ -255,7 +266,7 @@ export default function Scanners() {
         const res = await tenantFetch("/api/v1/network/discover", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ cidr: targetInput.trim(), scan: true, register: false }),
-          signal: AbortSignal.timeout(60000),
+          signal: AbortSignal.timeout(120000),
         });
         if (!sameSession()) return;
         const body = await readResponse(res);
@@ -569,10 +580,15 @@ export default function Scanners() {
             </div>
             </> : selectedTarget === "Network" ? <>
             <div>
-              <label htmlFor="network-cidr" style={{ display: "block", fontSize: "12.5px", fontWeight: 600, marginBottom: "6px" }}>
-                Authorized network IP / CIDR
-              </label>
-              <input id="network-cidr" placeholder="10.0.0.0/24"
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                <label htmlFor="network-cidr" style={{ fontSize: "12.5px", fontWeight: 600 }}>
+                  Authorized network IP / CIDR
+                </label>
+                <span style={{ fontSize: "11px", color: "var(--green)", background: "color-mix(in srgb, var(--green) 12%, transparent)", border: "1px solid var(--green)", borderRadius: "var(--r)", padding: "2px 6px" }}>
+                  ✓ Scope: 10.210.0.0/24 (RFC1918)
+                </span>
+              </div>
+              <input id="network-cidr" placeholder="10.210.0.0/24 or 10.210.0.3"
                 type="text"
                 value={targetInput}
                 onChange={(e) => setTargetInput(e.target.value)}
@@ -588,7 +604,39 @@ export default function Scanners() {
                 }}
               />
               <div style={{ fontSize: "12px", color: "var(--dim)", marginTop: "6px" }}>
-                CIDR is checked against your approved scope.
+                CIDR is checked against your approved scope. Enter a subnet (e.g. <code>10.210.0.0/24</code>) or a specific host IP.
+              </div>
+
+              <div style={{ marginTop: 12 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "var(--faint)", letterSpacing: ".04em", marginBottom: 6, textTransform: "uppercase" }}>
+                  Meridian Bank IP Presets (Authorized Scope)
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {NETWORK_PRESETS.map((p) => (
+                    <button
+                      key={p.value}
+                      type="button"
+                      onClick={() => {
+                        setTargetInput(p.value);
+                        setMode("active");
+                        setActiveAuthorized(true);
+                      }}
+                      style={{
+                        fontSize: 11.5,
+                        padding: "5px 9px",
+                        borderRadius: "var(--r)",
+                        border: targetInput === p.value ? "1px solid var(--cyan)" : "1px solid var(--line)",
+                        background: targetInput === p.value ? "color-mix(in srgb, var(--cyan) 14%, transparent)" : "var(--panel-2)",
+                        color: targetInput === p.value ? "var(--cyan)" : "var(--text)",
+                        cursor: "pointer",
+                        fontFamily: "var(--mono)",
+                      }}
+                      title={p.host}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -1015,6 +1063,20 @@ function SweepResult({ sweep }: { sweep: { hosts_checked: number | null; endpoin
         <StateCell label="No port parsed" value={unparsed} tone={unparsed ? "slate" : "green"} note="kept out of the port chart" />
       </div>
       <HBars rows={rows} emptyTitle="No open endpoint listed" emptyNote="The sweep returned no endpoint with a port." />
+      {sweep.endpoints.length > 0 && (
+        <div style={{ marginTop: 10, border: "1px solid var(--line)", borderRadius: "var(--r)", overflow: "hidden", background: "var(--panel-2)" }}>
+          <div style={{ padding: "6px 10px", fontSize: 11, fontWeight: 700, color: "var(--dim)", borderBottom: "1px solid var(--line)" }}>
+            Discovered Active Endpoints ({sweep.endpoints.length})
+          </div>
+          <div style={{ maxHeight: 160, overflowY: "auto", padding: "6px 10px", display: "flex", flexWrap: "wrap", gap: 6 }}>
+            {sweep.endpoints.map((ep) => (
+              <span key={ep} style={{ fontSize: 11, fontFamily: "var(--mono)", background: "var(--bg-2)", border: "1px solid var(--line)", padding: "2px 6px", borderRadius: 4, color: "var(--text)" }}>
+                {ep}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

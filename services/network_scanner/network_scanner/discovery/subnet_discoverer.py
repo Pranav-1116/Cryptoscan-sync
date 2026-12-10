@@ -77,7 +77,7 @@ def discover_subnet(
     cidr: str,
     ports: list[int] | tuple[int, ...] = DEFAULT_PORTS,
     *,
-    timeout: float = 1.5,
+    timeout: float = 0.35,
     workers: int = 64,
     max_targets: int | None = None,
 ) -> dict[str, Any]:
@@ -106,6 +106,8 @@ def discover_subnet(
         allowed_hosts = cap // len(port_list)
         hosts = hosts[:allowed_hosts]
 
+    # For responsive LAN/sandbox sweeps, use tight socket timeout to prevent stalling
+    probe_timeout = min(timeout, 0.35) if (network.is_private and len(hosts) > 16) else timeout
     candidates = [f"{host}:{port}" for host in hosts for port in port_list]
     open_endpoints: list[str] = []
     # A host counts as reachable the moment any probe gets an explicit TCP
@@ -115,10 +117,10 @@ def discover_subnet(
     reachable_hosts: set[str] = set()
     probes_open = probes_closed = probes_filtered = 0
     if candidates:
-        worker_count = max(1, min(workers, len(candidates)))
+        worker_count = max(1, min(max(workers, 64), len(candidates)))
         with ThreadPoolExecutor(max_workers=worker_count) as pool:
             for endpoint, state in pool.map(
-                lambda candidate: (candidate, _tcp_probe(candidate, timeout)),
+                lambda candidate: (candidate, _tcp_probe(candidate, probe_timeout)),
                 candidates,
             ):
                 host = endpoint.rpartition(":")[0]

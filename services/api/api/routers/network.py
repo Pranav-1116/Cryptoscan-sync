@@ -414,7 +414,7 @@ class SubnetDiscoverRequest(BaseModel):
     ports: list[Annotated[int, Field(ge=1, le=65535)]] = Field(
         default_factory=list, max_length=64
     )  # empty => DEFAULT_PORTS
-    timeout: float = Field(default=1.5, gt=0, le=30, allow_inf_nan=False)
+    timeout: float = Field(default=0.35, gt=0, le=30, allow_inf_nan=False)
     scan: bool = True
     register: bool = False  # upsert discovered endpoints into the due-scan rotation
     scan_frequency: str = "daily"  # hourly | daily | weekly | monthly
@@ -423,7 +423,7 @@ class SubnetDiscoverRequest(BaseModel):
     check_renegotiation: bool = False
     check_chain_sent: bool = False
     live_revocation: bool = False
-    workers: int | None = Field(default=None, ge=1, le=32)
+    workers: int | None = Field(default=None, ge=1, le=128)
 
 
 @router.post("/network/discover")
@@ -480,9 +480,9 @@ def discover_subnet_endpoints(
         target=safe_cidr,
         admission=admission,
         kind="discovery",
-        profile={**body.model_dump(exclude={"cidr"}), "ports": ports, "workers": body.workers or 8},
+        profile={**body.model_dump(exclude={"cidr"}), "ports": ports, "workers": body.workers or 64},
     ) as run:
-        result = discover_subnet(safe_cidr, ports, timeout=body.timeout, workers=body.workers or 8)
+        result = discover_subnet(safe_cidr, ports, timeout=body.timeout or 0.35, workers=body.workers or 64)
         if result.get("error"):
             raise HTTPException(422, detail="Network discovery could not evaluate the requested scope")
         endpoints = checked_hosts(result["endpoints"]) if result.get("endpoints") else []
@@ -501,7 +501,7 @@ def discover_subnet_endpoints(
             # Charge admitted attempts before the second external phase, as
             # direct/due paths do in their initial durable-job commit.
             db.commit()
-            scanned = NetworkTlsScanner(live=True, workers=body.workers or 8).scan_hosts(
+            scanned = NetworkTlsScanner(live=True, workers=body.workers or 64).scan_hosts(
                 endpoints,
                 scan_versions=body.scan_versions,
                 scan_ciphers=body.scan_ciphers,
