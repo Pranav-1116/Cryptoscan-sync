@@ -381,6 +381,15 @@ export default function CryptavaAgents() {
                 {openReport.authenticity === "VALID" ? "signature verified" : `signature ${String(openReport.authenticity).toLowerCase()}`}
               </Badge>
             )}
+            {open.config?.identity?.system && (
+              <Badge tone="violet" style={{ marginLeft: 6 }}>
+                System: {open.config.identity.system}
+              </Badge>
+            )}
+          </div>
+
+          <div style={{ fontSize: 12, color: "var(--dim)", background: "var(--panel-2)", padding: "8px 12px", borderRadius: "var(--r)", marginBottom: 14, border: "1px solid var(--line)" }}>
+            <b>Host Report Scope:</b> Showing evidence collected by <code>{open.name}</code> on this server. The <b>open</b> links navigate to the consolidated estate-wide BOM inventory.
           </div>
 
           <h4 style={{ margin: "0 0 6px" }}>Last report</h4>
