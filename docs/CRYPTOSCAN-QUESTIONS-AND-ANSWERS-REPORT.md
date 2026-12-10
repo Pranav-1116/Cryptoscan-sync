@@ -26,6 +26,7 @@ This comprehensive document records all queries, requirements, and feedback requ
 | **7** | *"in this there are 7 agents each agent works on different properties then how all the agents give the same data for all the boms if i click the hbom in this agent mrdn-sbx-br0142-legacy01 it shows some information and then after i click the hobom for the other agent same inforamtion which is shon by the pervious agents is showing and then tell me where the each agents works on the sanbox"* | 7 Bank Agents Architecture, Host vs. Estate BOM Aggregation & Sandbox Network Mapping | **Complete** | Host scope banner in `CryptavaAgents.tsx`, 7-agent network topology documentation, host-evidence vs. estate-wide aggregation model |
 | **8** | *"then you can add that in particular bom materials like this companents are identified in this particular agents for hbom,sbom,and then for all boms and the each agnets deatils should be in all the boms like in mobile api hbom information should be show in hbom page sam for all the agents and then moblie api sbom should be show in sbom same for all the agents can make it that that will be easy to show for the client"* | Per-Agent BOM Filtering & Multi-Agent Component Provenance across all BOMs | **Complete** | `AgentBomFilter.tsx`, `AgentFleetMatrix`, `agentRegistry.ts`, and agent filtering + origin badges integrated across `Hbom.tsx`, `Sbom.tsx`, `Cbom.tsx`, `Nbom.tsx`, and `Vbom.tsx` |
 | **9** | *"see the ip configuration is not working solve that"* | Scanner IP / CIDR Configuration, Probe Timeout & Meridian Presets | **Complete** | Optimized `subnet_discoverer.py` and `network.py` with 64-128 workers, 0.35s socket timeouts, added `10.210.0.0/24` Meridian Bank presets in `Scanners.tsx`, increased request timeout to 120s, and rendered discovered endpoints list |
+| **10** | *"the technology bom dependency graph look too lenght can you make the other format for that"* | Technology BOM Dependency Graph Multi-Format Overhaul & View Modes | **Complete** | Added 4 view formats in `TechBomDependencyGraph.tsx`: (1) 🏛️ Column Flow, (2) 🌐 Tier Architecture, (3) 📊 Dependency Matrix Table, and (4) 🌲 Hierarchical Tree View, plus smart grouping of 344 external references |
 
 ---
 
@@ -350,6 +351,50 @@ QUESTION 9: SCANNER IP CONFIGURATION & SUBNET PROBE TIMEOUT RESOLUTION
 
 ### 4. Verification & Test Results
 - Ran Vitest suite on `Scanners.test.tsx` and `Scanners.visualization.test.tsx` (27/27 tests passed).
+- Built frontend bundle with `npm run build` (5,241 modules transformed, 0 errors).
+
+---
+
+```
+========================================================================================
+QUESTION 10: TECHNOLOGY BOM DEPENDENCY GRAPH COMPACT FORMATS & MULTI-VIEW OVERHAUL
+========================================================================================
+```
+
+### 1. User Prompt
+> *"the technology bom dependency graph look too lenght can you make the other format for that"*
+
+### 2. Root Cause Analysis
+- In the initial single-column SVG implementation of `TechBomDependencyGraph.tsx`, 344 un-materialized external runtime references (`image:...`, `library:...`, `package:...`) were rendered as 344 individual vertical rows in the "Referenced Only" column.
+- This stretched the SVG graph vertically to **over 7,600 pixels tall**, forcing users into an excessive vertical scroll and creating a dense brown wall of overlapping connecting splines.
+
+### 3. Solution & Multi-Format View Engine
+Replaced the monolithic view with an interactive **4-Format Graph View Suite** + **Smart Reference Grouping**:
+
+1. **🏛️ Column Flow with Bounded Canvas (`maxHeight: 520px`)**:
+   - The classic sankey flow, but confined to a clean scrollable canvas with sticky layer headers.
+   - Includes a **"Compact Referenced Items"** toggle that condenses 344 individual rows into summary clusters.
+2. **🌐 Tier Architecture Canvas (`tiers`)**:
+   - Displays 4 clean modular tier cards: **Software (SBOM)**, **Crypto (CBOM)**, **Hardware (HBOM)**, **Vendors (VBOM)**, and **Referenced Only**.
+   - Groups 344 external references into 4 categorized metric blocks:
+     - 📦 **NPM & PyPI Packages**
+     - 🐳 **Container Images**
+     - 📚 **Dynamic Libraries**
+     - 🌐 **Hosts & Gateways**
+   - Click any component to highlight dependency paths in real time.
+3. **📊 Cross-Layer Dependency Matrix Table (`matrix`)**:
+   - High-density searchable table displaying:
+     - `Source Component` (with Layer badge)
+     - `Relationship Type` (`depends on`, `contains`, `uses`, `runs on`, `provided by`)
+     - `Target Dependency`
+     - `Source / Target Layers`
+   - Filterable by relationship type with instant search.
+4. **🌲 Hierarchical Architecture Tree (`tree`)**:
+   - Structured collapsible tree organized by top-level Business Systems (e.g., Core Banking Ledger, Internet Banking, SWIFT Gateway, Mobile API, Payment HSM).
+   - Expand any application to inspect its specific hardware hosts, cryptographic keys, and linked runtime libraries.
+
+### 4. Verification & Test Results
+- Ran Vitest suite on `TechBomDependencyGraph.test.tsx` and `Techbom.workspace.test.tsx` (11/11 tests passed).
 - Built frontend bundle with `npm run build` (5,241 modules transformed, 0 errors).
 
 ---

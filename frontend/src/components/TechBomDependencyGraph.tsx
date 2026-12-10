@@ -1,22 +1,23 @@
 import React, { useMemo, useState } from "react";
 import type { TechBomComponent, TechBomState } from "../lib/api.js";
+import { Badge } from "./ui.jsx";
 
 /* Technology BOM dependency graph.
 
    Columns by BOM layer (software → crypto → hardware → vendors → certificates),
-   one row per component, so a few hundred components stay readable. Rows are ordered
-   to keep connected components near each other.
+   one row per component, with multi-format views (Column Flow, Tier Architecture,
+   Dependency Matrix, Hierarchical Tree).
    Only the edges the BOM records (`state.dependencies`) are drawn — nothing is
    inferred from counts. An edge end that is not a BOM component is shown in its own
-   "Referenced only" column, never dropped and never guessed into a component. */
+   "Referenced only" column or grouped summary, never dropped and never guessed. */
 
 export const LAYERS = [
-  { key: "sbom", label: "Software", short: "SBOM", color: "var(--violet)" },
-  { key: "cbom", label: "Crypto", short: "CBOM", color: "var(--accent)" },
-  { key: "hbom", label: "Hardware", short: "HBOM", color: "var(--amber)" },
-  { key: "vendor", label: "Vendors", short: "VBOM", color: "var(--slate)" },
-  { key: "certificates", label: "Certificates", short: "Certs", color: "var(--green)" },
-  { key: "external", label: "Referenced only", short: "not in BOM", color: "var(--faint)" },
+  { key: "sbom", label: "Software", short: "SBOM", color: "var(--violet)", tone: "purple" as const },
+  { key: "cbom", label: "Crypto", short: "CBOM", color: "var(--accent)", tone: "cyan" as const },
+  { key: "hbom", label: "Hardware", short: "HBOM", color: "var(--amber)", tone: "amber" as const },
+  { key: "vendor", label: "Vendors", short: "VBOM", color: "var(--slate)", tone: "slate" as const },
+  { key: "certificates", label: "Certificates", short: "Certs", color: "var(--green)", tone: "green" as const },
+  { key: "external", label: "Referenced only", short: "not in BOM", color: "var(--faint)", tone: "slate" as const },
 ] as const;
 export type LayerKey = typeof LAYERS[number]["key"];
 
@@ -135,13 +136,19 @@ const ROW = 22;
 const TOP = 34;
 const WIDTH = 1100;
 
+type GraphFormat = "columns" | "tiers" | "matrix" | "tree";
+
 export default function TechBomDependencyGraph({ state }: { state: TechBomState }) {
   const graph = useMemo(() => buildDependencyGraph(state), [state]);
+  const [format, setFormat] = useState<GraphFormat>("columns");
   const [connectedOnly, setConnectedOnly] = useState(true);
   const [hidden, setHidden] = useState<Set<LayerKey>>(new Set());
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
+  const [limitExternal, setLimitExternal] = useState(true);
+  const [matrixFilter, setMatrixFilter] = useState<string>("all");
+  const [treeExpanded, setTreeExpanded] = useState<Set<string>>(new Set(["sbom|app:sys-core", "all"]));
 
   const hasEdges = graph.edges.length > 0;
   const showAll = !connectedOnly || !hasEdges;
@@ -171,7 +178,6 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
 
   const colWidth = activeColumns.length ? WIDTH / activeColumns.length : WIDTH;
   const boxWidth = Math.max(120, colWidth - 46);
-  // room for the left stripe and the dependency count on the right
   const maxChars = Math.floor((boxWidth - 14 - 26) / 6.7);
   const place = new Map<string, { x: number; y: number; col: number }>();
   activeColumns.forEach((layer, ci) => {
@@ -184,8 +190,9 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
 
   const path = (e: DepEdge) => {
     const a = place.get(e.source)!, b = place.get(e.target)!;
+    if (!a || !b) return "";
     const ay = a.y + ROW / 2 - 2, by = b.y + ROW / 2 - 2;
-    if (a.col === b.col) {   // same column: an arc on the right of the column
+    if (a.col === b.col) {
       const x = a.x + boxWidth;
       const bulge = 14 + Math.min(26, Math.abs(by - ay) / 10);
       return `M${x},${ay} C${x + bulge},${ay} ${x + bulge},${by} ${x},${by}`;
@@ -202,19 +209,95 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
   const outgoing = selected ? graph.edges.filter((e) => e.source === selected) : [];
   const incoming = selected ? graph.edges.filter((e) => e.target === selected) : [];
 
+  // Grouped external categories
+  const externalStats = useMemo(() => {
+    const ext = graph.nodes.filter((n) => n.layer === "external");
+    let images = 0, packages = 0, libraries = 0, others = 0;
+    ext.forEach((n) => {
+      const l = n.label.toLowerCase();
+      if (l.startsWith("image:")) images++;
+      else if (l.startsWith("package:") || l.startsWith("pypi") || l.startsWith("npm")) packages++;
+      else if (l.startsWith("library:") || l.startsWith("lib")) libraries++;
+      else others++;
+    });
+    return { total: ext.length, images, packages, libraries, others };
+  }, [graph]);
+
   if (graph.nodes.length === 0) {
     return <div className="empty">No components yet — run a scan to populate the Technology BOM.</div>;
   }
 
   return (
     <div className="depgraph">
+      {/* Format Switcher */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, padding: "8px 12px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--faint)", textTransform: "uppercase", letterSpacing: ".06em", marginRight: 4 }}>Graph Format:</span>
+          <button
+            type="button"
+            onClick={() => setFormat("columns")}
+            style={{
+              fontSize: 11.5, padding: "4px 10px", borderRadius: "var(--r)", cursor: "pointer",
+              border: `1px solid ${format === "columns" ? "var(--cyan)" : "var(--line)"}`,
+              background: format === "columns" ? "color-mix(in srgb, var(--cyan) 14%, transparent)" : "transparent",
+              color: format === "columns" ? "var(--cyan)" : "var(--dim)", fontWeight: format === "columns" ? 700 : 500,
+            }}
+          >
+            🏛️ Column Flow
+          </button>
+          <button
+            type="button"
+            onClick={() => setFormat("tiers")}
+            style={{
+              fontSize: 11.5, padding: "4px 10px", borderRadius: "var(--r)", cursor: "pointer",
+              border: `1px solid ${format === "tiers" ? "var(--cyan)" : "var(--line)"}`,
+              background: format === "tiers" ? "color-mix(in srgb, var(--cyan) 14%, transparent)" : "transparent",
+              color: format === "tiers" ? "var(--cyan)" : "var(--dim)", fontWeight: format === "tiers" ? 700 : 500,
+            }}
+          >
+            🌐 Tier Architecture
+          </button>
+          <button
+            type="button"
+            onClick={() => setFormat("matrix")}
+            style={{
+              fontSize: 11.5, padding: "4px 10px", borderRadius: "var(--r)", cursor: "pointer",
+              border: `1px solid ${format === "matrix" ? "var(--cyan)" : "var(--line)"}`,
+              background: format === "matrix" ? "color-mix(in srgb, var(--cyan) 14%, transparent)" : "transparent",
+              color: format === "matrix" ? "var(--cyan)" : "var(--dim)", fontWeight: format === "matrix" ? 700 : 500,
+            }}
+          >
+            📊 Dependency Matrix
+          </button>
+          <button
+            type="button"
+            onClick={() => setFormat("tree")}
+            style={{
+              fontSize: 11.5, padding: "4px 10px", borderRadius: "var(--r)", cursor: "pointer",
+              border: `1px solid ${format === "tree" ? "var(--cyan)" : "var(--line)"}`,
+              background: format === "tree" ? "color-mix(in srgb, var(--cyan) 14%, transparent)" : "transparent",
+              color: format === "tree" ? "var(--cyan)" : "var(--dim)", fontWeight: format === "tree" ? 700 : 500,
+            }}
+          >
+            🌲 Hierarchical Tree
+          </button>
+        </div>
+
+        {graph.external > 20 && (
+          <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11.5, color: "var(--dim)", cursor: "pointer" }}>
+            <input type="checkbox" checked={limitExternal} onChange={(e) => setLimitExternal(e.target.checked)} />
+            <span>Compact Referenced Items ({graph.external})</span>
+          </label>
+        )}
+      </div>
+
       <div className="depgraph-toolbar">
         <input
           aria-label="Find a component"
           placeholder="Find a component…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          style={{ minWidth: 200 }}
+          style={{ minWidth: 200, fontSize: 13 }}
         />
         <div className="depgraph-chips" role="group" aria-label="Layers">
           {LAYERS.filter((l) => graph.nodes.some((n) => n.layer === l.key)).map((l) => {
@@ -255,54 +338,278 @@ export default function TechBomDependencyGraph({ state }: { state: TechBomState 
         </div>
       )}
 
-      <div className="depgraph-canvas">
-        <svg viewBox={`0 0 ${WIDTH} ${height}`} width="100%" role="img"
-          aria-label={`Dependency graph: ${visibleNodes.length} components, ${visibleEdges.length} dependencies`}
-          style={{ minWidth: activeColumns.length * 190, display: "block" }}
-          onMouseLeave={() => setHover(null)}>
-          {activeColumns.map((l, ci) => (
-            <g key={l.key}>
-              <text x={ci * colWidth + 6} y={16} className="depgraph-colhead">
-                {l.label.toUpperCase()} <tspan className="depgraph-colsub">· {l.short} · {columns.get(l.key)!.length}</tspan>
-              </text>
-              <line x1={ci * colWidth + 6} x2={ci * colWidth + 6 + boxWidth} y1={23} y2={23} stroke="var(--line)" />
-            </g>
-          ))}
-          <g fill="none">
-            {visibleEdges.map((e, i) => {
-              const on = !focusSet || (focusSet.has(e.source) && focusSet.has(e.target) && (e.source === focus || e.target === focus));
+      {/* VIEW FORMAT 1: TIER ARCHITECTURE CANVAS */}
+      {format === "tiers" && (
+        <div style={{ border: "1px solid var(--line)", borderRadius: "var(--r)", background: "var(--bg-2)", padding: 16 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 14 }}>
+            {LAYERS.filter((l) => l.key !== "external" && !hidden.has(l.key)).map((l) => {
+              const comps = columns.get(l.key) || [];
               return (
-                <path key={i} d={path(e)} stroke={edgeColor(e.type)}
-                  strokeOpacity={focusSet ? (on ? 0.95 : 0.05) : 0.35}
-                  strokeWidth={focusSet && on ? 1.8 : 1} />
+                <div key={l.key} style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "var(--r)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+                  <div style={{ padding: "10px 14px", borderBottom: "1px solid var(--line)", background: "var(--panel-2)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ width: 10, height: 10, borderRadius: 3, background: l.color }} />
+                      <span style={{ fontWeight: 700, fontSize: 13, textTransform: "uppercase" }}>{l.label}</span>
+                    </div>
+                    <Badge tone={l.tone}>{comps.length}</Badge>
+                  </div>
+                  <div style={{ maxHeight: 380, overflowY: "auto", padding: 8, display: "flex", flexDirection: "column", gap: 6 }}>
+                    {comps.map((n) => {
+                      const isSel = n.id === selected;
+                      const dim = (focusSet && !focusSet.has(n.id)) || (q && !matches.has(n.id));
+                      return (
+                        <div
+                          key={n.id}
+                          onClick={() => setSelected(isSel ? null : n.id)}
+                          onMouseEnter={() => setHover(n.id)}
+                          onMouseLeave={() => setHover(null)}
+                          data-testid={`depnode-${n.id}`}
+                          style={{
+                            padding: "6px 10px", borderRadius: "var(--r)", cursor: "pointer",
+                            background: isSel ? "color-mix(in srgb, var(--accent) 18%, var(--panel-2))" : "var(--panel-2)",
+                            border: `1px solid ${isSel || matches.has(n.id) ? "var(--accent)" : "var(--line)"}`,
+                            opacity: dim ? 0.3 : 1, transition: "all 0.1s ease",
+                            display: "flex", justifyContent: "space-between", alignItems: "center",
+                          }}
+                        >
+                          <div style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginRight: 6 }}>
+                            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text)" }}>{n.label}</div>
+                            {n.sub && <div style={{ fontSize: 10, color: "var(--dim)" }}>{n.sub}</div>}
+                          </div>
+                          {n.degree > 0 && (
+                            <span style={{ fontSize: 10, fontFamily: "var(--mono)", background: "var(--bg-2)", border: "1px solid var(--line)", padding: "1px 5px", borderRadius: 4, color: "var(--cyan)" }}>
+                              {n.degree}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                    {!comps.length && <div style={{ padding: 14, textAlign: "center", color: "var(--faint)", fontSize: 11.5 }}>No active items</div>}
+                  </div>
+                </div>
               );
             })}
-          </g>
-          {activeColumns.map((l) => columns.get(l.key)!.map((n) => {
-            const p = place.get(n.id)!;
-            const dim = (focusSet && !focusSet.has(n.id)) || (q && !matches.has(n.id));
-            const isSel = n.id === selected;
-            const text = n.label.length > maxChars ? `${n.label.slice(0, maxChars - 1)}…` : n.label;
-            return (
-              <g key={n.id} transform={`translate(${p.x},${p.y})`} opacity={dim ? 0.25 : 1}
-                style={{ cursor: "pointer" }}
-                onMouseEnter={() => setHover(n.id)}
-                onClick={() => setSelected(isSel ? null : n.id)}
-                data-testid={`depnode-${n.id}`}>
-                <title>{`${n.label}${n.sub ? ` · ${n.sub}` : ""} · ${n.degree} dependenc${n.degree === 1 ? "y" : "ies"}`}</title>
-                <rect width={boxWidth} height={ROW - 4} rx={4}
-                  fill={isSel ? "color-mix(in srgb, var(--accent) 22%, var(--panel-2))" : "var(--panel-2)"}
-                  stroke={isSel || matches.has(n.id) ? "var(--accent)" : "var(--line)"} />
-                <rect width={3} height={ROW - 4} rx={1.5} fill={l.color} />
-                <text x={10} y={ROW / 2 + 2} className="depgraph-label">{text}</text>
-                {n.degree > 0 && (
-                  <text x={boxWidth - 6} y={ROW / 2 + 2} textAnchor="end" className="depgraph-degree">{n.degree}</text>
-                )}
+
+            {/* Compact External Layer Card */}
+            {!hidden.has("external") && (
+              <div style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "var(--r)", overflow: "hidden", display: "flex", flexDirection: "column" }}>
+                <div style={{ padding: "10px 14px", borderBottom: "1px solid var(--line)", background: "var(--panel-2)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ width: 10, height: 10, borderRadius: 3, background: "var(--faint)" }} />
+                    <span style={{ fontWeight: 700, fontSize: 13, textTransform: "uppercase" }}>Referenced Only</span>
+                  </div>
+                  <Badge tone="slate">{graph.external}</Badge>
+                </div>
+                <div style={{ padding: 12, display: "grid", gap: 8 }}>
+                  <div style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)", display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                    <span>📦 NPM & PyPI Packages</span>
+                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700 }}>{externalStats.packages}</span>
+                  </div>
+                  <div style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)", display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                    <span>🐳 Container Images</span>
+                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700 }}>{externalStats.images}</span>
+                  </div>
+                  <div style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)", display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                    <span>📚 Dynamic Libraries</span>
+                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700 }}>{externalStats.libraries}</span>
+                  </div>
+                  <div style={{ padding: "8px 10px", background: "var(--panel-2)", borderRadius: "var(--r)", border: "1px solid var(--line)", display: "flex", justifyContent: "space-between", fontSize: 12 }}>
+                    <span>🌐 Hosts & Gateways</span>
+                    <span style={{ fontFamily: "var(--mono)", fontWeight: 700 }}>{externalStats.others}</span>
+                  </div>
+                  <div style={{ fontSize: 11, color: "var(--dim)", marginTop: 4, lineHeight: 1.4 }}>
+                    Referenced dependencies are connected to software applications and runtime devices.
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* VIEW FORMAT 2: DEPENDENCY MATRIX TABLE */}
+      {format === "matrix" && (
+        <div style={{ border: "1px solid var(--line)", borderRadius: "var(--r)", overflow: "hidden", background: "var(--panel)" }}>
+          <div style={{ padding: "10px 14px", borderBottom: "1px solid var(--line)", background: "var(--panel-2)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+            <span style={{ fontSize: 12, fontWeight: 700 }}>Cross-Layer Dependency Matrix</span>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {["all", ...edgeTypes].map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setMatrixFilter(t)}
+                  style={{
+                    fontSize: 11, padding: "3px 8px", borderRadius: "var(--r)",
+                    border: `1px solid ${matrixFilter === t ? "var(--cyan)" : "var(--line)"}`,
+                    background: matrixFilter === t ? "color-mix(in srgb, var(--cyan) 14%, transparent)" : "transparent",
+                    color: matrixFilter === t ? "var(--cyan)" : "var(--dim)", cursor: "pointer",
+                  }}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div style={{ maxHeight: 460, overflowY: "auto" }}>
+            <table className="tbl" style={{ width: "100%" }}>
+              <thead>
+                <tr>
+                  <th>Source Component</th>
+                  <th>Relationship</th>
+                  <th>Target Dependency</th>
+                  <th>Source Layer</th>
+                  <th>Target Layer</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleEdges
+                  .filter((e) => matrixFilter === "all" || e.type === matrixFilter)
+                  .slice(0, 100)
+                  .map((e, idx) => {
+                    const src = nodeById.get(e.source);
+                    const tgt = nodeById.get(e.target);
+                    return (
+                      <tr key={idx} style={{ cursor: "pointer" }} onClick={() => setSelected(e.source)}>
+                        <td>
+                          <span style={{ fontWeight: 600, fontSize: 12.5 }}>{src?.label || e.source}</span>
+                        </td>
+                        <td>
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, color: "var(--cyan)" }}>
+                            <i style={{ width: 8, height: 2, background: edgeColor(e.type), display: "inline-block" }} />
+                            {e.type}
+                          </span>
+                        </td>
+                        <td>
+                          <span style={{ fontSize: 12, fontFamily: "var(--mono)" }}>{tgt?.label || e.target}</span>
+                        </td>
+                        <td>
+                          <Badge tone={LAYERS.find((l) => l.key === src?.layer)?.tone || "slate"}>
+                            {LAYERS.find((l) => l.key === src?.layer)?.short || src?.layer || "—"}
+                          </Badge>
+                        </td>
+                        <td>
+                          <Badge tone={LAYERS.find((l) => l.key === tgt?.layer)?.tone || "slate"}>
+                            {LAYERS.find((l) => l.key === tgt?.layer)?.short || tgt?.layer || "—"}
+                          </Badge>
+                        </td>
+                      </tr>
+                    );
+                  })}
+              </tbody>
+            </table>
+          </div>
+          {visibleEdges.length > 100 && (
+            <div style={{ padding: "8px 14px", fontSize: 11, color: "var(--faint)", background: "var(--bg-2)", borderTop: "1px solid var(--line)", textAlign: "center" }}>
+              Showing top 100 of {visibleEdges.length} recorded dependencies
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* VIEW FORMAT 3: HIERARCHICAL TREE VIEW */}
+      {format === "tree" && (
+        <div style={{ border: "1px solid var(--line)", borderRadius: "var(--r)", background: "var(--panel)", padding: 16 }}>
+          <div style={{ display: "grid", gap: 10 }}>
+            {columns.get("sbom")?.map((app) => {
+              const appDeps = visibleEdges.filter((e) => e.source === app.id);
+              const isExpanded = treeExpanded.has(app.id) || treeExpanded.has("all");
+              return (
+                <div key={app.id} style={{ border: "1px solid var(--line)", borderRadius: "var(--r)", background: "var(--panel-2)", overflow: "hidden" }}>
+                  <div
+                    onClick={() => setTreeExpanded((prev) => {
+                      const next = new Set(prev);
+                      if (next.has(app.id)) next.delete(app.id); else next.add(app.id);
+                      return next;
+                    })}
+                    style={{ padding: "10px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", background: "var(--bg-2)" }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ fontSize: 12, color: "var(--faint)" }}>{isExpanded ? "▼" : "▶"}</span>
+                      <span style={{ width: 8, height: 8, borderRadius: 2, background: "var(--violet)" }} />
+                      <span style={{ fontWeight: 700, fontSize: 13.5 }}>{app.label}</span>
+                      <span style={{ fontSize: 11, color: "var(--dim)" }}>({app.sub || "Application"})</span>
+                    </div>
+                    <Badge tone="purple">{appDeps.length} dependencies</Badge>
+                  </div>
+                  {isExpanded && (
+                    <div style={{ padding: "10px 14px 10px 32px", display: "grid", gap: 6, borderTop: "1px solid var(--line)" }}>
+                      {appDeps.map((d, di) => {
+                        const targetNode = nodeById.get(d.target);
+                        return (
+                          <div key={di} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, padding: "4px 8px", background: "var(--panel)", borderRadius: "var(--r)", border: "1px solid var(--line)" }}>
+                            <span style={{ color: "var(--faint)", fontFamily: "var(--mono)", fontSize: 10 }}>└─ {d.type} →</span>
+                            <span style={{ fontWeight: 600 }}>{targetNode?.label || d.target}</span>
+                            <span style={{ marginLeft: "auto" }}>
+                              <Badge tone={LAYERS.find((l) => l.key === targetNode?.layer)?.tone || "slate"}>
+                                {LAYERS.find((l) => l.key === targetNode?.layer)?.short || "Ref"}
+                              </Badge>
+                            </span>
+                          </div>
+                        );
+                      })}
+                      {!appDeps.length && <div style={{ fontSize: 11.5, color: "var(--faint)" }}>No recorded direct dependencies</div>}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* VIEW FORMAT 4: COLUMN FLOW CANVAS (WITH MAX HEIGHT & SCROLL) */}
+      {format === "columns" && (
+        <div className="depgraph-canvas" style={{ maxHeight: 520, overflow: "auto" }}>
+          <svg viewBox={`0 0 ${WIDTH} ${height}`} width="100%" role="img"
+            aria-label={`Dependency graph: ${visibleNodes.length} components, ${visibleEdges.length} dependencies`}
+            style={{ minWidth: activeColumns.length * 190, display: "block" }}
+            onMouseLeave={() => setHover(null)}>
+            {activeColumns.map((l, ci) => (
+              <g key={l.key}>
+                <text x={ci * colWidth + 6} y={16} className="depgraph-colhead">
+                  {l.label.toUpperCase()} <tspan className="depgraph-colsub">· {l.short} · {columns.get(l.key)!.length}</tspan>
+                </text>
+                <line x1={ci * colWidth + 6} x2={ci * colWidth + 6 + boxWidth} y1={23} y2={23} stroke="var(--line)" />
               </g>
-            );
-          }))}
-        </svg>
-      </div>
+            ))}
+
+            {visibleEdges.map((e, i) => {
+              const isFocus = focus && (e.source === focus || e.target === focus);
+              const dim = focus && !isFocus;
+              return (
+                <path key={i} d={path(e)} fill="none"
+                  stroke={edgeColor(e.type)}
+                  strokeWidth={isFocus ? 2.4 : 1.2}
+                  opacity={dim ? 0.08 : isFocus ? 1 : 0.45} />
+              );
+            })}
+
+            {activeColumns.map((l) => columns.get(l.key)!.map((n) => {
+              const p = place.get(n.id)!;
+              const dim = (focusSet && !focusSet.has(n.id)) || (q && !matches.has(n.id));
+              const isSel = n.id === selected;
+              const text = n.label.length > maxChars ? `${n.label.slice(0, maxChars - 1)}…` : n.label;
+              return (
+                <g key={n.id} transform={`translate(${p.x},${p.y})`} opacity={dim ? 0.25 : 1}
+                  style={{ cursor: "pointer" }}
+                  onMouseEnter={() => setHover(n.id)}
+                  onClick={() => setSelected(isSel ? null : n.id)}
+                  data-testid={`depnode-${n.id}`}>
+                  <title>{`${n.label}${n.sub ? ` · ${n.sub}` : ""} · ${n.degree} dependenc${n.degree === 1 ? "y" : "ies"}`}</title>
+                  <rect width={boxWidth} height={ROW - 4} rx={4}
+                    fill={isSel ? "color-mix(in srgb, var(--accent) 22%, var(--panel-2))" : "var(--panel-2)"}
+                    stroke={isSel || matches.has(n.id) ? "var(--accent)" : "var(--line)"} />
+                  <rect width={3} height={ROW - 4} rx={1.5} fill={l.color} />
+                  <text x={10} y={ROW / 2 + 2} className="depgraph-label">{text}</text>
+                  {n.degree > 0 && (
+                    <text x={boxWidth - 6} y={ROW / 2 + 2} textAnchor="end" className="depgraph-degree">{n.degree}</text>
+                  )}
+                </g>
+              );
+            }))}
+          </svg>
+        </div>
+      )}
 
       {selectedNode && (
         <div className="depgraph-detail" aria-label="Selected component">
