@@ -14,6 +14,7 @@ COMPOSE="docker compose -f docker-compose.standalone-bank.yml"
 case "${1:-up}" in
   up)
     echo "Starting Standalone Bank Infrastructure (Meridian Bank)..."
+    docker network rm sandbox_bank-lan 2>/dev/null || true
     $COMPOSE up -d
     echo
     echo "========================================================================="

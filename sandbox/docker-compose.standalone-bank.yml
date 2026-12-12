@@ -133,6 +133,7 @@ services:
 
 networks:
   bank-lan:
+    name: cryptoscan-sandbox-net
     driver: bridge
     ipam:
       driver: default
