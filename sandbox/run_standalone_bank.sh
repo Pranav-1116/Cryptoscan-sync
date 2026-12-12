@@ -27,7 +27,7 @@ case "${1:-up}" in
     echo " 3. SWIFT / ISO 20022 Hub   : 10.210.0.4:443  (Host Port: 8445)"
     echo " 4. Legacy Branch Node      : 10.210.0.5:443  (Host Port: 8446)"
     echo " 5. Payment HSM Admin       : 10.210.0.6:8443 (Host Port: 9843)"
-    echo " 6. PostgreSQL Core DB      : 10.210.0.7:5432 (Host Port: 55433)"
+    echo " 6. PostgreSQL Core DB      : 10.210.0.7:5432 (Host Port: 55435)"
     echo " 7. Payments Bastion SSH    : 10.210.0.8:22   (Host Port: 2222)"
     echo "========================================================================="
     echo "Now you can start CryptoScan separately and manually connect to this bank."

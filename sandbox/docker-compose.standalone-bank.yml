@@ -106,7 +106,7 @@ services:
       - ./estate/init/core-db-entry.sh:/init/core-db-entry.sh:ro
       - bank_certs:/certs:ro
     ports:
-      - "${BANK_DB_PORT:-55433}:5432"
+      - "${BANK_DB_PORT:-55435}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U core -d ledger"]
       interval: 5s
