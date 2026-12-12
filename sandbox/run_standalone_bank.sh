@@ -14,8 +14,10 @@ COMPOSE="docker compose -f docker-compose.standalone-bank.yml"
 case "${1:-up}" in
   up)
     echo "Starting Standalone Bank Infrastructure (Meridian Bank)..."
+    # Stop any conflicting old sandbox containers if they are holding IP addresses
+    docker rm -f $(docker ps -aq --filter "name=cryptoscan-sbx-") 2>/dev/null || true
     docker network rm sandbox_bank-lan 2>/dev/null || true
-    $COMPOSE up -d
+    $COMPOSE up -d --remove-orphans
     echo
     echo "========================================================================="
     echo " Standalone Bank Infrastructure Ready (Subnet: 10.210.0.0/24)"
