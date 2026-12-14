@@ -18,6 +18,8 @@ case "${1:-up}" in
     docker rm -f $(docker ps -aq --filter "name=cryptoscan-sbx-") 2>/dev/null || true
     docker network rm sandbox_bank-lan 2>/dev/null || true
     $COMPOSE up -d --remove-orphans
+    # Connect CryptoScan API to the bank network so scanners can reach 10.210.0.0/24
+    docker network connect cryptoscan-sandbox-net cryptoscan-api 2>/dev/null || true
     echo
     echo "========================================================================="
     echo " Standalone Bank Infrastructure Ready (Subnet: 10.210.0.0/24)"
