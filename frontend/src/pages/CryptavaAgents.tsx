@@ -91,6 +91,49 @@ const SOURCE_WORD: Record<string, string> = {
   DISABLED: "turned off", NOT_CONFIGURED: "not supplied",
 };
 
+const SOURCE_CLEAN_NAMES: Record<string, string> = {
+  "/sys/class/dmi/id": "Platform BIOS & Hardware DMI",
+  "/etc/cryptava/asset-record.json": "Enterprise CMDB Asset Record",
+  "/proc/cpuinfo": "CPU Cores & Crypto Extensions",
+  "/proc/meminfo": "System Memory & RAM Statistics",
+  "dmidecode -t memory": "Hardware Memory DIMMs",
+  "/sys/block": "Storage Block Devices",
+  "/sys/class/net": "Physical Network Interfaces",
+  "/sys/bus/pci/devices": "PCI Devices & Hardware Acceleration",
+  "/sys/class/tpm": "Hardware TPM Security Module",
+  "/var/lib/dpkg/status": "Debian/Ubuntu Package Database (dpkg)",
+  "/lib/apk/db/installed": "Alpine Package Database (apk)",
+  "/var/lib/rpm": "RHEL/CentOS Package Database (rpm)",
+  "*.dist-info/METADATA": "Python Crypto Packages (pip)",
+  "*.jar": "Java Crypto Archives (JAR / BouncyCastle)",
+  "/proc/net/{tcp,tcp6,udp,udp6}": "Active Socket Listeners",
+  "/proc/<pid>/fd": "Process Sockets & File Descriptors",
+  "local protocol probe": "Local TLS & Database Protocol Probe",
+  "/proc/net/tcp ESTABLISHED": "Active Outbound TCP Sessions",
+  "shared libraries (/usr/lib, /usr/lib64, /lib, /lib64, /usr/local, /opt)": "OpenSSL & Crypto Shared Libraries",
+  "/proc/<pid>/maps": "Process Memory Maps & Loaded Engines",
+  "certificate files in 23 server locations": "X.509 Certificate Stores",
+  "/etc/ssl/certs/ca-certificates.crt": "System CA Root Trust Store",
+  "/etc/ssh (host keys, sshd_config)": "SSH Server Host Keys & Config",
+  "openssl.cnf / crypto-policies": "OpenSSL Config & Crypto Policies",
+  "nginx / Apache / HAProxy / PostgreSQL configs": "Web & DB Server TLS Configurations",
+  "java.security": "Java Security Policy & Providers",
+  "TLS handshakes (NBOM probe)": "TLS Protocol Handshakes & Ciphers",
+  "/etc/os-release": "Operating System & Linux Distribution",
+  "HBOM · CBOM vendor fields": "Hardware & Cryptographic Vendors",
+  "evidenced edges from the other five planes": "Inter-BOM Topology Edges",
+  "agent config 'system'": "Business Service & Criticality Mapping",
+};
+
+function formatSourceTitle(raw: string): string {
+  if (!raw) return "—";
+  if (SOURCE_CLEAN_NAMES[raw]) return SOURCE_CLEAN_NAMES[raw];
+  for (const [pattern, clean] of Object.entries(SOURCE_CLEAN_NAMES)) {
+    if (raw.toLowerCase().includes(pattern.toLowerCase())) return clean;
+  }
+  return raw;
+}
+
 function Sources({ rows }: { rows: Source[] }) {
   return (
     <table className="cv-sources" style={{ width: "100%", fontSize: 12, marginTop: 6, borderCollapse: "collapse" }}>
@@ -99,13 +142,16 @@ function Sources({ rows }: { rows: Source[] }) {
           const state = String(r.state || "").toUpperCase();
           return (
             <tr key={i} style={{ borderTop: "1px solid var(--line)" }}>
-              <td style={{ padding: "4px 6px 4px 0", verticalAlign: "top" }}>
-                <span className="mono">{r.source}</span>
-                <div className="muted">{r.reads}{r.note ? ` · ${r.note}` : ""}</div>
+              <td style={{ padding: "5px 6px 5px 0", verticalAlign: "top" }}>
+                <span style={{ fontWeight: 600, fontSize: 12, color: "var(--text)", display: "block" }}>{formatSourceTitle(r.source)}</span>
+                <div className="muted" style={{ fontSize: 11, marginTop: 1 }}>
+                  <span className="mono" style={{ opacity: 0.8 }}>{r.source}</span>
+                  {r.reads ? ` · ${r.reads}` : ""}{r.note ? ` · ${r.note}` : ""}
+                </div>
               </td>
-              <td style={{ padding: "4px 0", textAlign: "right", verticalAlign: "top", whiteSpace: "nowrap" }}>
+              <td style={{ padding: "5px 0", textAlign: "right", verticalAlign: "top", whiteSpace: "nowrap" }}>
                 <Badge tone={SOURCE_TONE[state] ?? ""}>{SOURCE_WORD[state] ?? state.toLowerCase()}</Badge>
-                {typeof r.found === "number" && <div className="num muted">{r.found}</div>}
+                {typeof r.found === "number" && <div className="num muted" style={{ marginTop: 2 }}>{r.found}</div>}
               </td>
             </tr>
           );
