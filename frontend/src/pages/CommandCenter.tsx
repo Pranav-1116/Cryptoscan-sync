@@ -263,6 +263,44 @@ export default function CommandCenter() {
         </>}
       />
 
+      {/* ── executive bank estate banner ──────────────────────────────── */}
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        flexWrap: "wrap",
+        gap: 12,
+        padding: "12px 18px",
+        marginBottom: 16,
+        background: "linear-gradient(135deg, color-mix(in srgb, var(--panel-2) 90%, var(--accent) 10%), var(--panel))",
+        border: "1px solid var(--line-strong)",
+        borderRadius: "var(--r)",
+      }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--green)" }} />
+            <span className="mono" style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+              Meridian Bank Production Estate · Datacenter 1
+            </span>
+            <Badge tone="cyan">Tier-0 Banking Scope</Badge>
+          </div>
+          <span className="dim" style={{ fontSize: 12 }}>
+            7 Core Banking Servers (SWIFT Gateway, Core DB, Payment HSM, Internet Banking, Mobile API, Branch Node, Bastion) · Subnet 10.210.0.0/24
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <Link to="/scanners" className="btn sm primary" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>
+            ▶ Launch Network Sweep
+          </Link>
+          <Link to="/cryptava" className="btn sm" style={{ textDecoration: "none" }}>
+            + Enrol Server
+          </Link>
+          <Link to="/runtime-hosts" className="btn sm" style={{ textDecoration: "none" }}>
+            ⚡ Runtime Telemetry
+          </Link>
+        </div>
+      </div>
+
       {/* ── hero strip: six tiles, each with a state rail ───────────────── */}
       <div className="kpi-strip">
         <HeroKpi label="Host hardware" q="latest local snapshot" value={snapshotObserved ? projected(inventory?.counts?.hardware_devices, sourceSeen.hardware_devices) : "Not observed"} tone="cyan" to="/assets" suffix={snapshotObserved ? `snapshot ${when(inventory?.generated_at)}` : "no inventory snapshot"} />
