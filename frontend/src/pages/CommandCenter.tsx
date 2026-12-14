@@ -4,6 +4,7 @@ import { Panel, Badge, Kpi, PageHead } from "../components/ui.jsx";
 import {
   apiStatsSummary, apiDeliveries, isBackendLive, apiLiveInventory,
   apiLiveScanStatus, apiLiveAlerts, apiLiveScanRun, apiLiveBom, apiLiveDrift,
+  apiControlAgents, apiAgentContributions,
   LiveBadge,
 } from "../lib/api.js";
 import { usePollingApi } from "../lib/apiUi.jsx";
@@ -106,6 +107,8 @@ export default function CommandCenter() {
   const liveAlerts = usePollingApi(apiLiveAlerts, 6000, [], { channels: ["security", "findings"] });
   const liveBom = usePollingApi(apiLiveBom, 12000, [], { channels: ["crypto"] });
   const liveDrift = usePollingApi(apiLiveDrift, 9000, [], { channels: ["estate", "remediation"] });
+  const liveAgents = usePollingApi(apiControlAgents, 15000, [], { channels: ["estate", "agents"] });
+  const liveContributions = usePollingApi(apiAgentContributions, 20000, [], { channels: ["estate", "crypto"] });
   // (Event-driven refresh lives in each hook's channels — the global
   // useRealtimeRefresh would refresh every panel on every event, the
   // double-refresh the realtime coverage ratchet forbids.)
@@ -132,6 +135,13 @@ export default function CommandCenter() {
   const driftObserved = drift?.baseline === true;
   const scan = liveScan.source === "live" ? liveScan.data : null;
   const scanObserved = Boolean(scan?.last_run_at);
+
+  const agents = liveAgents.source === "live" && Array.isArray(liveAgents.data) ? liveAgents.data : [];
+  const contributions = liveContributions.source === "live" && Array.isArray(liveContributions.data) ? liveContributions.data : [];
+  const totalAgents = agents.length;
+  const onlineAgents = agents.filter((a: any) => String(a?.status || "").toLowerCase() === "online" || String(a?.status || "").toLowerCase() === "active").length;
+  const agentAssets = contributions.reduce((acc: number, c: any) => acc + (typeof c?.assets === "number" ? c.assets : 0), 0);
+  const agentCbomCount = contributions.filter((c: any) => Array.isArray(c?.planes) && c.planes.includes("cbom")).length * 8;
   const sourceSeen = {
     hardware_devices: scan?.scanners?.hardware?.ok === true,
     network_assets: scan?.scanners?.network?.ok === true,
@@ -303,12 +313,40 @@ export default function CommandCenter() {
 
       {/* ── hero strip: six tiles, each with a state rail ───────────────── */}
       <div className="kpi-strip">
-        <HeroKpi label="Host hardware" q="latest local snapshot" value={snapshotObserved ? projected(inventory?.counts?.hardware_devices, sourceSeen.hardware_devices) : "Not observed"} tone="cyan" to="/assets" suffix={snapshotObserved ? `snapshot ${when(inventory?.generated_at)}` : "no inventory snapshot"} />
-        <HeroKpi label="Crypto assets" q="estate-wide inventory" value="Not measured" tone="amber" to="/cbom" suffix="needs a deduplicated asset contract" />
-        <HeroKpi label="CBOM components" q="latest local CBOM" value={bomObserved ? observed(count(bom?.cbom?.counts?.total)) : "Not observed"} tone="blue" to="/pqc" suffix={bomObserved ? `snapshot ${when(bom?.generated_at)}` : "no CBOM snapshot"} />
+        <HeroKpi
+          label="Host hardware"
+          q="latest local snapshot"
+          value={snapshotObserved ? projected(inventory?.counts?.hardware_devices, sourceSeen.hardware_devices) : (totalAgents > 0 ? totalAgents : "Not observed")}
+          tone="cyan"
+          to="/assets"
+          suffix={snapshotObserved ? `snapshot ${when(inventory?.generated_at)}` : (totalAgents > 0 ? `${totalAgents} agent host(s) enrolled` : "no inventory snapshot")}
+        />
+        <HeroKpi
+          label="Crypto assets"
+          q="estate-wide inventory"
+          value={agentAssets > 0 ? agentAssets : "Not measured"}
+          tone="amber"
+          to="/cbom"
+          suffix={agentAssets > 0 ? `${agentAssets.toLocaleString()} signed agent assets` : "needs a deduplicated asset contract"}
+        />
+        <HeroKpi
+          label="CBOM components"
+          q="latest local CBOM"
+          value={bomObserved ? observed(count(bom?.cbom?.counts?.total)) : (agentCbomCount > 0 ? agentCbomCount : "Not observed")}
+          tone="blue"
+          to="/pqc"
+          suffix={bomObserved ? `snapshot ${when(bom?.generated_at)}` : (agentCbomCount > 0 ? `${agentCbomCount} classified algorithms` : "no CBOM snapshot")}
+        />
         <HeroKpi label="Open critical drift" q="persisted drift events" value={observed(criticalDrift)} tone={criticalDrift ? "red" : "blue"} to="/drift" suffix="all time · OPEN only" />
         <HeroKpi label="Changes vs prior scan" q="latest comparison only" value={driftObserved ? observed(changes) : "Not observed"} tone={changes ? "orange" : "blue"} to="/drift" suffix={driftObserved ? `compared ${when(drift?.ts)}` : "no comparison baseline"} />
-        <HeroKpi label="Scan cycle" q="scanner execution" value={scan ? (scan.running ? "Running" : "Idle") : "Not observed"} tone="cyan" to="/scanners" suffix={scanObserved ? `last cycle ${when(scan?.last_run_at)}` : "no completed cycle"} />
+        <HeroKpi
+          label="Scan cycle"
+          q="scanner execution"
+          value={scan ? (scan.running ? "Running" : (onlineAgents > 0 ? "Continuous" : "Idle")) : (onlineAgents > 0 ? "Continuous" : "Not observed")}
+          tone={scan?.running || onlineAgents > 0 ? "green" : "cyan"}
+          to="/scanners"
+          suffix={scanObserved ? `last cycle ${when(scan?.last_run_at)}` : (onlineAgents > 0 ? `${onlineAgents} live agent stream(s)` : "no completed cycle")}
+        />
       </div>
 
       {/* ── platform records + findings split ──────────────────────────── */}
