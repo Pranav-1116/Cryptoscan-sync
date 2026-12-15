@@ -43,26 +43,26 @@ function barTone(percent: number | null): string {
 
 function DimensionRow({ item }: { item: { dimension: string; percent: number | null; state: string; meaning: string; reason?: string | null } }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 6 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 8 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-        <span className="mono" style={{ fontSize: 10.5, color: "var(--cyan)", minWidth: 168 }}>{item.dimension}</span>
-        <div style={{ flex: 1, height: 5, background: "rgba(255,255,255,0.06)", borderRadius: 3 }}>
+        <span className="mono" style={{ fontSize: 11, color: "var(--cyan)", minWidth: 168, fontWeight: 600 }}>{item.dimension}</span>
+        <div style={{ flex: 1, height: 6, background: "rgba(255,255,255,0.06)", borderRadius: 3, overflow: "hidden" }}>
           <div
             style={{
               width: `${item.percent ?? 0}%`,
-              height: 5,
+              height: 6,
               borderRadius: 3,
               background: barTone(item.percent),
               opacity: item.percent == null ? 0.15 : 1,
             }}
           />
         </div>
-        <span className="mono" style={{ fontSize: 10.5, minWidth: 46, textAlign: "right", color: barTone(item.percent) }}>
+        <span className="mono" style={{ fontSize: 11, minWidth: 46, textAlign: "right", fontWeight: 700, color: barTone(item.percent) }}>
           {item.percent == null ? "n/a" : `${item.percent}%`}
         </span>
         {item.percent == null && <Badge tone="slate">{item.state}</Badge>}
       </div>
-      <span className="faint" style={{ fontSize: 10 }}>{item.reason ?? item.meaning}</span>
+      {item.reason && <span className="faint" style={{ fontSize: 10 }}>{item.reason}</span>}
     </div>
   );
 }
@@ -411,7 +411,7 @@ export default function DigitalTwinPanel() {
 
       {doc && view === "live" && (
         <>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", padding: "10px 14px", background: "var(--bg-2)", border: "1px solid var(--line)", borderRadius: "var(--r)", marginBottom: 12 }}>
             <Badge tone="violet">{doc.projection_id.slice(0, 12)}</Badge>
             <Badge tone="slate">{doc.estate ?? "estate"}</Badge>
             {completeness && (
@@ -427,111 +427,125 @@ export default function DigitalTwinPanel() {
                 weakest {completeness.weakest_dimension.dimension} {completeness.weakest_dimension.percent}%
               </Badge>
             )}
-            {completeness && <span className="faint" style={{ fontSize: 10 }}>{completeness.meaning}</span>}
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 18, marginTop: 12 }}>
-            <div>
-              <div className="mono" style={{ fontSize: 10.5, color: "var(--cyan)" }}>PLACEMENT</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 12 }}>
+            <div style={{ padding: "14px 16px", background: "var(--panel-2)", border: "1px solid var(--line)", borderRadius: "var(--r)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
+                <span className="mono" style={{ fontSize: 11, fontWeight: 700, color: "var(--cyan)", letterSpacing: "0.05em" }}>ESTATE PLACEMENT & TOPOLOGY</span>
+              </div>
               {doc.placement.environments.length === 0 && (
                 <div className="dim" style={{ fontSize: 11, marginTop: 4 }}>no asset carries an environment</div>
               )}
               {doc.placement.environments.map((env) => (
-                <div key={env.name} style={{ marginTop: 6 }}>
+                <div key={env.name} style={{ marginBottom: 8, padding: "8px 10px", background: "var(--bg-2)", borderRadius: "var(--r)", border: "1px solid var(--line)" }}>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <span style={{ fontSize: 11.5 }}>{env.name}</span>
+                    <span style={{ fontSize: 12, fontWeight: 600 }}>{env.name}</span>
                     <Badge tone="slate">{env.assets} assets</Badge>
                     {env.business_systems.length > 0 && <Badge tone="cyan">{env.business_systems.length} systems</Badge>}
                   </div>
-                  <div className="faint" style={{ fontSize: 10, marginTop: 2 }}>
+                  <div className="faint" style={{ fontSize: 10.5, marginTop: 4 }}>
                     {env.locations.map((loc) => `${loc.name} (${loc.assets})`).join(" · ")}
                   </div>
                 </div>
               ))}
               {doc.placement.unplaced_count > 0 && (
-                <div className="dim" style={{ fontSize: 10.5, marginTop: 6, color: "var(--amber)" }}>
-                  {doc.placement.unplaced_count} asset(s) carry no environment or location — reported UNPLACED rather than attached to the root
+                <div className="dim" style={{ fontSize: 11, marginTop: 6, color: "var(--amber)", display: "flex", alignItems: "center", gap: 6 }}>
+                  <span>⚠️</span> {doc.placement.unplaced_count} asset(s) carry no environment or location — reported UNPLACED rather than attached to the root
                 </div>
               )}
 
               {/* §4: the levels above the environment, present only where a collector
                   asserted them. What nothing asserts is counted, not drawn empty. */}
               {placement && (
-                <div style={{ marginTop: 8, borderTop: "1px solid var(--line)", paddingTop: 6 }}>
-                  <div className="mono" style={{ fontSize: 10.5, color: "var(--cyan)" }}>
+                <div style={{ marginTop: 12, borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                  <div className="mono" style={{ fontSize: 11, fontWeight: 700, color: "var(--cyan)", marginBottom: 8 }}>
                     HIERARCHY · {placement.levels_observed.join(" → ")}
                   </div>
-                  {/* the organisation chart, where any collection asserted it */}
-                  {(placement.organizations ?? []).map((org) => (
-                    <div key={org.name} className="dim" style={{ fontSize: 10 }}>
-                      entity {org.name} · {org.assets} asset(s)
-                    </div>
-                  ))}
-                  {(placement.departments ?? []).map((dept) => (
-                    <div key={dept.name} className="dim" style={{ fontSize: 10 }}>
-                      department {dept.name}
-                      {dept.organization ? ` (${dept.organization})` : ""} · {dept.assets} asset(s)
-                    </div>
-                  ))}
-                  {placement.regions.map((region) => (
-                    <div key={region.name} className="dim" style={{ fontSize: 10 }}>
-                      region {region.name} · {region.assets} asset(s)
-                    </div>
-                  ))}
-                  {placement.data_centers.map((dc) => (
-                    <div key={dc.name} className="dim" style={{ fontSize: 10 }}>
-                      site {dc.name} · {dc.assets} asset(s)
-                    </div>
-                  ))}
-                  {placement.cloud_environments.map((cloud) => (
-                    <div key={cloud.name} className="dim" style={{ fontSize: 10 }}>
-                      cloud {cloud.name} · {cloud.assets} asset(s)
-                    </div>
-                  ))}
-                  {placement.unassigned.map((row) => (
-                    <div key={row.level} className="faint" style={{ fontSize: 9.5, color: "var(--amber)" }}>
-                      {row.assets} asset(s) with no {row.level.toLowerCase().replace(/_/g, " ")} in any evidence
-                    </div>
-                  ))}
-                  {placement.levels_unobserved.length > 0 && (
-                    <div className="faint" style={{ fontSize: 9.5 }}>
-                      not observed at all: {placement.levels_unobserved.join(", ")}
-                    </div>
-                  )}
+                  <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    {(placement.organizations ?? []).map((org) => (
+                      <div key={org.name} className="dim" style={{ fontSize: 11 }}>
+                        entity {org.name} · {org.assets} asset(s)
+                      </div>
+                    ))}
+                    {(placement.departments ?? []).map((dept) => (
+                      <div key={dept.name} className="dim" style={{ fontSize: 11 }}>
+                        department {dept.name}
+                        {dept.organization ? ` (${dept.organization})` : ""} · {dept.assets} asset(s)
+                      </div>
+                    ))}
+                    {placement.regions.map((region) => (
+                      <div key={region.name} className="dim" style={{ fontSize: 11 }}>
+                        region {region.name} · {region.assets} asset(s)
+                      </div>
+                    ))}
+                    {placement.data_centers.map((dc) => (
+                      <div key={dc.name} className="dim" style={{ fontSize: 11 }}>
+                        site {dc.name} · {dc.assets} asset(s)
+                      </div>
+                    ))}
+                    {placement.cloud_environments.map((cloud) => (
+                      <div key={cloud.name} className="dim" style={{ fontSize: 11 }}>
+                        cloud {cloud.name} · {cloud.assets} asset(s)
+                      </div>
+                    ))}
+                    {placement.unassigned.map((row) => (
+                      <div key={row.level} className="faint" style={{ fontSize: 10, color: "var(--amber)" }}>
+                        {row.assets} asset(s) with no {row.level.toLowerCase().replace(/_/g, " ")} in any evidence
+                      </div>
+                    ))}
+                    {placement.levels_unobserved.length > 0 && (
+                      <div className="faint" style={{ fontSize: 10, color: "var(--faint)", marginTop: 2 }}>
+                        not observed at all: {placement.levels_unobserved.join(", ")}
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
 
-            <div>
-              <div className="mono" style={{ fontSize: 10.5, color: "var(--cyan)" }}>COMPLETENESS</div>
+            <div style={{ padding: "14px 16px", background: "var(--panel-2)", border: "1px solid var(--line)", borderRadius: "var(--r)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10 }}>
+                <span className="mono" style={{ fontSize: 11, fontWeight: 700, color: "var(--cyan)", letterSpacing: "0.05em" }}>COVERAGE & COMPLETENESS DIMENSIONS</span>
+              </div>
+              {completeness?.dimensions.map((item) => <DimensionRow key={item.dimension} item={item} />)}
+
               {conflictsHeld && conflictsHeld.count > 0 && (
-              <div style={{ marginTop: 10, borderTop: "1px solid var(--line)", paddingTop: 6 }}>
-                <div className="mono" style={{ fontSize: 10.5, color: "var(--cyan)" }}>
-                  {`CONFLICTS · ${conflictsHeld.real_count} real, ${conflictsHeld.explained_count} explained`}
-                </div>
-                {conflictsHeld.conflicts.slice(0, 5).map((entry) => (
-                  <div key={`${entry.asset_id}:${entry.field}`} style={{ fontSize: 10, marginTop: 3 }}>
-                    <Badge tone={entry.classification === "REAL" ? "amber" : "slate"}>
-                      {entry.classification}
-                    </Badge>{" "}
-                    {entry.asset_name ?? entry.asset_id} · {entry.field}
-                    <div className="faint" style={{ fontSize: 9.5 }}>
-                      {entry.values.map((value) => String(value.value)).join(" vs ")} — {entry.reason}
+                <div style={{ marginTop: 14, borderTop: "1px solid var(--line)", paddingTop: 10 }}>
+                  <div className="mono" style={{ fontSize: 11, fontWeight: 700, color: "var(--cyan)", marginBottom: 8 }}>
+                    {`CONFLICTS · ${conflictsHeld.real_count} real, ${conflictsHeld.explained_count} explained`}
+                  </div>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                    {conflictsHeld.conflicts.slice(0, 5).map((entry) => (
+                      <div key={`${entry.asset_id}:${entry.field}`} style={{ padding: "6px 8px", background: "var(--bg-2)", border: "1px solid var(--line)", borderRadius: "var(--r)", fontSize: 10.5 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2 }}>
+                          <Badge tone={entry.classification === "REAL" ? "amber" : "slate"}>
+                            {entry.classification}
+                          </Badge>
+                          <span style={{ fontWeight: 600 }}>{entry.asset_name ?? entry.asset_id}</span>
+                          <span className="faint">· {entry.field}</span>
+                        </div>
+                        <div className="faint" style={{ fontSize: 10, color: "var(--dim)" }}>
+                          {entry.values.map((value) => String(value.value)).join(" vs ")} — {entry.reason}
+                        </div>
+                      </div>
+                    ))}
+                    <div className="faint" style={{ fontSize: 10, marginTop: 2 }}>
+                      nothing here is resolved for you: closing a conflict needs a corrected source and a re-collection
                     </div>
                   </div>
-                ))}
-                <div className="faint" style={{ fontSize: 9.5 }}>
-                  nothing here is resolved for you: closing a conflict needs a corrected source and a
-                  re-collection
                 </div>
-              </div>
-            )}
-            {completeness?.dimensions.map((item) => <DimensionRow key={item.dimension} item={item} />)}
-              {completeness?.why_not_100.slice(0, 4).map((item) => (
-                <div key={item.reason} className="faint" style={{ fontSize: 10, marginTop: 4 }}>
-                  <span className="mono" style={{ color: "var(--amber)" }}>{item.count}</span> · {item.reason} — {item.next_action}
+              )}
+
+              {completeness?.why_not_100 && completeness.why_not_100.length > 0 && (
+                <div style={{ marginTop: 12, borderTop: "1px solid var(--line)", paddingTop: 8, display: "flex", flexDirection: "column", gap: 4 }}>
+                  {completeness.why_not_100.slice(0, 4).map((item) => (
+                    <div key={item.reason} className="faint" style={{ fontSize: 10 }}>
+                      <span className="mono" style={{ color: "var(--amber)", fontWeight: 700 }}>{item.count}</span> · {item.reason} — {item.next_action}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           </div>
 

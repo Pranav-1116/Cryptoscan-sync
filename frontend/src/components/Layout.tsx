@@ -10,7 +10,7 @@ import {
   Atom, Bank, Buildings, Certificate, ChartLineUp, Cloud,
   Code, Cpu, Cube, FileText, GearSix, GlobeHemisphereWest, Graph, HardDrives,
   Key, ListChecks, MagnifyingGlass, Stack, PlugsConnected, Pulse, Robot, Scan,
-  Scales, ShieldCheck, SlidersHorizontal, UsersThree, type Icon,
+  Scales, ShieldCheck, SlidersHorizontal, Target, UsersThree, type Icon,
 } from "@phosphor-icons/react";
 import { BrandMark, ICON_LG, ICON_MD, ICON_SM, IconCaretDown, IconCaretLeft, IconCaretRight, IconClock, IconClose, IconDark, IconKeyboard, IconLight, IconSearch, IconSecurity, IconTenant, IconUser } from "./icons";
 import { useLiveTicker, useAlertToasts, Toasts } from "./Live.jsx";
@@ -152,10 +152,10 @@ export const PRIMARY_SECTIONS: NavSection[] = [
         label: "Twin & dependencies",
         icon: Graph,
         children: [
-          { to: "/digital-twin", label: "Replica & scenarios", icon: Stack },
+          { to: "/simulation", label: "Simulation", icon: Target },
+          { to: "/digital-twin", label: "Digital Twin & Replica", icon: Stack },
           { to: "/dependency-graph", label: "Cascade", icon: Graph },
           { to: "/graph", label: "Graph explorer", icon: Graph },
-          { to: "/simulation", label: "BOM migration simulation", icon: MagnifyingGlass },
           { to: "/what-if", label: "Migration what-if", icon: Key },
         ],
       },
@@ -469,9 +469,9 @@ function LayoutInner({ route: propRoute, children }: { route?: string; children:
               <Link
                 to="/scanners"
                 className="btn primary start-scan-btn"
-                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", width: "100%", padding: "9px 12px", textDecoration: "none", borderRadius: "8px", fontSize: "12.5px", fontWeight: 600, letterSpacing: "0.02em" }}
+                style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", width: "100%", padding: "10px 14px", textDecoration: "none", borderRadius: "8px", fontSize: "14px", fontWeight: 600, letterSpacing: "0.02em" }}
               >
-                <Scan size={16} weight="bold" /> Start Scan
+                <Scan size={18} weight="bold" /> Start Scan
               </Link>
             </div>
           </RequireRole>

@@ -13,6 +13,8 @@ import {
 } from "../lib/api.js";
 import { apiTechBomLive, apiTechBomSnapshot, fmtSnapshotId, TechBomState } from "../lib/api.js";
 import { IconComponent, IconTarget, IconClock, IconSecurity, IconCrypto, IconHardware, IconInfo, IconCertificate, IconCloud } from "../components/icons";
+import AgentBomFilter, { AgentFleetMatrix } from "../components/AgentBomFilter";
+import { findAgent, inferAgentForBomItem } from "../lib/agentRegistry";
 
 const TABS: Array<{ id: string; label: string }> = [
   { id: "overview", label: "SBOM Overview" },
@@ -79,6 +81,16 @@ export default function Sbom() {
   const total = sbomLayer?.count ?? (readOk ? components.length : null);
   const estateTotal = state?.total_components ?? null;
   const [snapshotMsg, setSnapshotMsg] = useState<string | null>(null);
+  const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
+
+  const filteredComponents = useMemo(() => {
+    if (!components) return [];
+    if (!selectedAgent) return components;
+    return components.filter((c) => {
+      const inferred = inferAgentForBomItem(c["bom-ref"], c.name, String(c.supplier || ""));
+      return inferred.name === selectedAgent || inferred.system === selectedAgent;
+    });
+  }, [components, selectedAgent]);
 
   const supplierCounts = useMemo(() => {
     const m: Record<string, number> = {};
@@ -181,6 +193,7 @@ export default function Sbom() {
       </div>
 
       {active === "overview" && (<>
+      <AgentBomFilter currentAgent={selectedAgent} onSelectAgent={setSelectedAgent} bomKind="SBOM" />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginBottom: 18 }}>
         <div className="panel" style={{ padding: 0, overflow: "hidden", borderTop: "2px solid var(--violet)" }}>
           <div style={{ padding: "16px 16px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -291,19 +304,28 @@ export default function Sbom() {
         </div>
         <div style={{ overflowX: "auto" }}>
           <table className="tbl" style={{ width: "100%" }}>
-            <thead><tr><th>Component</th><th>Version</th><th>Supplier</th><th>BOM-Ref</th><th>Type</th></tr></thead>
+            <thead><tr><th>Component</th><th>Version</th><th>Supplier</th><th>Discovered By Agent / Host</th><th>BOM-Ref</th><th>Type</th></tr></thead>
             <tbody>
-              {components.slice(0, 100).map((c) => (
-                <tr key={c["bom-ref"] || c.name}>
-                  <td><span style={{ fontWeight: 700, fontSize: 12 }}>{c.name || "—"}</span></td>
-                  <td><span style={{ fontFamily: "var(--mono)", fontSize: 11 }}>{c.version || "—"}</span></td>
-                  <td><Badge tone="slate">{String(c.supplier || "—").slice(0, 24)}</Badge></td>
-                  <td><span style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--dim)" }}>{(c["bom-ref"] || "—").slice(0, 20)}</span></td>
-                  <td><Badge tone="violet">{String((c as any).type || "—")}</Badge></td>
-                </tr>
-              ))}
-              {!components.length && <tr><td colSpan={5} style={{ padding: 28, textAlign: "center", color: "var(--dim)" }}><div style={{ fontWeight: 600, color: "var(--text)" }}>No SBOM yet</div><div style={{ fontSize: 12, marginTop: 4 }}>Run discovery + capture snapshot — empty is not fabricated</div></td></tr>}
-              {components.length > 100 && <tr><td colSpan={5} style={{ padding: 12, textAlign: "center", color: "var(--faint)", fontSize: 11 }}>Showing 100 of {components.length} — export full SBOM via Technology BOM</td></tr>}
+              {filteredComponents.slice(0, 100).map((c) => {
+                const inferred = inferAgentForBomItem(c["bom-ref"], c.name, String(c.supplier || ""));
+                return (
+                  <tr key={c["bom-ref"] || c.name}>
+                    <td><span style={{ fontWeight: 700, fontSize: 12 }}>{c.name || "—"}</span></td>
+                    <td><span style={{ fontFamily: "var(--mono)", fontSize: 11 }}>{c.version || "—"}</span></td>
+                    <td><Badge tone="slate">{String(c.supplier || "—").slice(0, 24)}</Badge></td>
+                    <td>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        <Badge tone={inferred.tone}>{inferred.system}</Badge>
+                        <span className="mono muted" style={{ fontSize: 11 }}>{inferred.name}</span>
+                      </span>
+                    </td>
+                    <td><span style={{ fontFamily: "var(--mono)", fontSize: 11, color: "var(--dim)" }}>{(c["bom-ref"] || "—").slice(0, 20)}</span></td>
+                    <td><Badge tone="violet">{String((c as any).type || "—")}</Badge></td>
+                  </tr>
+                );
+              })}
+              {!filteredComponents.length && <tr><td colSpan={6} style={{ padding: 28, textAlign: "center", color: "var(--dim)" }}><div style={{ fontWeight: 600, color: "var(--text)" }}>No SBOM yet</div><div style={{ fontSize: 12, marginTop: 4 }}>Run discovery + capture snapshot — empty is not fabricated</div></td></tr>}
+              {filteredComponents.length > 100 && <tr><td colSpan={6} style={{ padding: 12, textAlign: "center", color: "var(--faint)", fontSize: 11 }}>Showing 100 of {filteredComponents.length} — export full SBOM via Technology BOM</td></tr>}
             </tbody>
           </table>
         </div>
@@ -314,6 +336,8 @@ export default function Sbom() {
           <span style={{ marginLeft: "auto", fontFamily: "var(--mono)" }}>ONE asset model · four layers</span>
         </div>
       </div>
+
+      <AgentFleetMatrix />
       </>)}
       {active === "inventory" && <SbomInventory />}
       {active === "components" && <SbomInventory explorer />}

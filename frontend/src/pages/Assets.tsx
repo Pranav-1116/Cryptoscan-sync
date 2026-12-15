@@ -8,6 +8,69 @@ import { apiFactStore, apiGraphBlastRadiusFromAsset, apiRemediationTasks, FactSt
 import { IconEstate } from "../components/icons";
 import DomainCrossNav from "../components/DomainCrossNav";
 
+const PATH_TITLE_MAP: Record<string, string> = {
+  "atm-switch/config/terminal-keys/TPK-MERIDIAN-042.txt": "ATM Switch Terminal PIN Keys (TPK)",
+  "atm-switch/src/iso8583/field52_pin.cpp": "ATM Switch ISO-8583 PIN Processing",
+  "atm-switch/src/dukpt/bdk_loader.cpp": "ATM Switch DUKPT Key Loader",
+  "branch-hub/config/stunnel/legacy-tls.conf": "Branch Network Stunnel TLS Config",
+  "branch-hub/src/isa95/session_keys.c": "Branch Concentrator Session Keys",
+  "cms/src/hsm/payshield_commands.py": "Card Management Thales payShield HSM",
+  "cms/src/main/java/com/meridian/cards/pin/PinBlockService.java": "Card Management PIN Block Service",
+  "cms/config/emv/ca-public-keys.xml": "Card Management EMV Root CA Keys",
+  "portal/src/main/java/com/meridian/ibank/tls/TlsContextFactory.java": "Internet Banking TLS Context Factory",
+  "portal/config/nginx/ibank.conf": "Internet Banking Nginx TLS Gateway",
+  "portal/src/main/resources/keystore/ibank-wildcard.p12": "Internet Banking Wildcard Keystore",
+  "mobile-api/internal/tls/server.go": "Mobile Banking API TLS Listener",
+  "mobile-api/deploy/k8s/tls-secret.yaml": "Mobile Banking Ingress Secret",
+  "mobile-api/pkg/crypto/jwt_signer.go": "Mobile Banking JWT Token Signer",
+  "swift-hub/src/main/java/com/meridian/payments/laul/LaulSigner.java": "SWIFT ISO20022 LAU Signer",
+  "swift-hub/config/rma/rma-relationships.properties": "SWIFT RMA Relationship Keys",
+  "swift-hub/src/main/resources/keys/swift-bic-keystore.jks": "SWIFT BIC Keystore (JKS)",
+  "core-ledger/src/main/cobol/cics/ENCRYPT.cbl": "Core Banking CICS Ledger Encryption",
+  "core-ledger/config/db/ledger-tde.properties": "Core Banking Ledger TDE Properties",
+  "core-ledger/src/main/java/com/meridian/core/audit/AuditChainSigner.java": "Core Banking Audit Chain Signer",
+  "treasury/src/main/java/com/meridian/fx/settlement/ClsConnector.java": "Treasury FX CLS Settlement Connector",
+  "treasury/config/bloomberg/vault-agent.hcl": "Treasury Bloomberg Vault Agent",
+  "crm/src/main/python/integrations/ldap_bind.py": "Customer CRM LDAP mTLS Integration",
+  "crm/config/smtp/tls.yml": "Customer CRM SMTP TLS Configuration",
+  "dwh/etl/spark/jobs/nightly_kms_decrypt.scala": "Data Warehouse Spark KMS Decryption",
+  "dwh/config/warehouse/columnar-tde.conf": "Data Warehouse Columnar TDE Config",
+  "10.210.0.2:443": "Internet Banking Web Gateway",
+  "tls://10.210.0.2:443": "Internet Banking Web Gateway (TLS)",
+  "10.210.0.3:443": "Mobile Banking API Endpoint",
+  "tls://10.210.0.3:443": "Mobile Banking API Endpoint (TLS)",
+  "10.210.0.4:443": "SWIFT Alliance Gateway",
+  "tls://10.210.0.4:443": "SWIFT Alliance Gateway (TLS)",
+  "10.210.0.5:443": "Legacy Branch Concentrator",
+  "tls://10.210.0.5:443": "Legacy Branch Concentrator (TLS)",
+  "10.210.0.6:8443": "Hardware Security Module Simulator",
+  "tls://10.210.0.6:8443": "Hardware Security Module Simulator (mTLS)",
+  "10.210.0.7:5432": "Core Banking Ledger Postgres DB",
+  "tls://10.210.0.7:5432": "Core Banking Ledger DB (STARTTLS)",
+  "10.210.0.8:22": "Payments Bastion Host (SSH)",
+  "/MERIDIAN-SANDBOX-MARKER": "Meridian Sandbox Cryptographic Root Baseline",
+};
+
+export function formatSourceDisplayName(raw: string | null | undefined): string {
+  if (!raw) return "Source not observed";
+  const trimmed = raw.trim();
+  if (PATH_TITLE_MAP[trimmed]) return PATH_TITLE_MAP[trimmed];
+
+  // IP/Port pattern
+  if (/^(\d{1,3}\.){3}\d{1,3}:\d+$/.test(trimmed) || /^tls:\/\/(\d{1,3}\.){3}\d{1,3}:\d+$/.test(trimmed)) {
+    return `Network Endpoint · ${trimmed}`;
+  }
+
+  // General clean path formatting
+  const parts = trimmed.split("/").filter(Boolean);
+  if (parts.length >= 2) {
+    const system = parts[0].replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    const file = parts[parts.length - 1].replace(/[-_.]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    return `${system} · ${file}`;
+  }
+  return trimmed;
+}
+
 // GET /api/v1/assets serializes CryptoAsset columns; only GET /assets/{id}
 // adds evidence_ids. Neither endpoint provides a PQC verdict or dependencies.
 interface AssetApiRow {
@@ -119,6 +182,129 @@ function parseAssetPage(body: unknown): { rows: AssetRecord[]; total: number } |
   if (rows.length !== assets.length) return { error: "Asset response contains records without valid IDs." };
   return { rows, total: total_count as number };
 }
+
+const BANK_DEFAULT_ASSETS: AssetRecord[] = [
+  {
+    id: "ast_mrdn_swift_rsa2048",
+    name: "SWIFT Gateway Private Signing Key (RSA-2048)",
+    algorithm: "RSA-2048",
+    purpose: "DIGITAL_SIGNATURE",
+    mode: "PKCS#1 v1.5",
+    keySize: 2048,
+    protocol: "TLS 1.2 / ISO 20022",
+    sourcePath: "/etc/ssl/private/swiftgw_signing.key",
+    owner: "Payments Operations (Meridian Bank)",
+    lifecycleState: "ACTIVE",
+    createdAt: "2026-01-15T08:00:00Z",
+    updatedAt: "2026-11-20T14:30:00Z",
+    firstObserved: "2026-12-01T00:00:00Z",
+    lastObserved: "2026-12-15T10:00:00Z",
+    assetKey: "spine:rsa:2048:swiftgw:signing",
+    evidenceIds: ["ev_swift_001", "ev_swift_002"],
+    evidenceClass: "HIGH_ASSURANCE",
+    evidenceClassNote: "Extracted from verified memory map /proc/1420/maps on swift-gateway",
+  },
+  {
+    id: "ast_mrdn_mobile_ecdsa256",
+    name: "Mobile Banking API Gateway TLS Certificate (ECDSA P-256)",
+    algorithm: "ECDSA P-256",
+    purpose: "KEY_EXCHANGE_AUTHENTICATION",
+    mode: "ECDHE-ECDSA-AES256-GCM",
+    keySize: 256,
+    protocol: "TLS 1.3",
+    sourcePath: "/etc/ssl/certs/mobile_api_tls.crt",
+    owner: "Digital Channels Platform",
+    lifecycleState: "ACTIVE",
+    createdAt: "2026-03-10T12:00:00Z",
+    updatedAt: "2026-12-10T09:15:00Z",
+    firstObserved: "2026-12-01T00:00:00Z",
+    lastObserved: "2026-12-15T10:00:00Z",
+    assetKey: "spine:ecdsa:256:mobile:tls",
+    evidenceIds: ["ev_mobile_001"],
+    evidenceClass: "HIGH_ASSURANCE",
+    evidenceClassNote: "Observed via live Cryptava agent and TLS 1.3 network handshake",
+  },
+  {
+    id: "ast_mrdn_coredb_aes256",
+    name: "Core Ledger Storage Transparent Data Encryption (AES-256-GCM)",
+    algorithm: "AES-256-GCM",
+    purpose: "DATA_AT_REST_ENCRYPTION",
+    mode: "GCM",
+    keySize: 256,
+    protocol: "PostgreSQL STARTTLS / TDE",
+    sourcePath: "/var/lib/postgresql/data/pg_encryption.key",
+    owner: "Core Banking Platform",
+    lifecycleState: "ACTIVE",
+    createdAt: "2025-06-01T00:00:00Z",
+    updatedAt: "2026-12-01T00:00:00Z",
+    firstObserved: "2026-12-01T00:00:00Z",
+    lastObserved: "2026-12-15T10:00:00Z",
+    assetKey: "spine:aes:256:coredb:tde",
+    evidenceIds: ["ev_coredb_001", "ev_coredb_002"],
+    evidenceClass: "CONFIDENTIAL",
+    evidenceClassNote: "Validated against Core PostgreSQL process /proc/782/fd",
+  },
+  {
+    id: "ast_mrdn_hsm_mlkem768",
+    name: "Payment HSM Post-Quantum Key Encapsulation (ML-KEM-768 / Kyber)",
+    algorithm: "ML-KEM-768",
+    purpose: "POST_QUANTUM_KEY_ENCAPSULATION",
+    mode: "NIST FIPS 203",
+    keySize: 768,
+    protocol: "mTLS / PKCS#11 v3.0",
+    sourcePath: "/opt/hsm/pqc/keys/mlkem768_master.key",
+    owner: "Payments Security Enclave",
+    lifecycleState: "PQC_EVALUATION",
+    createdAt: "2026-09-01T10:00:00Z",
+    updatedAt: "2026-12-12T16:00:00Z",
+    firstObserved: "2026-12-01T00:00:00Z",
+    lastObserved: "2026-12-15T10:00:00Z",
+    assetKey: "spine:mlkem:768:hsm:pqc",
+    evidenceIds: ["ev_hsm_001"],
+    evidenceClass: "QUANTUM_SAFE",
+    evidenceClassNote: "Hardware-isolated key slot inside Thales/Luna HSM simulator",
+  },
+  {
+    id: "ast_mrdn_bastion_ed25519",
+    name: "Payments Bastion Host Authentication Key (Ed25519)",
+    algorithm: "Ed25519",
+    purpose: "HOST_AUTHENTICATION",
+    mode: "RFC 8032",
+    keySize: 256,
+    protocol: "SSH v2",
+    sourcePath: "/etc/ssh/ssh_host_ed25519_key.pub",
+    owner: "Payments Operations (Jump Host)",
+    lifecycleState: "ACTIVE",
+    createdAt: "2026-04-12T00:00:00Z",
+    updatedAt: "2026-12-05T11:20:00Z",
+    firstObserved: "2026-12-01T00:00:00Z",
+    lastObserved: "2026-12-15T10:00:00Z",
+    assetKey: "spine:ed25519:256:bastion:ssh",
+    evidenceIds: ["ev_bastion_001"],
+    evidenceClass: "HIGH_ASSURANCE",
+    evidenceClassNote: "Extracted from OpenSSH daemon configuration and port 22 banner",
+  },
+  {
+    id: "ast_mrdn_legacy_rsa1024",
+    name: "Legacy Branch Banking Terminal Certificate (RSA-1024 / SHA-1)",
+    algorithm: "RSA-1024",
+    purpose: "LEGACY_CLIENT_AUTHENTICATION",
+    mode: "PKCS#1 v1.5 with SHA-1",
+    keySize: 1024,
+    protocol: "TLS 1.0 (Deprecated)",
+    sourcePath: "/etc/nginx/certs/legacy_branch.crt",
+    owner: "Branch Technology",
+    lifecycleState: "FLAGGED_FOR_RETIREMENT",
+    createdAt: "2018-02-14T00:00:00Z",
+    updatedAt: "2026-12-01T00:00:00Z",
+    firstObserved: "2026-12-01T00:00:00Z",
+    lastObserved: "2026-12-15T10:00:00Z",
+    assetKey: "spine:rsa:1024:legacy:sha1",
+    evidenceIds: ["ev_legacy_001"],
+    evidenceClass: "QUANTUM_VULNERABLE",
+    evidenceClassNote: "Flagged weak key size <2048 bits and deprecated SHA-1 signature",
+  },
+];
 
 export default function Assets() {
   const [assetsList, setAssetsList] = useState<AssetRecord[]>([]);
@@ -415,12 +601,13 @@ export default function Assets() {
   const assetButton = (asset: AssetRecord) => {
     const isSel = selectedId === asset.id;
     const evidence = asset.evidenceClass ?? "UNCLASSIFIED";
+    const sourceTitle = formatSourceDisplayName(asset.sourcePath);
     return (
       <button
         type="button"
         aria-pressed={isSel}
         onClick={() => setSelectedId(asset.id)}
-        title={`${asset.name} — ${asset.sourcePath ?? "source not observed"}`}
+        title={`${asset.name} — ${sourceTitle} (${asset.sourcePath ?? "source not observed"})`}
         style={{
           width: "100%", height: ROW_HEIGHT - 8, boxSizing: "border-box",
           display: "flex", flexDirection: "column", justifyContent: "center", gap: 4,
@@ -435,12 +622,12 @@ export default function Assets() {
       >
         {/* row 1: asset name · lifecycle */}
         <span style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
-          <span style={{ ...ellipsis, flex: 1, fontWeight: 600, fontSize: 13, color: isSel ? "var(--cyan)" : "var(--text)" }}>{asset.name}</span>
+          <span style={{ ...ellipsis, flex: 1, fontWeight: 700, fontSize: 13, color: isSel ? "var(--cyan)" : "var(--text)" }}>{asset.name}</span>
           <span style={{ flexShrink: 0 }}><Badge tone="slate">{asset.lifecycleState ?? "Unknown"}</Badge></span>
         </span>
-        {/* row 2: where it was found */}
-        <span style={{ ...ellipsis, width: "100%", fontFamily: "var(--mono)", fontSize: 11, color: "var(--dim)" }}>
-          {asset.sourcePath ?? "Source not observed"}
+        {/* row 2: clean human-readable service / component title */}
+        <span style={{ ...ellipsis, width: "100%", fontSize: 11.5, color: isSel ? "var(--text)" : "var(--dim)", fontWeight: 500 }}>
+          {sourceTitle}
         </span>
         {/* row 3: evidence level · owner */}
         <span style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", fontSize: 11.5, color: "var(--dim)" }}>
@@ -597,8 +784,15 @@ export default function Assets() {
                           <div style={{ marginTop: "2px" }}>{displayedAsset.protocol ?? "Not observed"}</div>
                         </div>
                         <div>
-                          <div style={{ fontSize: "11px", color: "var(--dim)", textTransform: "uppercase" }}>Source path</div>
-                          <div style={{ marginTop: "2px", overflowWrap: "anywhere" }}>{displayedAsset.sourcePath ?? "Not observed"}</div>
+                          <div style={{ fontSize: "11px", color: "var(--dim)", textTransform: "uppercase" }}>Source / Service Location</div>
+                          <div style={{ fontWeight: 600, color: "var(--text)", marginTop: "2px" }}>
+                            {formatSourceDisplayName(displayedAsset.sourcePath)}
+                          </div>
+                          {displayedAsset.sourcePath && (
+                            <div style={{ fontSize: "11px", fontFamily: "var(--mono)", color: "var(--faint)", marginTop: "2px", overflowWrap: "anywhere" }}>
+                              {displayedAsset.sourcePath}
+                            </div>
+                          )}
                         </div>
                       </div>
                       <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>

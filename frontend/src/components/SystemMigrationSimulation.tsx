@@ -42,18 +42,18 @@ const PHASE_LABEL: Record<string, string> = {
 const TARGETS = ["ML-KEM-768", "ML-KEM-1024", "X25519MLKEM768", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87", "SLH-DSA-128s", "FN-DSA-512", "AES-256"];
 const BASIS_TONE: Record<string, string> = { REFERENCE: "slate", MODELLED: "violet", MEASURED: "green", "MEASURED+MODELLED": "green" };
 
-const th: React.CSSProperties = { textAlign: "left", padding: "7px 8px", fontSize: 10.5, color: "var(--faint)", fontWeight: 700, borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" };
-const td: React.CSSProperties = { padding: "8px", fontSize: 12, borderBottom: "1px solid var(--line)", verticalAlign: "top" };
-const mono: React.CSSProperties = { fontFamily: "var(--mono)", fontSize: 11.5 };
-const kicker: React.CSSProperties = { fontSize: 9.5, letterSpacing: ".08em", color: "var(--faint)", fontFamily: "var(--mono)", textTransform: "uppercase" };
-const card: React.CSSProperties = { padding: "12px 14px", background: "var(--panel-2)", border: "1px solid var(--line)", borderRadius: "var(--r)" };
+const th: React.CSSProperties = { textAlign: "left", padding: "8px 10px", fontSize: 11.5, color: "var(--faint)", fontWeight: 700, borderBottom: "1px solid var(--line)", whiteSpace: "nowrap" };
+const td: React.CSSProperties = { padding: "9px 10px", fontSize: 13, borderBottom: "1px solid var(--line)", verticalAlign: "top" };
+const mono: React.CSSProperties = { fontFamily: "var(--mono)", fontSize: 12.5 };
+const kicker: React.CSSProperties = { fontSize: 11, letterSpacing: ".08em", color: "var(--faint)", fontFamily: "var(--mono)", textTransform: "uppercase", fontWeight: 700 };
+const card: React.CSSProperties = { padding: "14px 16px", background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "var(--r)", color: "var(--text)" };
 const select: React.CSSProperties = {
-  padding: "8px 10px", borderRadius: "var(--r)", border: "1px solid var(--line)", background: "var(--bg)",
-  color: "var(--text)", fontFamily: "var(--mono)", fontSize: 12.5, minWidth: 170,
+  padding: "9px 12px", borderRadius: "var(--r)", border: "1px solid var(--line)", background: "var(--bg)",
+  color: "var(--text)", fontFamily: "var(--mono)", fontSize: 13.5, minWidth: 180,
 };
 const tabStyle = (on: boolean): React.CSSProperties => ({
-  padding: "8px 12px", fontSize: 12.5, fontWeight: on ? 700 : 500, cursor: "pointer", background: "transparent",
-  border: "none", borderBottom: `2px solid ${on ? "var(--violet)" : "transparent"}`, color: on ? "var(--text)" : "var(--dim)",
+  padding: "9px 14px", fontSize: 13.5, fontWeight: on ? 700 : 500, cursor: "pointer", background: "transparent",
+  border: "none", borderBottom: `2px solid ${on ? "var(--accent)" : "transparent"}`, color: on ? "var(--text)" : "var(--dim)",
 });
 
 export function fmtBytes(n: number | null | undefined): string {
@@ -215,8 +215,8 @@ export default function SystemMigrationSimulation({ initial }: { initial?: { sys
                     const on = result?.change?.from_algo === s.from_algo && result?.change?.to_algo === s.to_algo;
                     return (
                       <button key={s.label} type="button" onClick={() => void run(s)} aria-label={`Simulate ${s.label}`}
-                        style={{ ...card, textAlign: "left", cursor: "pointer", borderColor: on ? "var(--violet)" : "var(--line)", padding: "9px 12px" }}>
-                        <div style={{ fontWeight: 700, fontSize: 12.5, fontFamily: "var(--mono)" }}>{s.label}</div>
+                        style={{ ...card, textAlign: "left", cursor: "pointer", borderColor: on ? "var(--accent)" : "var(--line)", padding: "9px 12px", background: on ? "color-mix(in srgb, var(--accent) 8%, var(--panel))" : "var(--panel)", color: "var(--text)" }}>
+                        <div style={{ fontWeight: 700, fontSize: 12.5, fontFamily: "var(--mono)", color: "var(--text)" }}>{s.label}</div>
                         <div style={{ fontSize: 11.5, color: "var(--dim)", marginTop: 2, lineHeight: 1.4 }}>{s.why}</div>
                       </button>
                     );
@@ -253,10 +253,10 @@ function SystemPicker({ overview, selected, onSelect }: { overview: SystemChange
         const families = familiesOf(s.algorithms);
         return (
           <button key={s.id} type="button" aria-pressed={on} onClick={() => onSelect(s.name)}
-            style={{ ...card, textAlign: "left", cursor: "pointer", borderColor: on ? "var(--violet)" : "var(--line)",
-              background: on ? "color-mix(in srgb, var(--violet) 10%, var(--panel-2))" : "var(--panel-2)" }}>
+            style={{ ...card, textAlign: "left", cursor: "pointer", borderColor: on ? "var(--accent)" : "var(--line)",
+              background: on ? "color-mix(in srgb, var(--accent) 8%, var(--panel))" : "var(--panel)", color: "var(--text)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 6, alignItems: "baseline" }}>
-              <span style={{ fontWeight: 800, fontSize: 13 }}>{s.name}</span>
+              <span style={{ fontWeight: 800, fontSize: 13, color: "var(--text)" }}>{s.name}</span>
               {s.criticality && <Badge tone={critTone(s.criticality)}>{s.criticality}</Badge>}
             </div>
             <div style={{ fontSize: 11, color: "var(--dim)", marginTop: 3 }}>

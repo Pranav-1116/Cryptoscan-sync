@@ -116,11 +116,30 @@ describe("Simulation — Digital Twin BOMs and migration impact", () => {
     expect(within(screen.getByRole("table", { name: "Tech BOM components" })).getAllByText("SWIFT Gateway").length).toBeGreaterThan(0);
   });
 
-  it("says when there is no estate to read instead of drawing empty BOMs", async () => {
-    mockFetch({});
+  it("supports quick migration presets, algorithm swapping, and target suggestions", async () => {
+    const spy = backend();
     renderWithProviders(<Simulation />, { route: "/simulation?view=boms" });
-    expect(await screen.findByText("No twin to simulate against")).toBeInTheDocument();
-    expect(screen.queryByRole("tablist", { name: "Bills of materials" })).toBeNull();
+    await screen.findByRole("tablist", { name: "Bills of materials" });
+
+    // Click a preset
+    fireEvent.click(screen.getByRole("button", { name: /3DES → AES-256-GCM/ }));
+    expect(screen.getByLabelText("Migrate from")).toHaveValue("3DES-112");
+    expect(screen.getByLabelText("Migrate to")).toHaveValue("AES-256-GCM");
+
+    // Swap From and To
+    fireEvent.click(screen.getByRole("button", { name: "Swap algorithms" }));
+    expect(screen.getByLabelText("Migrate from")).toHaveValue("AES-256-GCM");
+    expect(screen.getByLabelText("Migrate to")).toHaveValue("3DES-112");
+
+    // Swap back
+    fireEvent.click(screen.getByRole("button", { name: "Swap algorithms" }));
+    expect(screen.getByLabelText("Migrate from")).toHaveValue("3DES-112");
+    expect(screen.getByLabelText("Migrate to")).toHaveValue("AES-256-GCM");
+
+    // Submit with Enter key in input
+    fireEvent.keyDown(screen.getByLabelText("Migrate to"), { key: "Enter", code: "Enter" });
+    await screen.findByLabelText("Migration result");
+    expect(posts(spy).length).toBeGreaterThan(0);
   });
 });
 

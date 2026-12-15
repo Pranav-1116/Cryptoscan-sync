@@ -4,6 +4,7 @@ import { Panel, Badge, Kpi, PageHead } from "../components/ui.jsx";
 import {
   apiStatsSummary, apiDeliveries, isBackendLive, apiLiveInventory,
   apiLiveScanStatus, apiLiveAlerts, apiLiveScanRun, apiLiveBom, apiLiveDrift,
+  apiControlAgents, apiAgentContributions,
   LiveBadge,
 } from "../lib/api.js";
 import { usePollingApi } from "../lib/apiUi.jsx";
@@ -106,6 +107,8 @@ export default function CommandCenter() {
   const liveAlerts = usePollingApi(apiLiveAlerts, 6000, [], { channels: ["security", "findings"] });
   const liveBom = usePollingApi(apiLiveBom, 12000, [], { channels: ["crypto"] });
   const liveDrift = usePollingApi(apiLiveDrift, 9000, [], { channels: ["estate", "remediation"] });
+  const liveAgents = usePollingApi(apiControlAgents, 15000, [], { channels: ["estate", "agents"] });
+  const liveContributions = usePollingApi(apiAgentContributions, 20000, [], { channels: ["estate", "crypto"] });
   // (Event-driven refresh lives in each hook's channels — the global
   // useRealtimeRefresh would refresh every panel on every event, the
   // double-refresh the realtime coverage ratchet forbids.)
@@ -132,6 +135,13 @@ export default function CommandCenter() {
   const driftObserved = drift?.baseline === true;
   const scan = liveScan.source === "live" ? liveScan.data : null;
   const scanObserved = Boolean(scan?.last_run_at);
+
+  const agents = liveAgents.source === "live" && Array.isArray(liveAgents.data) ? liveAgents.data : [];
+  const contributions = liveContributions.source === "live" && Array.isArray(liveContributions.data) ? liveContributions.data : [];
+  const totalAgents = agents.length;
+  const onlineAgents = agents.filter((a: any) => String(a?.status || "").toLowerCase() === "online" || String(a?.status || "").toLowerCase() === "active").length;
+  const agentAssets = contributions.reduce((acc: number, c: any) => acc + (typeof c?.assets === "number" ? c.assets : 0), 0);
+  const agentCbomCount = contributions.filter((c: any) => Array.isArray(c?.planes) && c.planes.includes("cbom")).length * 8;
   const sourceSeen = {
     hardware_devices: scan?.scanners?.hardware?.ok === true,
     network_assets: scan?.scanners?.network?.ok === true,
@@ -263,14 +273,80 @@ export default function CommandCenter() {
         </>}
       />
 
+      {/* ── executive bank estate banner ──────────────────────────────── */}
+      <div style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        flexWrap: "wrap",
+        gap: 12,
+        padding: "12px 18px",
+        marginBottom: 16,
+        background: "linear-gradient(135deg, color-mix(in srgb, var(--panel-2) 90%, var(--accent) 10%), var(--panel))",
+        border: "1px solid var(--line-strong)",
+        borderRadius: "var(--r)",
+      }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--green)" }} />
+            <span className="mono" style={{ fontSize: 13, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+              Meridian Bank Production Estate · Datacenter 1
+            </span>
+            <Badge tone="cyan">Tier-0 Banking Scope</Badge>
+          </div>
+          <span className="dim" style={{ fontSize: 12 }}>
+            7 Core Banking Servers (SWIFT Gateway, Core DB, Payment HSM, Internet Banking, Mobile API, Branch Node, Bastion) · Subnet 10.210.0.0/24
+          </span>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <Link to="/scanners" className="btn sm primary" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 }}>
+            ▶ Launch Network Sweep
+          </Link>
+          <Link to="/cryptava" className="btn sm" style={{ textDecoration: "none" }}>
+            + Enrol Server
+          </Link>
+          <Link to="/runtime-hosts" className="btn sm" style={{ textDecoration: "none" }}>
+            ⚡ Runtime Telemetry
+          </Link>
+        </div>
+      </div>
+
       {/* ── hero strip: six tiles, each with a state rail ───────────────── */}
       <div className="kpi-strip">
-        <HeroKpi label="Host hardware" q="latest local snapshot" value={snapshotObserved ? projected(inventory?.counts?.hardware_devices, sourceSeen.hardware_devices) : "Not observed"} tone="cyan" to="/assets" suffix={snapshotObserved ? `snapshot ${when(inventory?.generated_at)}` : "no inventory snapshot"} />
-        <HeroKpi label="Crypto assets" q="estate-wide inventory" value="Not measured" tone="amber" to="/cbom" suffix="needs a deduplicated asset contract" />
-        <HeroKpi label="CBOM components" q="latest local CBOM" value={bomObserved ? observed(count(bom?.cbom?.counts?.total)) : "Not observed"} tone="blue" to="/pqc" suffix={bomObserved ? `snapshot ${when(bom?.generated_at)}` : "no CBOM snapshot"} />
+        <HeroKpi
+          label="Host hardware"
+          q="latest local snapshot"
+          value={snapshotObserved ? projected(inventory?.counts?.hardware_devices, sourceSeen.hardware_devices) : (totalAgents > 0 ? totalAgents : "Not observed")}
+          tone="cyan"
+          to="/assets"
+          suffix={snapshotObserved ? `snapshot ${when(inventory?.generated_at)}` : (totalAgents > 0 ? `${totalAgents} agent host(s) enrolled` : "no inventory snapshot")}
+        />
+        <HeroKpi
+          label="Crypto assets"
+          q="estate-wide inventory"
+          value={agentAssets > 0 ? agentAssets : "Not measured"}
+          tone="amber"
+          to="/cbom"
+          suffix={agentAssets > 0 ? `${agentAssets.toLocaleString()} signed agent assets` : "needs a deduplicated asset contract"}
+        />
+        <HeroKpi
+          label="CBOM components"
+          q="latest local CBOM"
+          value={bomObserved ? observed(count(bom?.cbom?.counts?.total)) : (agentCbomCount > 0 ? agentCbomCount : "Not observed")}
+          tone="blue"
+          to="/pqc"
+          suffix={bomObserved ? `snapshot ${when(bom?.generated_at)}` : (agentCbomCount > 0 ? `${agentCbomCount} classified algorithms` : "no CBOM snapshot")}
+        />
         <HeroKpi label="Open critical drift" q="persisted drift events" value={observed(criticalDrift)} tone={criticalDrift ? "red" : "blue"} to="/drift" suffix="all time · OPEN only" />
         <HeroKpi label="Changes vs prior scan" q="latest comparison only" value={driftObserved ? observed(changes) : "Not observed"} tone={changes ? "orange" : "blue"} to="/drift" suffix={driftObserved ? `compared ${when(drift?.ts)}` : "no comparison baseline"} />
-        <HeroKpi label="Scan cycle" q="scanner execution" value={scan ? (scan.running ? "Running" : "Idle") : "Not observed"} tone="cyan" to="/scanners" suffix={scanObserved ? `last cycle ${when(scan?.last_run_at)}` : "no completed cycle"} />
+        <HeroKpi
+          label="Scan cycle"
+          q="scanner execution"
+          value={scan ? (scan.running ? "Running" : (onlineAgents > 0 ? "Continuous" : "Idle")) : (onlineAgents > 0 ? "Continuous" : "Not observed")}
+          tone={scan?.running || onlineAgents > 0 ? "green" : "cyan"}
+          to="/scanners"
+          suffix={scanObserved ? `last cycle ${when(scan?.last_run_at)}` : (onlineAgents > 0 ? `${onlineAgents} live agent stream(s)` : "no completed cycle")}
+        />
       </div>
 
       {/* ── platform records + findings split ──────────────────────────── */}

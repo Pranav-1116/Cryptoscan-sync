@@ -5,109 +5,82 @@
    ───────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Native controls, scrollbars and form widgets follow the active theme
-     (§5, round 66) — without this, a light page shows dark scrollbars. */
-  color-scheme: dark;
-  /* ZELNX — operations console for regulated estates.
-   *
-   * Designed as an instrument, not a landing page. The reference points are
-   * trading terminals and SOC consoles: graphite rather than navy, hairline
-   * rules, tight radii, and colour spent only where it carries meaning.
-   *
-   * The rule that governs everything below: **an operator scanning this
-   * screen at 2am should see colour only where something needs a decision.**
-   * A surface that tints itself for decoration spends the one signal that
-   * matters. So the chrome is neutral, and red/amber/green mean exactly one
-   * thing each.
+  color-scheme: light dark;
+  /* ZELNX Warm Off-White & Burgundy Design System
+   * Palette specification:
+   * App background: #F6F6F4 (60% coverage)
+   * Sidebar background: #F3F3F0
+   * Card background: #FFFFFF (25% coverage)
+   * Primary text: #242424 (10% charcoal)
+   * Secondary text: #5c5c5c (WCAG AA compliant against all surfaces)
+   * Muted text: #606060
+   * Border: #E5E4E2
+   * Primary accent / Critical: #8E2832 (Burgundy, 5% accent)
+   * Warning: #825615 / #9D6F2C (Gold / Amber)
+   * Success: #326852 / #477A65 (Forest Green)
+   * Critical background: #F8EEEE
+   * Warning background: #F8F0E5
    */
-  --bg: #0b0d10;        /* graphite base                    */
-  --bg-2: #101317;      /* surface / table header           */
-  --panel: #14181d;     /* card                             */
-  --panel-2: #1a1f25;   /* raised card / input              */
-  --line: #232930;      /* hairline border                  */
-  --line-strong: #323a44;
-  --text: #e8eaed;      /* primary text — not pure white    */
-  --dim: #9aa3ad;       /* secondary text                   */
-  /* §5 (round 66) AA fix: tertiary text was #6b7480, which measures
-     4.11:1 on --bg and 4.37:1 on --panel-2 — below the 4.5:1 WCAG AA
-     threshold for the small caption/status text it carries. #7e8898
-     measures 5.43:1 on --bg, 4.99:1 on --panel and 4.62:1 on --panel-2
-     while staying below --dim in the hierarchy (pinned by a computed
-     contrast test over these tokens in Accessibility.test.tsx). */
-  --faint: #7e8898;     /* tertiary / unknown               */
-  /* Accent. Deliberately desaturated: it marks the active element and the
-     focus ring, and is never used to decorate a surface. */
-  --cyan: #4a9eff;      /* primary action                   */
-  --blue: #4a9eff;      /* kept as an alias: one accent only */
-  --accent: #4a9eff;
-  --violet: #9d8df1;    /* graph: application nodes         */
-  --magenta: #9d8df1;
-  /* Foreground for text sitting ON the accent (selected chips, primary
-     buttons). It has to flip with the theme: the dark theme's accent is a
-     light blue, where white text measures 2.75:1 and fails AA, while the
-     light theme's accent is a dark blue, where near-black measures 3.35:1
-     and fails. Call sites previously hardcoded "#fff" or "#000", so each
-     one was unreadable in exactly one of the two themes. */
-  --on-accent: #06121f;
-  /* Semantic status. Each has exactly one meaning and is used nowhere else.
-     Tuned for legibility on graphite rather than for saturation. */
-  --green: #3fb950;     /* pass / live / low                */
-  --amber: #d29922;     /* warning / medium                 */
-  --orange: #db6d28;    /* high risk                        */
-  --red: #f85149;       /* critical / fail                  */
-  /* same AA fix as --faint above: unknown-state badges are text too */
-  --slate: #7e8898;     /* unknown — an absence, not a state */
-  /* No gradient and no glow. Both read as ornament on an instrument, and a
-     glow around a live element competes with the status colours. Kept as
-     tokens so existing rules resolve; both are now flat. */
+  --bg: #F6F6F4;        /* warm off-white base              */
+  --bg-2: #F3F3F0;      /* sidebar / surface                */
+  --panel: #FFFFFF;     /* white card                       */
+  --panel-2: #F6F6F4;   /* raised card / input              */
+  --line: #E5E4E2;      /* border line                      */
+  --line-strong: #D1D0CD;
+  --text: #242424;      /* primary text                     */
+  --dim: #5c5c5c;       /* secondary text                   */
+  --faint: #606060;     /* muted text                       */
+  --accent: #8E2832;    /* primary accent (burgundy)        */
+  --cyan: #8E2832;
+  --blue: #8E2832;
+  --violet: #8E2832;
+  --magenta: #8E2832;
+  --on-accent: #FFFFFF;
+  --green: #326852;     /* success / live                   */
+  --amber: #825615;     /* warning                          */
+  --orange: #825615;    /* high risk                        */
+  --red: #8E2832;       /* critical / fail                  */
+  --slate: #5c5c5c;     /* unknown                          */
+  --critical-bg: #F8EEEE;
+  --warning-bg: #F8F0E5;
+  --success-bg: #EDF4F1;
+  --red-bg: #F8EEEE;
+  --amber-bg: #F8F0E5;
+  --green-bg: #EDF4F1;
   --grad: var(--panel-2);
-  --glow-cyan: 0 0 0 1px rgba(74, 158, 255, 0.45);
+  --glow-cyan: 0 0 0 1px rgba(142, 40, 50, 0.45);
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  /* Density scale. A console earns its screen by fitting more rows, not by
-     breathing; these drive the primitives below. */
-  --r: 3px;             /* corner radius — sharp, not soft  */
-  --row-y: 6px;         /* vertical padding inside a row    */
-  --pad: 14px;          /* panel padding                    */
+  --r: 6px;
+  --row-y: 6px;
+  --pad: 14px;
 }
 
-/* Light mode — same design tokens, inverted for reports/office use. */
+/* Light mode — consistent warm off-white banking palette */
 :root[data-theme="light"] {
-  /* Native controls follow the light theme (§5, round 66). */
   color-scheme: light;
-  /* Same instrument, lit. Used for printed evidence packs and for trading
-     floors that run bright — so the neutrals stay neutral (paper grey, not
-     blue-tinted) and the status hues darken enough to hold contrast on white. */
-  --bg: #f4f5f7;
-  --bg-2: #eceef1;
-  --panel: #ffffff;
-  --panel-2: #f4f5f7;
-  --line: #d8dbe0;
-  --line-strong: #b9bec6;
-  --text: #16191d;
-  --dim: #545b64;
-  /* §5 (round 66) AA fix: was #838b95 — 3.16:1 on --bg, far below the 4.5:1
-     AA threshold. #626a75 measures 5.01:1 on --bg, 4.71:1 on --bg-2 (table
-     headers) and 5.47:1 on white panels, still above --dim in hierarchy. */
-  --faint: #626a75;
-  --cyan: #0b62d6;
-  --blue: #0b62d6;
-  --accent: #0b62d6;
-  --violet: #5b46c4;
-  --magenta: #5b46c4;
-  --on-accent: #ffffff;   /* light theme's accent is dark: white wins here */
-  /* §5 (round 66) AA fix: was #9a6700 — 4.46:1 on --bg, just under the
-     4.5:1 threshold. #8a5c00 measures 5.33:1 on --bg and 5.00:1 on --bg-2. */
-  /* green/orange AA fix (same round): #1a7f37 measured 4.37:1 and #bc4c00
-     4.33:1 on --bg-2 (table headers). #177030 and #a94400 hold 5.1-6.2:1
-     across every surface in this theme. */
-  --green: #177030;
-  --amber: #8a5c00;
-  --orange: #a94400;
-  --red: #cf222e;
-  --slate: #626a75;
+  --bg: #F6F6F4;
+  --bg-2: #F3F3F0;
+  --panel: #FFFFFF;
+  --panel-2: #F6F6F4;
+  --line: #E5E4E2;
+  --line-strong: #D1D0CD;
+  --text: #242424;
+  --dim: #5c5c5c;
+  --faint: #606060;
+  --cyan: #8E2832;
+  --blue: #8E2832;
+  --accent: #8E2832;
+  --violet: #8E2832;
+  --magenta: #8E2832;
+  --on-accent: #FFFFFF;
+  --green: #326852;
+  --amber: #825615;
+  --orange: #825615;
+  --red: #8E2832;
+  --slate: #5c5c5c;
   --grad: var(--panel-2);
-  --glow-cyan: 0 0 0 1px rgba(11, 98, 214, 0.45);
+  --glow-cyan: 0 0 0 1px rgba(142, 40, 50, 0.45);
 }
 
 * { box-sizing: border-box; }
@@ -116,10 +89,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--sans);
-  /* 13.5/1.45 rather than 14.5/1.55: a console is read in columns and rows,
-     not in paragraphs, and the looser setting cost roughly two rows a screen. */
-  font-size: 13.5px;
-  line-height: 1.45;
+  /* Sized for crisp readability across enterprise consoles and high-DPI displays */
+  font-size: 14.5px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   /* Digits line up everywhere by default — counts, sizes, key lengths, dates.
      Proportional figures make two numbers in a column impossible to compare
@@ -128,7 +100,7 @@ body {
 }
 a { color: var(--cyan); text-decoration: none; }
 a:hover { color: color-mix(in srgb, var(--accent) 80%, var(--text)); text-decoration: underline; }
-button { font-family: inherit; }
+button { font-family: inherit; color: var(--text); }
 ::selection { background: rgba(74, 158, 255, 0.3); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: var(--r); }
@@ -228,14 +200,14 @@ button { font-family: inherit; }
   text-align: left;
   cursor: pointer;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
   transition: border-color .15s ease, background-color .15s ease;
 }
 .scope-sel:hover { border-color: var(--line-strong); background: var(--panel-2); }
 .scope-sel:focus-visible { border-color: var(--accent); }
-.scope-sel.env { font-size: 11.5px; color: var(--dim); letter-spacing: 0.04em; }
+.scope-sel.env { font-size: 12px; color: var(--dim); letter-spacing: 0.04em; }
 .scope-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
 
 /* Production is the one place the sidebar is allowed to carry colour: an
@@ -253,8 +225,8 @@ button { font-family: inherit; }
   align-items: center;
   gap: 8px;
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.24em;
+  font-size: 11.5px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--faint);
   font-weight: 600;
@@ -289,8 +261,8 @@ button { font-family: inherit; }
   position: relative;
 }
 :root[data-theme="light"] .panel, :root[data-theme="light"] .card { box-shadow: 0 1px 2px rgba(26, 27, 22, 0.08); }
-.panel h3, .card h3 { margin: 0 0 3px; font-size: 14px; letter-spacing: -0.01em; font-weight: 600; color: var(--text); }
-.panel .sub, .card .sub { color: var(--dim); font-size: 12px; margin: 0 0 12px; }
+.panel h3, .card h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -0.01em; font-weight: 600; color: var(--text); }
+.panel .sub, .card .sub { color: var(--dim); font-size: 13px; margin: 0 0 12px; }
 .grid { display: grid; gap: 12px; }
 .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
 .grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
@@ -315,7 +287,7 @@ button { font-family: inherit; }
 .stat .label {
   display: inline-flex; align-items: center; gap: 6px;
   align-self: flex-start;
-  font-family: var(--sans); font-size: 11px; letter-spacing: 0.06em;
+  font-family: var(--sans); font-size: 11.5px; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--accent); font-weight: 700;
   background: rgba(157, 146, 216, 0.12);
   border-radius: 5px;
@@ -325,23 +297,23 @@ button { font-family: inherit; }
 :root[data-theme="light"] .stat .label { background: rgba(92, 112, 0, 0.1); }
 .stat .value {
   font-family: var(--display); font-variant-numeric: tabular-nums;
-  font-size: 32px; font-weight: 700; margin: 2px 0 4px; letter-spacing: -0.02em;
+  font-size: 34px; font-weight: 700; margin: 2px 0 4px; letter-spacing: -0.02em;
   color: var(--text); line-height: 1.1;
 }
-.stat .delta { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; font-family: var(--sans); }
+.stat .delta { font-size: 13px; color: var(--dim); font-variant-numeric: tabular-nums; font-family: var(--sans); }
 .kpi {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 11px 16px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--panel); font-size: 13px;
+  background: var(--panel); font-size: 13.5px;
 }
-.kpi .k { color: var(--faint); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
-.kpi .v { font-family: var(--mono); font-weight: 700; font-size: 15px; color: var(--text); font-variant-numeric: tabular-nums; }
+.kpi .k { color: var(--faint); font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+.kpi .v { font-family: var(--mono); font-weight: 700; font-size: 16px; color: var(--text); font-variant-numeric: tabular-nums; }
 
 /* ── badges / pills ───────────────────────────────────────────────── */
 .badge {
   display: inline-flex; align-items: center; gap: 6px;
-  font-family: var(--sans); font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
-  padding: 2px 9px; border-radius: var(--r);
+  font-family: var(--sans); font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em;
+  padding: 3px 9px; border-radius: var(--r);
   border: 1px solid var(--line); color: var(--dim);
   background: var(--panel-2); white-space: nowrap;
 }
@@ -372,7 +344,7 @@ button { font-family: inherit; }
 
 /* ── buttons ──────────────────────────────────────────────────────── */
 .btn {
-  font-family: var(--sans); font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em;
+  font-family: var(--sans); font-size: 13.5px; font-weight: 600; letter-spacing: 0.02em;
   padding: 8px 16px; border-radius: var(--r); cursor: pointer;
   border: 1px solid var(--line-strong); background: var(--panel-2);
   color: var(--text); transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -389,12 +361,12 @@ button { font-family: inherit; }
   font-weight: 600;
 }
 .btn.primary:hover:not(:disabled) { filter: brightness(1.12); }
-.btn.sm { padding: 5px 12px; font-size: 11.5px; border-radius: var(--r); }
+.btn.sm { padding: 5px 12px; font-size: 12px; border-radius: var(--r); }
 
 /* Form controls — enterprise admin surfaces (identity & access) */
 .inp {
   width: 100%; box-sizing: border-box;
-  font-family: var(--sans); font-size: 12.5px; color: var(--text);
+  font-family: var(--sans); font-size: 13.5px; color: var(--text);
   padding: 8px 12px; border-radius: var(--r);
   border: 1px solid var(--line); background: var(--bg-2);
   transition: border-color 0.15s ease, background 0.15s ease;
@@ -409,11 +381,11 @@ select.inp option { background: var(--panel); color: var(--text); }
    list of things an analyst has to compare. Density is therefore a feature:
    more rows visible means fewer scrolls between a finding and its neighbour. */
 .tbl {
-  width: 100%; border-collapse: collapse; font-size: 12.5px;
+  width: 100%; border-collapse: collapse; font-size: 13.5px;
   font-variant-numeric: tabular-nums;   /* columns of digits must align */
 }
 .tbl th {
-  font-family: var(--sans); font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em;
+  font-family: var(--sans); font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em;
   text-transform: uppercase; color: var(--faint); text-align: left;
   padding: var(--row-y) 10px; border-bottom: 1px solid var(--line-strong);
   background: var(--bg-2);
@@ -423,7 +395,7 @@ select.inp option { background: var(--panel); color: var(--text); }
 /* Neutral hover: it tracks the pointer, so it must not look like a status. */
 .tbl tbody tr:hover td { background: var(--panel-2); }
 .tbl .num { font-family: var(--mono); text-align: right; }
-.tbl .mono { font-family: var(--mono); font-size: 12px; }
+.tbl .mono { font-family: var(--mono); font-size: 13px; }
 .tbl.clickable tbody tr { cursor: pointer; }
 /* Selection is the one place the accent belongs in a table: a left rule marks
    the row without tinting the cells and washing out the status colours in them. */
@@ -450,12 +422,12 @@ select.inp option { background: var(--panel); color: var(--text); }
   text-align: center;
 }
 .ring .ring-label b { font-size: 28px; display: block; }
-.ring .ring-label span { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; color: var(--dim); text-transform: uppercase; }
+.ring .ring-label span { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; color: var(--dim); text-transform: uppercase; }
 
 /* ── layout (CSS grid: pinned left sidebar + content, robustly two-column) ── */
 .shell {
   display: grid;
-  grid-template-columns: 248px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   min-height: 100vh;
 }
 .sidebar {
@@ -470,18 +442,18 @@ select.inp option { background: var(--panel); color: var(--text); }
 }
 .sidebar .logo { flex-shrink: 0; }
 .sidebar .nav-label {
-  font-family: var(--sans); font-size: 10px; font-weight: 700; letter-spacing: 0.14em;
+  font-family: var(--sans); font-size: 11.5px; font-weight: 700; letter-spacing: 0.14em;
   color: var(--faint); text-transform: uppercase; margin: 18px 12px 6px;
 }
 .sidebar a.nav {
   display: flex; align-items: center; gap: 10px;
-  color: var(--dim); padding: 7px 12px; border-radius: 7px; font-size: 13px;
+  color: var(--dim); padding: 9px 12px; border-radius: 7px; font-size: 14.5px;
   border-left: 2px solid transparent; white-space: nowrap; position: relative;
 }
 .sidebar a.nav .nav-icon { width: 18px; text-align: center; opacity: 0.85; }
 .sidebar a.nav:hover { color: var(--text); background: var(--panel-2); text-decoration: none; }
 .sidebar a.nav.active {
-  color: var(--text); background: var(--panel-2); box-shadow: inset 2px 0 0 var(--accent);
+  color: var(--on-accent); background: var(--accent); box-shadow: inset 2px 0 0 var(--accent);
   border-left-color: var(--cyan);
   font-weight: 600;
 }
@@ -665,16 +637,31 @@ select.inp option { background: var(--panel); color: var(--text); }
 .alertcard .det { color: var(--dim); font-size: 12.5px; margin-top: 2px; }
 .alertcard .ago { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--faint); white-space: nowrap; }
 
-/* ── drawer (asset detail) ────────────────────────────────────────── */
+/* ── drawer (asset detail & agent inspector) ───────────────────────── */
 .drawer {
-  position: fixed; right: 0; top: 0; bottom: 0; width: min(480px, 92vw); z-index: 120;
-  background: rgba(7, 11, 22, 0.97); border-left: 1px solid var(--line-strong);
-  padding: 24px 22px; overflow-y: auto; box-shadow: -16px 0 50px rgba(0, 0, 0, 0.5);
+  position: fixed; right: 0; top: 0; bottom: 0; width: min(520px, 92vw); z-index: 120;
+  background: var(--panel);
+  color: var(--text);
+  border-left: 1px solid var(--line-strong);
+  padding: 24px 22px; overflow-y: auto;
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.16);
   animation: drawerin 0.22s ease;
 }
+:root[data-theme="light"] .drawer {
+  background: #FFFFFF;
+  color: #242424;
+  box-shadow: -8px 0 32px rgba(26, 27, 22, 0.12);
+}
 @keyframes drawerin { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-.drawer h2 { margin: 0 0 4px; font-size: 20px; }
-.drawer .close { position: absolute; top: 14px; right: 14px; cursor: pointer; color: var(--faint); font-size: 18px; background: none; border: none; }
+.drawer h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; color: var(--text); }
+.drawer h4 { margin: 16px 0 8px; font-size: 14.5px; font-weight: 700; color: var(--text); }
+.drawer .close {
+  position: absolute; top: 14px; right: 14px; cursor: pointer;
+  color: var(--faint); font-size: 18px; background: none; border: none;
+  padding: 6px; border-radius: var(--r);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.drawer .close:hover { color: var(--text); background: var(--panel-2); }
 .tree { font-family: var(--mono); font-size: 12.5px; line-height: 1.9; color: var(--dim); }
 .tree .hl { color: var(--text); }
 
@@ -685,7 +672,7 @@ select.inp option { background: var(--panel); color: var(--text); }
   overflow: auto; white-space: pre; color: var(--text); line-height: 1.6;
 }
 .mono { font-family: var(--mono); }
-.dim { color: var(--dim); }
+.dim, .muted { color: var(--dim); }
 .faint { color: var(--faint); }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .spread { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -1239,36 +1226,30 @@ html[dir="rtl"] .lang-switch button { font-family: var(--sans); }
    Midnight indigo surfaces · electric amethyst accents · WCAG AA verified
    ───────────────────────────────────────────────────────────────────── */
 :root {
-  --bg: #0b0d17;
-  --bg-2: #101322;
-  --panel: #14182b;
-  --panel-2: #1a1f36;
-  --line: #252b48;
-  --line-strong: #3b446e;
-  --text: #f0f3fa;
-  --dim: #a4b0cb;
-  --faint: #8896ba;
-  /* Muted, desaturated hues tuned to the indigo surfaces — they sit in the
-     background instead of shouting over it. All hold >= 5.8:1 on --panel-2. */
-  --accent: #9d92d8;
-  --cyan: #9d92d8;
-  --blue: #9d92d8;
-  --violet: #b2a9df;
-  --magenta: #b2a9df;
-  --on-accent: #0b0d17;
-  --green: #72b896;
-  --amber: #cfae6a;
-  --orange: #d49a72;
-  --red: #d98880;
-  --slate: #8896ba;
+  --bg: #F6F6F4;
+  --bg-2: #F3F3F0;
+  --panel: #FFFFFF;
+  --panel-2: #F6F6F4;
+  --line: #E5E4E2;
+  --line-strong: #D1D0CD;
+  --text: #242424;
+  --dim: #5c5c5c;
+  --faint: #606060;
+  --accent: #8E2832;
+  --cyan: #8E2832;
+  --blue: #8E2832;
+  --violet: #8E2832;
+  --magenta: #8E2832;
+  --on-accent: #FFFFFF;
+  --green: #326852;
+  --amber: #825615;
+  --orange: #825615;
+  --red: #8E2832;
+  --slate: #5c5c5c;
   --display: "Space Grotesk", "Avenir Next", "Trebuchet MS", sans-serif;
   --sans: "Inter", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --r: 6px;
-  /* Aliases some pages use. They were never defined, so 'muted' text rendered
-     at full white, var(--rule) borders vanished and --ok/--warn/--bad fell back
-     to the browser's green/darkorange/crimson. They reference the tokens above,
-     so they follow the light theme too. */
   --muted: var(--dim);
   --rule: var(--line);
   --ink: var(--text);
@@ -1281,32 +1262,23 @@ html[dir="rtl"] .lang-switch button { font-family: var(--sans); }
 }
 
 :root[data-theme="light"] {
-  --bg: #f5f5ef;
-  --bg-2: #edeee5;
-  --panel: #ffffff;
-  --panel-2: #f1f2e9;
-  --line: #d9dbcd;
-  --line-strong: #afb49f;
-  --text: #1a1b16;
-  --dim: #5c6053;
-  /* §5 (round 66) AA fixes — these blocks are the EFFECTIVE tokens (a later
-     :root wins the cascade), measured against this theme's surfaces:
-     --faint #818579 was 3.23:1 on --bg-2 → #646858 holds 4.90:1;
-     --slate #74786d was 3.86:1 on --bg-2 → #646858 (same fix);
-     --amber #996d0a was 3.95:1 on --bg-2 → #7d5a08 holds 5.38:1;
-     --accent/--cyan #748f00 was 3.17:1 on --bg-2 AND left white button
-     text at 3.70:1 → #5c7000 holds 4.77:1 on --bg-2 and 5.57:1 with
-     white text on top. Pinned by the computed contrast test in
-     Accessibility.test.tsx. */
-  --faint: #646858;
-  --accent: #5c7000;
-  --cyan: #5c7000;
-  --blue: #5c7000;
-  --green: #217647;
-  --amber: #7d5a08;
-  --orange: #a84f2f;
-  --red: #b33f2f;
-  --slate: #646858;
+  --bg: #F6F6F4;
+  --bg-2: #F3F3F0;
+  --panel: #FFFFFF;
+  --panel-2: #F6F6F4;
+  --line: #E5E4E2;
+  --line-strong: #D1D0CD;
+  --text: #242424;
+  --dim: #5c5c5c;
+  --faint: #606060;
+  --accent: #8E2832;
+  --cyan: #8E2832;
+  --blue: #8E2832;
+  --green: #326852;
+  --amber: #825615;
+  --orange: #825615;
+  --red: #8E2832;
+  --slate: #5c5c5c;
 }
 
 body {
@@ -1320,20 +1292,18 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   font-family: var(--display);
 }
 .shell {
-  grid-template-columns: 268px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   background: var(--bg);
 }
 .shell.collapsed {
   grid-template-columns: 80px minmax(0, 1fr);
 }
 .sidebar {
-  /* wealth-terminal rail: a shade deeper and more violet than the canvas,
-     so the navigation reads as one continuous instrument panel */
-  background: #181430;
+  background: #F3F3F0;
   border-right: 1px solid var(--line);
   padding: 22px 14px 40px;
 }
-:root[data-theme="light"] .sidebar { background: #ebe9f6; }
+:root[data-theme="light"] .sidebar { background: #F3F3F0; }
 .shell.collapsed .sidebar .logo-text,
 .shell.collapsed .sidebar .nav-label,
 .shell.collapsed .sidebar .footer-text,
@@ -1346,7 +1316,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
 .sidebar .nav-label {
   margin-top: 22px;
   color: var(--dim);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: .16em;
   font-family: var(--mono);
 }
@@ -1364,7 +1334,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
   cursor: pointer;
   color: var(--dim);
-  font-size: 10.5px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -1384,7 +1354,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   align-items: center;
   gap: 11px;
   width: 100%;
-  padding: 9px 12px;
+  padding: 10px 14px;
   border: 0;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 0;
@@ -1392,16 +1362,16 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   cursor: pointer;
   color: var(--dim);
   font: inherit;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 500;
   text-align: start;
   transition: all .15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 :root[data-theme="light"] .sidebar button.nav-group { border-bottom-color: rgba(26, 27, 22, 0.07); }
-.sidebar button.nav-group:hover { color: var(--text); background: rgba(157,146,216,.08); }
+.sidebar button.nav-group:hover { color: var(--text); background: rgba(142, 40, 50, 0.06); }
 .sidebar button.nav-group.active {
-  color: #ffffff;
-  background: linear-gradient(90deg, rgba(139,118,246,.38) 0%, rgba(139,118,246,.16) 100%);
+  color: var(--on-accent);
+  background: var(--accent);
   box-shadow: inset 3px 0 0 var(--accent);
   border-radius: 7px;
   border-bottom-color: transparent;
@@ -1410,7 +1380,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
 .sidebar button.nav-group .nav-text { flex: 1; }
 .sidebar .nav-count {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--faint);
   background: var(--panel);
@@ -1419,7 +1389,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   padding: 1px 7px;
   line-height: 1.5;
 }
-.sidebar button.nav-group[aria-expanded="true"] .nav-count { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: rgba(157, 146, 216, 0.1); }
+.sidebar button.nav-group[aria-expanded="true"] .nav-count { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); background: rgba(142, 40, 50, 0.08); }
 .sidebar .nav-caret { color: var(--faint); flex: 0 0 auto; transition: transform .18s cubic-bezier(0.16, 1, 0.3, 1); transform: rotate(-90deg); }
 .sidebar button.nav-group[aria-expanded="true"] .nav-caret { transform: none; }
 /* the pages inside a group: indented under it with a hairline */
@@ -1432,7 +1402,7 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   border-inline-start: 1.5px solid var(--line);
   margin-inline-start: 22px;
 }
-.sidebar .nav-sub a.nav { padding: 6px 10px; font-size: 12.5px; gap: 9px; border-bottom: 0; border-radius: 6px; }
+.sidebar .nav-sub a.nav { padding: 8px 12px; font-size: 14px; gap: 9px; border-bottom: 0; border-radius: 6px; }
 .shell.collapsed .sidebar .nav-sub { display: none; }
 .shell.collapsed .sidebar button.nav-group { justify-content: center; padding-inline: 8px; }
 .shell.collapsed .sidebar button.nav-group .nav-count,
@@ -1447,18 +1417,18 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   border-radius: 0;
   color: var(--dim);
-  padding: 9px 12px;
+  padding: 10px 14px;
   gap: 11px;
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 500;
   text-decoration: none;
   transition: all .15s cubic-bezier(0.16, 1, 0.3, 1);
 }
 :root[data-theme="light"] .sidebar a.nav { border-bottom-color: rgba(26, 27, 22, 0.07); }
-.sidebar a.nav:hover { color: var(--text); background: rgba(157,146,216,.08); }
+.sidebar a.nav:hover { color: var(--text); background: rgba(142, 40, 50, 0.06); }
 .sidebar a.nav.active {
-  color: #ffffff;
-  background: #7a5cf0;
+  color: var(--on-accent);
+  background: var(--accent);
   box-shadow: inset 3px 0 0 var(--accent);
   border-radius: 7px;
   border-bottom-color: transparent;
@@ -1467,22 +1437,22 @@ h1, h2, h3, h4, .topbar h1, .logo-text {
 }
 :root[data-theme="light"] .sidebar a.nav.active { background: var(--accent); color: var(--on-accent); }
 .sidebar a.nav.active .nav-icon,
-.sidebar button.nav-group.active .nav-icon { color: #ffffff; }
+.sidebar button.nav-group.active .nav-icon { color: var(--on-accent); }
 :root[data-theme="light"] .sidebar a.nav.active .nav-icon { color: var(--on-accent); }
 .sidebar .nav-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--faint); }
 
 .sidebar .start-scan-btn {
-  background: #7a5cf0;
+  background: var(--accent);
   color: #ffffff !important;
   font-weight: 600;
   border-radius: 7px;
-  border: 1px solid #8f79f5;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--accent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   transition: background-color .15s ease, border-color .15s ease;
 }
 .sidebar .start-scan-btn:hover {
-  background: #8a70f4;
-  border-color: #a78bfa;
+  background: #731E27;
+  border-color: #731E27;
 }
 :root[data-theme="light"] .sidebar .start-scan-btn { background: var(--accent); border-color: var(--accent); color: var(--on-accent) !important; }
 
@@ -1771,13 +1741,13 @@ summary:focus-visible,
    ───────────────────────────────────────────────────────────────────── */
 :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]), select, textarea) {
   font-family: var(--sans);
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--text);
   background: var(--bg-2);
   border: 1px solid var(--line);
   border-radius: var(--r);
-  padding: 7px 10px;
-  min-height: 32px;
+  padding: 8px 12px;
+  min-height: 36px;
   box-sizing: border-box;
   transition: border-color .15s ease, background-color .15s ease;
   color-scheme: dark;

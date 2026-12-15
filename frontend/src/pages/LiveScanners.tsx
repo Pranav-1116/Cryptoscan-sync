@@ -17,6 +17,49 @@ import {
 
 const BOM_ORDER = ["HBOM", "SBOM", "NBOM", "CBOM", "VBOM", "TECHBOM"];
 
+const SOURCE_DISPLAY_NAMES: Record<string, string> = {
+  "/sys/class/dmi/id": "Platform BIOS & Hardware DMI",
+  "/etc/cryptava/asset-record.json": "Enterprise CMDB Asset Record",
+  "/proc/cpuinfo": "CPU Cores & Crypto Extensions",
+  "/proc/meminfo": "System Memory & RAM Statistics",
+  "dmidecode -t memory": "Hardware Memory DIMMs",
+  "/sys/block": "Storage Block Devices",
+  "/sys/class/net": "Physical Network Interfaces",
+  "/sys/bus/pci/devices": "PCI Devices & Hardware Acceleration",
+  "/sys/class/tpm": "Hardware TPM Security Module",
+  "/var/lib/dpkg/status": "Debian/Ubuntu Package Database (dpkg)",
+  "/lib/apk/db/installed": "Alpine Package Database (apk)",
+  "/var/lib/rpm": "RHEL/CentOS Package Database (rpm)",
+  "*.dist-info/METADATA": "Python Crypto Packages (pip)",
+  "*.jar": "Java Crypto Archives (JAR / BouncyCastle)",
+  "/proc/net/{tcp,tcp6,udp,udp6}": "Active Socket Listeners",
+  "/proc/<pid>/fd": "Process Sockets & File Descriptors",
+  "local protocol probe": "Local TLS & Database Protocol Probe",
+  "/proc/net/tcp ESTABLISHED": "Active Outbound TCP Sessions",
+  "shared libraries (/usr/lib, /usr/lib64, /lib, /lib64, /usr/local, /opt)": "OpenSSL & Crypto Shared Libraries",
+  "/proc/<pid>/maps": "Process Memory Maps & Loaded Engines",
+  "certificate files in 23 server locations": "X.509 Certificate Stores",
+  "/etc/ssl/certs/ca-certificates.crt": "System CA Root Trust Store",
+  "/etc/ssh (host keys, sshd_config)": "SSH Server Host Keys & Config",
+  "openssl.cnf / crypto-policies": "OpenSSL Config & Crypto Policies",
+  "nginx / Apache / HAProxy / PostgreSQL configs": "Web & DB Server TLS Configurations",
+  "java.security": "Java Security Policy & Providers",
+  "TLS handshakes (NBOM probe)": "TLS Protocol Handshakes & Ciphers",
+  "/etc/os-release": "Operating System & Linux Distribution",
+  "HBOM · CBOM vendor fields": "Hardware & Cryptographic Vendors",
+  "evidenced edges from the other five planes": "Inter-BOM Topology Edges",
+  "agent config 'system'": "Business Service & Criticality Mapping",
+};
+
+export function formatSourceDisplayName(raw: string): string {
+  if (!raw) return "—";
+  if (SOURCE_DISPLAY_NAMES[raw]) return SOURCE_DISPLAY_NAMES[raw];
+  for (const [pattern, clean] of Object.entries(SOURCE_DISPLAY_NAMES)) {
+    if (raw.toLowerCase().includes(pattern.toLowerCase())) return clean;
+  }
+  return raw.replace(/^\/(?:var|lib|proc|sys|etc)\//, "").replace(/\.[a-z0-9]+$/i, "");
+}
+
 function PlaneChips({ agent }: { agent: OpsAgent }) {
   const byBom = new Map(agent.planes.map((p) => [p.bom, p]));
   return (
@@ -70,8 +113,13 @@ function AgentDetail({ agent, fleet }: { agent: OpsAgent; fleet: OpsFleet }) {
               <tbody>
                 {p.sources.map((s, i) => (
                   <tr key={`${s.source}-${i}`} style={{ borderTop: "1px solid var(--line)" }}>
-                    <td style={{ padding: "4px 6px 4px 0", fontFamily: "var(--mono)", overflowWrap: "anywhere" }} title={s.reads ?? undefined}>{s.source}</td>
-                    <td style={{ padding: "4px 0", whiteSpace: "nowrap", textAlign: "right" }} title={SOURCE_MEANING[s.state ?? ""] ?? undefined}>
+                    <td style={{ padding: "5px 6px 5px 0", overflowWrap: "anywhere" }} title={s.source}>
+                      <span style={{ fontWeight: 600, fontSize: 11.5, color: "var(--text)", display: "block" }}>
+                        {formatSourceDisplayName(s.source)}
+                      </span>
+                      {s.reads && <span style={{ fontSize: 10, color: "var(--dim)", display: "block", marginTop: 1 }}>{s.reads}</span>}
+                    </td>
+                    <td style={{ padding: "5px 0", whiteSpace: "nowrap", textAlign: "right", verticalAlign: "top" }} title={SOURCE_MEANING[s.state ?? ""] ?? undefined}>
                       <span style={{ color: SOURCE_COLOR[s.state ?? ""] ?? "var(--dim)", fontWeight: 700, fontFamily: "var(--mono)" }}>{s.state}</span>
                       {typeof s.found === "number" ? <span style={{ color: "var(--faint)" }}> · {s.found}</span> : null}
                       {s.note ? <div style={{ color: "var(--faint)", fontSize: 10.5 }}>{s.note}</div> : null}

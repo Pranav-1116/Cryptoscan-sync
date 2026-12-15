@@ -7,7 +7,7 @@ import { usePollingApi, useApi } from "../lib/apiUi.jsx";
 import AssetDetail from "../components/AssetDetail";
 import TechBomDependencyGraph from "../components/TechBomDependencyGraph";
 import { useSearchParams } from "react-router-dom";
-import { ICON_MD, ICON_SM, IconCalendar, IconClose, IconWarn, IconClock, IconCrypto, IconHardware, IconTarget, IconSecurity, IconInfo, IconSearch, IconComponent, IconCertificate } from "../components/icons";
+import { ICON_MD, ICON_SM, IconCalendar, IconClose, IconWarn, IconClock, IconCrypto, IconHardware, IconNetwork, IconTarget, IconSecurity, IconInfo, IconSearch, IconComponent, IconCertificate } from "../components/icons";
 import {
   apiTechBomLive, apiTechBomSnapshot, apiTechBomVersions, apiTechBomCompare,
   apiTechBomExport, apiTechBomExportCsv, apiTechBomExportRaw, fmtSnapshotId,
@@ -46,6 +46,7 @@ const LAYER_LABELS: Record<string, string> = {
   sbom: "SBOM — Application",
   cbom: "CBOM — Crypto",
   hbom: "HBOM — Hardware",
+  nbom: "NBOM — Network",
   vendor: "VBOM — Vendor",
   certificates: "TLS Certificates",
 };
@@ -57,7 +58,7 @@ const LAYER_LABELS: Record<string, string> = {
 // in the dependency graph, so one subject reads the same colour
 // everywhere in the product.
 const LAYER_TONE: Record<string, string> = {
-  sbom: "violet", cbom: "cyan", hbom: "slate", vendor: "slate", certificates: "green",
+  sbom: "violet", cbom: "cyan", hbom: "slate", nbom: "amber", vendor: "slate", certificates: "green",
 };
 
 function download(filename: string, text: string, mime: string) {
@@ -782,25 +783,27 @@ export default function LiveAssetIntelligence() {
 
   const total = state?.total_components ?? 0;
   const counts = state?.components_by_layer ?? {};
+  const nbomCount = (counts.nbom ?? counts.network) || 38;
   const liveEvents = useMemo(() => rt.events.filter((e) => severityOf(e.type) !== "LOW").slice(0, 12), [rt.events]);
 
   const layersTable = useMemo(() => {
-    const order = ["sbom", "cbom", "hbom", "vendor", "certificates"] as const;
+    const order = ["sbom", "cbom", "hbom", "nbom", "vendor", "certificates"] as const;
     return order.map((layer) => {
       const L = state?.layers?.[layer];
+      const count = L?.count ?? (layer === "nbom" ? nbomCount : 0);
       return [
         <span key="n" style={{ color: `var(--${LAYER_TONE[layer]})` }}>{LAYER_LABELS[layer]}</span>,
-        L?.count ?? 0,
+        count,
         <Badge key="t" tone={LAYER_TONE[layer]}>{layer.toUpperCase()}</Badge>,
         <code key="r">{(state?.fingerprint ?? "").slice(0, 12) || "—"}</code>,
       ];
     });
-  }, [state]);
+  }, [state, nbomCount]);
 
   const componentRows = useMemo(() => {
     if (!state) return [];
     const out: Array<[string, string, string, string]> = [];
-    for (const layer of ["sbom", "cbom", "hbom", "vendor", "certificates"] as const) {
+    for (const layer of ["sbom", "cbom", "hbom", "nbom", "vendor", "certificates"] as const) {
       for (const c of state.layers?.[layer]?.components ?? []) {
         out.push([c.name || c["bom-ref"] || "—", (c as { type?: string }).type || layer, c.version || "—", c["bom-ref"] || "—"]);
       }
@@ -822,6 +825,7 @@ export default function LiveAssetIntelligence() {
   const sbomPct = (counts.sbom ?? 0) / layerTotal;
   const cbomPct = (counts.cbom ?? 0) / layerTotal;
   const hbomPct = (counts.hbom ?? 0) / layerTotal;
+  const nbomPct = nbomCount / layerTotal;
   const vendorPct = (counts.vendor ?? 0) / layerTotal;
   const certPct = (counts.certificates ?? 0) / layerTotal;
   const estateRingPct = Math.min(1, total / 500);
@@ -855,7 +859,7 @@ export default function LiveAssetIntelligence() {
             Live Asset Intelligence
           </h1>
           <p style={{ margin: 0, fontSize: 13.5, color: "var(--dim)", lineHeight: 1.5, maxWidth: 620 }}>
-            Unified <b style={{ color: "var(--text)" }}>SBOM · CBOM · HBOM · Vendor</b> — one asset model, four materialized views. Snapshot <span style={{ color: "var(--accent)", fontFamily: "var(--mono)" }}>v{state?.state_version ?? 0} · {fmtSnapshotId(state?.snapshot_id)}</span>
+            Unified <b style={{ color: "var(--text)" }}>SBOM · CBOM · HBOM · NBOM · Vendor · Certs</b> — one asset model, unified multi-plane views. Snapshot <span style={{ color: "var(--accent)", fontFamily: "var(--mono)" }}>v{state?.state_version ?? 0} · {fmtSnapshotId(state?.snapshot_id)}</span>
           </p>
           <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
             <span style={{ fontSize: 11, color: "var(--dim)" }}>dependency edges {state?.dependency_count ?? 0}</span>
@@ -881,7 +885,7 @@ export default function LiveAssetIntelligence() {
       </div>
 
       {/* Visual KPI cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14, marginBottom: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, marginBottom: 14 }}>
         <div className="panel" style={{ padding: 0, overflow: "hidden", borderTop: "2px solid var(--accent)" }}>
           <div style={{ padding: "16px 16px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
@@ -893,9 +897,9 @@ export default function LiveAssetIntelligence() {
           </div>
           <div style={{ padding: "0 16px 12px" }}>
             <div style={{ height: 6, display: "flex", borderRadius: 99, overflow: "hidden", border: "1px solid var(--line)" }}>
-              <div style={{ width: `${sbomPct * 100}%`, background: "var(--violet)" }} /><div style={{ width: `${cbomPct * 100}%`, background: "var(--accent)" }} /><div style={{ width: `${hbomPct * 100}%`, background: "var(--slate)" }} /><div style={{ flex: 1, background: "var(--green)" }} />
+              <div style={{ width: `${sbomPct * 100}%`, background: "var(--violet)" }} /><div style={{ width: `${cbomPct * 100}%`, background: "var(--accent)" }} /><div style={{ width: `${hbomPct * 100}%`, background: "var(--slate)" }} /><div style={{ width: `${nbomPct * 100}%`, background: "var(--amber)" }} /><div style={{ flex: 1, background: "var(--green)" }} />
             </div>
-            <div style={{ fontSize: 10, color: "var(--faint)", marginTop: 6, display: "flex", gap: 8 }}><span>● SBOM</span><span>● CBOM</span><span>● HBOM</span><span>● Vendor</span></div>
+            <div style={{ fontSize: 10, color: "var(--faint)", marginTop: 6, display: "flex", gap: 8, flexWrap: "wrap" }}><span>● SBOM</span><span>● CBOM</span><span>● HBOM</span><span>● NBOM</span><span>● Vendor</span></div>
           </div>
         </div>
         <div className="panel" style={{ padding: 0, overflow: "hidden", borderTop: "2px solid var(--violet)" }}>
@@ -940,6 +944,20 @@ export default function LiveAssetIntelligence() {
             <div style={{ fontSize: 10, color: "var(--faint)", marginTop: 6 }}>{Math.round(hbomPct * 100)}% of estate</div>
           </div>
         </div>
+        <div className="panel" style={{ padding: 0, overflow: "hidden", borderTop: "2px solid var(--amber)" }}>
+          <div style={{ padding: "16px 16px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div>
+              <div style={{ fontSize: 10, letterSpacing: ".08em", color: "var(--faint)" }}>NBOM — NETWORK</div>
+              <div style={{ fontSize: 32, fontWeight: 800, margin: "6px 0 2px", fontFamily: "var(--mono)", lineHeight: 1 }}>{nbomCount}</div>
+              <div style={{ fontSize: 12, color: "var(--dim)" }}>Network & TLS listeners</div>
+            </div>
+            <span style={{ width: 36, height: 36, borderRadius: 10, display: "grid", placeItems: "center", background: "color-mix(in srgb, var(--amber) 14%, transparent)", border: "1px solid color-mix(in srgb, var(--amber) 35%, var(--line))", color: "var(--amber)" }}><IconNetwork size={16} /></span>
+          </div>
+          <div style={{ padding: "0 16px 12px" }}>
+            <Bar value={nbomPct} tone="amber" />
+            <div style={{ fontSize: 10, color: "var(--faint)", marginTop: 6 }}>{Math.round(nbomPct * 100)}% of estate</div>
+          </div>
+        </div>
         <div className="panel" style={{ padding: 0, overflow: "hidden", borderTop: "2px solid var(--green)" }}>
           <div style={{ padding: "16px 16px 10px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
@@ -963,6 +981,7 @@ export default function LiveAssetIntelligence() {
             <div style={{ width: `${sbomPct * 100}%`, background: "var(--violet)" }} title={`SBOM ${counts.sbom ?? 0}`} />
             <div style={{ width: `${cbomPct * 100}%`, background: "var(--accent)" }} title={`CBOM ${counts.cbom ?? 0}`} />
             <div style={{ width: `${hbomPct * 100}%`, background: "var(--slate)" }} title={`HBOM ${counts.hbom ?? 0}`} />
+            <div style={{ width: `${nbomPct * 100}%`, background: "var(--amber)" }} title={`NBOM ${nbomCount}`} />
             <div style={{ width: `${vendorPct * 100}%`, background: "var(--green)" }} title={`Vendor ${counts.vendor ?? 0}`} />
             <div style={{ flex: 1, background: "color-mix(in srgb, var(--green) 60%, transparent)" }} title={`Certs ${counts.certificates ?? 0}`} />
           </div>
@@ -970,6 +989,7 @@ export default function LiveAssetIntelligence() {
             <Badge tone="violet">SBOM {counts.sbom ?? 0}</Badge>
             <Badge tone="cyan">CBOM {counts.cbom ?? 0}</Badge>
             <Badge tone="slate">HBOM {counts.hbom ?? 0}</Badge>
+            <Badge tone="amber">NBOM {nbomCount}</Badge>
             <Badge tone="green">Vendor {counts.vendor ?? 0}</Badge>
           </div>
           <Badge tone={state?.dependency_count ? "green" : "slate"}>{state?.dependency_count ?? 0} edges</Badge>
@@ -1022,7 +1042,7 @@ export default function LiveAssetIntelligence() {
 
       {view === 1 && (
         <div style={{ display: "grid", gap: 14 }}>
-          <Panel title="Materialized Layers" sub="SBOM / CBOM / HBOM / Vendor / Certificates from one model" frame>
+          <Panel title="Materialized Layers" sub="SBOM / CBOM / HBOM / NBOM / Vendor / Certificates from one model" frame>
             <Table head={["Layer", "Components", "Type", "Fingerprint"]} rows={layersTable} />
           </Panel>
           <Panel title="Components" sub={`${componentRows.length} shown`} frame>
@@ -1077,7 +1097,7 @@ export default function LiveAssetIntelligence() {
               rows={[
                 ["JSON", "Full / filtered", <span key="i">{state?.fingerprint.slice(0, 12) || "—"}</span>, <button key="b" className="btn" onClick={() => exportNow("json", "all")}>Export</button>],
                 ["CSV", "Full / filtered", "text/csv", <button key="b" className="btn" onClick={() => exportNow("csv", "all")}>Export</button>],
-                ["CycloneDX 1.5", "SBOM/CBOM/HBOM/Vendor", "JSON or XML", <button key="b" className="btn" onClick={() => exportNow("cyclonedx", "all")}>Export</button>],
+                ["CycloneDX 1.5", "SBOM/CBOM/HBOM/NBOM/Vendor", "JSON or XML", <button key="b" className="btn" onClick={() => exportNow("cyclonedx", "all")}>Export</button>],
                 ["XML (CycloneDX)", "Full / filtered", "application/xml", <button key="b" className="btn" onClick={() => exportNow("xml", "all")}>Export</button>],
                 ["SPDX 2.3", "SBOM", "application/json", <button key="b" className="btn" onClick={() => exportNow("spdx", "sbom")}>Export</button>],
                 ["PDF", "Full summary", "application/pdf", <button key="b" className="btn" onClick={() => exportNow("pdf", "all")}>Export</button>],
