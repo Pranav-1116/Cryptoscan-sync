@@ -154,6 +154,91 @@ def vendor_component(row: dict[str, Any]) -> dict[str, Any]:
 # ── CBOM-generator crypto component (from generator.py) ──────────────
 
 
+def _derive_algorithm_ref(algorithm: str, key_size: Any = None, curve: Any = None) -> str:
+    """Derive standard CycloneDX / PQC Forge algorithmRef string."""
+    algo = str(algorithm or "").upper().strip()
+    k_size = str(key_size).strip() if key_size is not None else ""
+    c_curve = str(curve or "").upper().strip()
+
+    if "ML-DSA" in algo or "DILITHIUM" in algo:
+        if "44" in algo: return "ML-DSA-44"
+        if "87" in algo: return "ML-DSA-87"
+        return "ML-DSA-65"
+    if "ML-KEM" in algo or "KYBER" in algo:
+        if "512" in algo: return "ML-KEM-512"
+        if "1024" in algo: return "ML-KEM-1024"
+        return "ML-KEM-768"
+    if "ECDSA" in algo or "ECC" in algo or "EC" in algo:
+        if "384" in algo or "384" in c_curve or "P-384" in c_curve: return "ECDSA-P384"
+        if "521" in algo or "521" in c_curve or "P-521" in c_curve: return "ECDSA-P521"
+        return "ECDSA-P256"
+    if "RSA" in algo:
+        if k_size == "4096" or "4096" in algo: return "RSA-4096"
+        if k_size == "3072" or "3072" in algo: return "RSA-3072"
+        if k_size == "1024" or "1024" in algo: return "RSA-1024"
+        return "RSA-2048"
+    if "AES" in algo:
+        if k_size == "128" or "128" in algo: return "AES-128"
+        if k_size == "192" or "192" in algo: return "AES-192"
+        return "AES-256"
+    if "3DES" in algo or "DES" in algo or "TDEA" in algo:
+        return "3DES"
+    if "SHA" in algo or "HASH" in algo:
+        if "512" in algo: return "SHA-512"
+        if "384" in algo: return "SHA-384"
+        if "1" in algo: return "SHA-1"
+        return "SHA-256"
+    return algo or "RSA-2048"
+
+
+def _derive_key_length(algo_ref: str, key_size: Any = None) -> int:
+    """Derive keyLength in bits as an integer."""
+    if key_size is not None and str(key_size).isdigit():
+        return int(key_size)
+    if "4096" in algo_ref: return 4096
+    if "3072" in algo_ref: return 3072
+    if "2048" in algo_ref: return 2048
+    if "1024" in algo_ref: return 1024
+    if "512" in algo_ref: return 512
+    if "384" in algo_ref: return 384
+    if "256" in algo_ref: return 256
+    if "192" in algo_ref: return 192
+    if "128" in algo_ref: return 128
+    if "ML-DSA-65" in algo_ref: return 2592
+    if "ML-KEM-768" in algo_ref: return 1184
+    return 2048
+
+
+def _derive_crypto_functions(primitive: str, purpose: Any = None, algorithm: str = "") -> list[str]:
+    """Derive list of cryptoFunctions for standard PQC simulation."""
+    prim = str(primitive or "").lower()
+    purp = str(purpose or "").lower()
+    algo = str(algorithm or "").lower()
+    if prim in ("signature", "sign", "pke") or "sign" in purp or "cert" in purp or "dsa" in algo:
+        return ["signing"]
+    if prim in ("kem", "key-agree", "key_agree", "kdf") or "kem" in algo or "exchange" in purp or "dh" in algo:
+        return ["keyExchange"]
+    if prim in ("hash", "mac", "xof", "digest") or "hash" in purp or "sha" in algo:
+        return ["hashing"]
+    if prim in ("tls", "protocol") or "tls" in purp or "tls" in algo:
+        return ["tls"]
+    return ["encryption"]
+
+
+def _derive_protocol_type(algorithm: str = "", protocol: Any = None) -> str | None:
+    """Derive protocolType string if TLS/protocol related."""
+    text = f"{algorithm} {protocol or ''}".upper()
+    if "1.3" in text or "TLS_1.3" in text or "TLS13" in text:
+        return "TLS_1.3"
+    if "1.2" in text or "TLS_1.2" in text or "TLS12" in text:
+        return "TLS_1.2"
+    if "1.1" in text or "TLS_1.1" in text:
+        return "TLS_1.1"
+    if "1.0" in text or "TLS_1.0" in text:
+        return "TLS_1.0"
+    return None
+
+
 def cbom_crypto_component(data: dict[str, Any]) -> dict[str, Any]:
     """One CycloneDX cryptoProperties component from a crypto asset row.
 
@@ -166,6 +251,12 @@ def cbom_crypto_component(data: dict[str, Any]) -> dict[str, Any]:
     algorithm = str(data.get("algorithm") or normalized.get("standard_name") or "UNKNOWN")
     primitive = normalized.get("algorithm_family") or map_primitive(algorithm, data.get("purpose"))
     oid = lookup_oid(algorithm)
+
+    algo_ref = _derive_algorithm_ref(algorithm, data.get("key_size"), data.get("curve"))
+    key_length = _derive_key_length(algo_ref, data.get("key_size"))
+    crypto_functions = _derive_crypto_functions(primitive, data.get("purpose"), algorithm)
+    protocol_type = _derive_protocol_type(algorithm, data.get("protocol") or data.get("protocol_type"))
+
     # Evidence confidence (report 08 P1#6): the recorded confidence of
     # the observation, not a hardcoded 0.9. Unrecorded stays at the
     # source-analysis default — never fabricated upward.
@@ -173,18 +264,22 @@ def cbom_crypto_component(data: dict[str, Any]) -> dict[str, Any]:
     recorded = str(data.get("confidence") or "").upper()
     method_confidence = _CONFIDENCE_SCORES.get(recorded, 0.9)
     component: dict[str, Any] = {
-        "type": normalized.get("cbom_component_type") or "cryptographic-asset",
-        "name": normalized.get("standard_name") or data.get("algorithm") or "UNKNOWN",
+        "type": normalized.get("cbom_component_type") or "service" if data.get("system_name") else "cryptographic-asset",
+        "name": normalized.get("standard_name") or data.get("system_name") or data.get("algorithm") or "UNKNOWN",
         "bom-ref": data.get("id") or data.get("evidence_id") or data.get("finding_id"),
         "cryptoProperties": {
             "assetType": "algorithm",
+            "algorithmRef": algo_ref,
+            "keyLength": key_length,
+            "cryptoFunctions": crypto_functions,
+            **({"protocolType": protocol_type} if protocol_type else {}),
             "oid": oid,
             "algorithmProperties": {
                 "primitive": primitive,
-                "algorithm": data.get("algorithm"),
+                "algorithm": algo_ref,
                 "mode": data.get("mode"),
                 "padding": data.get("padding"),
-                "parameterSetIdentifier": str(data.get("key_size")) if data.get("key_size") else None,
+                "parameterSetIdentifier": str(key_length) if key_length else None,
             },
             "nistDesignation": normalized.get("nist_designation"),
         },
@@ -285,6 +380,19 @@ def cbom_crypto_component(data: dict[str, Any]) -> dict[str, Any]:
     for prop in data.get("cbom_properties") or []:
         if isinstance(prop, dict) and str(prop.get("name", "")).startswith("cryptoscan:"):
             properties.append({"name": str(prop["name"]), "value": str(prop.get("value", ""))})
+
+    # Simulation & Cascade compatibility properties (unprefixed for downstream tools)
+    for prop_key, default_val in [
+        ("hardware_type", "HSM" if "hsm" in str(data.get("file_path") or data.get("location") or "").lower() else "SOFTWARE"),
+        ("hardware_model", "Cryptographic Hardware Cluster" if "hsm" in str(data.get("file_path") or data.get("location") or "").lower() else "Standard Server Node"),
+        ("data_classification", str(data.get("data_classification") or "CONFIDENTIAL")),
+        ("business_criticality", str(data.get("criticality") or "CRITICAL")),
+        ("location", str(data.get("location") or data.get("site") or "Primary Data Center")),
+        ("department", str(data.get("department") or data.get("owner") or "Core Infrastructure")),
+    ]:
+        if not any(p.get("name") == prop_key for p in properties):
+            properties.append({"name": prop_key, "value": default_val})
+
     if properties:
         component["properties"] = properties
     return component

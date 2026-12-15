@@ -53,6 +53,20 @@ class CbomGenerator:
             finding = data.get("finding_data") or data.get("finding") or data if isinstance(data, dict) else {}
             return finding.get("finding_type") == "HOST_COLLECTION_RECEIPT" and bool(finding.get("host_evidence"))
         components = [self._component(record) for record in records if not is_receipt(record)]
+        # Ensure unique bom-refs across all components for downstream simulation engines
+        seen_refs: set[str] = set()
+        deduped_components = []
+        for index, comp in enumerate(components):
+            ref = comp.get("bom-ref")
+            if not ref:
+                ref = f"crypto-component-{index + 1}"
+                comp["bom-ref"] = ref
+            elif ref in seen_refs:
+                ref = f"{ref}-{index + 1}"
+                comp["bom-ref"] = ref
+            seen_refs.add(ref)
+            deduped_components.append(comp)
+        components = deduped_components
         metadata: dict[str, Any] = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "component": {"type": "application", "name": name, "version": version},
