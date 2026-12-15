@@ -34,8 +34,14 @@ export default function AuthenticatedDownload({
     setBusy(true); setError(null);
     try {
       await downloadAuthenticatedResource(path, filename, controller.signal);
-    } catch (e) {
-      if (request.current === controller && !controller.signal.aborted) setError(String(e));
+    } catch (e: any) {
+      if (request.current === controller) {
+        if (e?.name === "AbortError" || String(e).includes("aborted")) {
+          setError("Session context changed — please click to retry download.");
+        } else {
+          setError(String(e?.message ?? e));
+        }
+      }
     } finally {
       if (request.current === controller) { request.current = null; setBusy(false); }
     }
