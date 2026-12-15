@@ -13,6 +13,8 @@ import {
   apiNbomWorkspaceHistory, apiNbomWorkspaceExport, type NbomEndpointRow,
 } from "../lib/api.js";
 import { IconCrypto, IconHardware, IconTarget, IconClock, IconSecurity, IconWarn, IconSearch, IconInfo, IconCertificate } from "../components/icons";
+import AgentBomFilter, { AgentFleetMatrix } from "../components/AgentBomFilter";
+import { findAgent, inferAgentForBomItem } from "../lib/agentRegistry";
 
 /* NBOM — Network Bill of Materials — visualized.
  * The CBOM covers cryptography in source. This covers what is exposed
@@ -105,6 +107,7 @@ export default function Nbom() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<NbomCascadeEntry | null>(null);
+  const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -197,6 +200,7 @@ export default function Nbom() {
       </div>
 
       {active === "overview" && (<>
+      <AgentBomFilter currentAgent={selectedAgent} onSelectAgent={setSelectedAgent} bomKind="NBOM" />
       {/* KPI cards */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, marginBottom: 18 }}>
         <div className="panel" style={{ padding: 0, overflow: "hidden", borderTop: "2px solid var(--accent)" }}>
@@ -349,6 +353,7 @@ export default function Nbom() {
             <thead>
               <tr>
                 <th><span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><IconCrypto size={12} /> Component</span></th>
+                <th>Discovered By Agent / Host</th>
                 <th>Kind</th>
                 <th>Severity</th>
                 <th>Blast radius</th>
@@ -360,12 +365,19 @@ export default function Nbom() {
                 const tone = SEV_TONE[m.worst_severity || ""] || "slate";
                 const maxRadius = Math.max(1, ...((summary?.migration_priority ?? []).map(x => x.affected_count)));
                 const pct = m.affected_count / maxRadius;
+                const inferred = inferAgentForBomItem(m.ref, m.name, Object.keys(m.by_kind ?? {}).join(" "));
                 return (
                   <tr key={m.ref}>
                     <td>
                       <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                         <span style={{ width: 22, height: 22, borderRadius: 6, display: "grid", placeItems: "center", background: `color-mix(in srgb, var(--${tone}) 14%, transparent)`, border: `1px solid var(--${tone})`, color: `var(--${tone})`, fontSize: 9 }}>NB</span>
                         <span className="mono" style={{ fontWeight: 700, fontSize: 12 }}>{m.name ?? m.ref}</span>
+                      </span>
+                    </td>
+                    <td>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        <Badge tone={inferred.tone}>{inferred.system}</Badge>
+                        <span className="mono muted" style={{ fontSize: 11 }}>{inferred.name}</span>
                       </span>
                     </td>
                     <td><span style={{ padding: "3px 8px", borderRadius: 99, background: "var(--panel-2)", border: "1px solid var(--line)", fontSize: 11 }}>{Object.keys(m.by_kind ?? {}).join(", ") || "—"}</span></td>
@@ -382,7 +394,7 @@ export default function Nbom() {
               })}
               {(summary?.migration_priority ?? []).length === 0 && !loading && (
                 <tr>
-                  <td colSpan={5} style={{ padding: 28, textAlign: "center", color: "var(--dim)" }}>
+                  <td colSpan={6} style={{ padding: 28, textAlign: "center", color: "var(--dim)" }}>
                     <div style={{ fontSize: 22 }}>◈</div>
                     <div style={{ fontWeight: 600, marginTop: 8, color: "var(--text)" }}>No findings to prioritize</div>
                     <div style={{ fontSize: 12, marginTop: 4 }}>{error ?? "Run a network scan in Operations to populate the NBOM — flat inventory cannot produce this ranking"}</div>
@@ -399,6 +411,8 @@ export default function Nbom() {
           <span style={{ marginLeft: "auto", fontFamily: "var(--mono)" }}>NEED DEPENDENCY GRAPH · NOT FLAT INVENTORY</span>
         </div>
       </div>
+
+      <AgentFleetMatrix />
 
       {/* Blast radius detail */}
       {selected && (
