@@ -103,6 +103,42 @@ function ContainerPanel() {
           <span style={{ fontSize: 11, fontWeight: 600, color: "var(--dim)", display: "flex", gap: 6, alignItems: "center" }}><IconCloud size={12} /> Advisory feed (NVD-style)</span>
           <textarea className="inp" rows={3} value={feed} onChange={(e) => setFeed(e.target.value)} style={{ fontFamily: "var(--mono)", fontSize: 11, background: "var(--bg)", border: "1px solid var(--line)" }} placeholder='[{"cve_id":"CVE-...","severity":"CRITICAL",...}]' />
         </label>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: "var(--dim)" }}>Banking Service Presets:</span>
+          <button
+            type="button"
+            className="btn sm"
+            onClick={() => {
+              setDockerfile("FROM alpine:3.20\nUSER bankapp\nCOPY --chown=bankapp:bankapp ./bin/mobile-api /opt/bank/mobile-api\nENTRYPOINT [\"/opt/bank/mobile-api\"]\n");
+              setPackages('[{"name":"openssl","version":"3.3.2","ecosystem":"alpine"},{"name":"libcrypto3","version":"3.3.2","ecosystem":"alpine"}]');
+              setFeed('[{"cve_id":"CVE-2024-2511","severity":"MEDIUM","affected":[{"ecosystem":"alpine","package":"openssl","ranges":[{"introduced":"0","fixed":"3.3.3"}]}]}]');
+            }}
+          >
+            Mobile Banking API
+          </button>
+          <button
+            type="button"
+            className="btn sm"
+            onClick={() => {
+              setDockerfile("FROM redhat/ubi9:latest\nRUN dnf install -y openssl-libs-3.0.7\nUSER swiftops\nENTRYPOINT [\"/opt/swift/gateway\"]\n");
+              setPackages('[{"name":"openssl-libs","version":"3.0.7","ecosystem":"rpm"},{"name":"glibc","version":"2.34","ecosystem":"rpm"}]');
+              setFeed('[{"cve_id":"CVE-2023-5678","severity":"HIGH","affected":[{"ecosystem":"rpm","package":"openssl-libs","ranges":[{"introduced":"0","fixed":"3.0.8"}]}]}]');
+            }}
+          >
+            SWIFT Gateway
+          </button>
+          <button
+            type="button"
+            className="btn sm"
+            onClick={() => {
+              setDockerfile("FROM postgres:15-alpine\nENV POSTGRES_DB=ledger\nUSER postgres\nCMD [\"postgres\"]\n");
+              setPackages('[{"name":"postgresql15","version":"15.8","ecosystem":"alpine"},{"name":"openssl","version":"3.3.2","ecosystem":"alpine"}]');
+              setFeed('[]');
+            }}
+          >
+            Core Banking Database
+          </button>
+        </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <button className="btn sm primary" onClick={() => void run()} disabled={busy} style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><IconTarget size={12} /> {busy ? "Scanning…" : "Scan image"}</button>
         </div>
