@@ -252,62 +252,6 @@ function EstateCertDrawer({ cert, onClose }: { cert: CertificateEstateRow; onClo
   );
 }
 
-const SLA_TIERS: { key: string; label: string; tone: "red" | "amber" | "cyan" | "green" | "" }[] = [
-  { key: "expired", label: "Expired", tone: "red" },
-  { key: "critical", label: "0–7 days", tone: "red" },
-  { key: "warning", label: "8–30 days", tone: "amber" },
-  { key: "scheduled", label: "31–90 days", tone: "cyan" },
-  { key: "healthy", label: ">90 days", tone: "green" },
-];
-
-function ExpiryCalendarPanel() {
-  const cal = usePollingApi(apiExpiryCalendar, 30000, [], { channels: ["crypto"] });
-  useChannelRefresh(["crypto"], [cal.run]);
-  const data = (cal.data ?? null) as ExpiryCalendar | null;
-  if (!data) {
-    return (
-      <Panel title="Renewal SLA calendar" sub="deterministic day-based expiry buckets" className="mt">
-        <div className="dim" style={{ fontSize: 13 }}>No expiry calendar yet — run a certificate scan to populate it.</div>
-      </Panel>
-    );
-  }
-  const actionable = data.actionable_count ?? 0;
-  return (
-    <Panel
-      title="Renewal SLA calendar"
-      sub={`${data.total_tracked} tracked · ${actionable} need action · deterministic day-based buckets`}
-      className="mt"
-    >
-      <div className="grid cols-5" style={{ marginBottom: 16 }}>
-        {SLA_TIERS.map((t) => (
-          <div className="kpi" key={t.key}>
-            <span className="k">{t.label}</span>
-            <span className="v" style={{ color: `var(--${t.tone === "" ? "cyan" : t.tone})` }}>
-              {data.counts?.[t.key] ?? 0}
-            </span>
-          </div>
-        ))}
-      </div>
-      {SLA_TIERS.filter((t) => (data.buckets?.[t.key] ?? []).length > 0).map((t) => (
-        <div key={t.key} style={{ marginBottom: 12 }}>
-          <div className="dim mono" style={{ fontSize: 11, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.5 }}>
-            {t.label} · {data.buckets[t.key].length}
-          </div>
-          {data.buckets[t.key].slice(0, 6).map((e) => (
-            <div key={e.fingerprint_sha256 ?? e.subject} className="spread" style={{ fontSize: 13 }}>
-              <span className="mono">{e.subject ?? "unknown"}</span>
-              <span className="dim mono">
-                {e.days_until_expiry === null ? "no expiry" : `${e.days_until_expiry} days`}
-                {e.renewal_ticket ? ` · ticket ${e.renewal_ticket}` : ""}
-              </span>
-            </div>
-          ))}
-        </div>
-      ))}
-    </Panel>
-  );
-}
-
 type Issued = { fingerprint: string; cn: string; not_after?: string; serial?: string; pem: string; status: string };
 
 function CertLifecyclePanel() {
@@ -559,7 +503,6 @@ export default function Certificates() {
         )}
       </Panel>
       <CertLifecyclePanel />
-      <ExpiryCalendarPanel />
     </>
   );
 }
